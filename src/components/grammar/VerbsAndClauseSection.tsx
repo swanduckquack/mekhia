@@ -2,88 +2,84 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Compass,
-  Hash,
-  HelpCircle,
-  Workflow,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
+import type { Locale } from "@/lib/i18n/LocaleContext";
 import type { GrammarReferenceData } from "@/types/grammar";
 
 interface VerbsAndClauseSectionProps {
   data: GrammarReferenceData["verbsAndClause"];
+  locale: Locale;
 }
 
 type ClauseSubTab = "postpositions" | "interrogatives" | "numerals";
 
-export function VerbsAndClauseSection({ data }: VerbsAndClauseSectionProps) {
+export function VerbsAndClauseSection({
+  data,
+  locale,
+}: VerbsAndClauseSectionProps) {
+  const isTh = locale === "th";
   const [activeTab, setActiveTab] = useState<ClauseSubTab>("postpositions");
 
   return (
-    <section id="verbs-clause" className="scroll-mt-24 space-y-6">
-      <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.24em] text-celestial">
-        <Workflow className="h-3.5 w-3.5 text-gold" />
-        <span>Section 05 &bull; Verbal Morphology, Voice &amp; Clause Syntax</span>
+    <section id="verbs-clause" className="scroll-mt-20 space-y-6">
+      <div className="border-b border-ink/25 pb-3">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-vermilion">
+          {isTh ? "บทที่ 05 • กริยา วาจก และโครงสร้างประโยค" : "SECTION 05 • VERBAL MORPHOLOGY, VOICE & CLAUSE SYNTAX"}
+        </p>
+        <h2 className="font-editorial mt-1 text-3xl font-bold text-ink">
+          {isTh ? "กาล กรรมวาจก ปรบท คำถาม และตัวเลข" : "Tense, Passive Voice, Postpositions & Base-10 Numerals"}
+        </h2>
       </div>
 
-      {/* Tense & Hiatus Formulas */}
-      <div className="rounded-2xl border border-gold/20 bg-obsidian-panel/85 p-6">
-        <h2 className="font-display text-xl font-semibold tracking-[0.1em] text-parchment sm:text-2xl">
-          Tense Prefixes, Copula &amp; Negation
-        </h2>
-        <p className="mt-1 text-sm text-parchment-muted">
-          Finite verbs attach agglutinative tense prefixes directly to the bare
-          infinitive root without person agreement.
-        </p>
+      {/* Tense Prefixes */}
+      <div className="border border-ink/20 bg-bone p-6">
+        <h3 className="font-editorial text-2xl font-bold text-ink">
+          {isTh ? "อุปสรรคบอกกาล กริยาเชื่อม และการปฏิเสธ" : "Tense Prefixes, Copula & Negation"}
+        </h3>
 
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
           {data.tenses.map((t) => (
             <div
               key={t.tense}
-              className="flex flex-col justify-between rounded-xl border border-white/10 bg-obsidian/75 p-5"
+              className="flex flex-col justify-between border border-ink/15 bg-paper/45 p-5"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-base font-semibold text-parchment">
+                  <h4 className="font-editorial text-lg font-bold text-ink">
                     {t.tense}
-                  </h3>
+                  </h4>
                   <div className="flex items-center gap-2">
                     {t.slug ? (
                       <Link
                         href={`/dictionary?word=${t.slug}`}
-                        className="inline-flex items-center gap-1 rounded-full border border-gold/40 bg-gold/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-gold-soft hover:bg-gold/25"
+                        className="inline-flex items-center gap-1 bg-ink px-2.5 py-0.5 font-mono text-xs font-semibold text-bone hover:bg-vermilion"
                       >
                         {t.prefix}
                         <ArrowUpRight className="h-3 w-3" />
                       </Link>
                     ) : (
-                      <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-mono text-xs text-parchment-muted">
+                      <span className="border border-ink/25 bg-bone px-2.5 py-0.5 font-mono text-xs text-ink-muted">
                         {t.prefix}
                       </span>
                     )}
-                    <span className="font-mono text-xs text-celestial-soft">
-                      {t.ipa}
-                    </span>
+                    <span className="font-mono text-xs text-brass">{t.ipa}</span>
                   </div>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-parchment-muted">
+                <p className="mt-2 text-xs leading-relaxed text-ink-soft">
                   {t.rule}
                 </p>
               </div>
 
-              <div className="mt-4 rounded-lg border border-white/8 bg-obsidian-panel/90 p-3.5">
-                <div className="text-gold/85">
-                  <MekhiaScript text={t.example.vreyan} size="sm" />
-                </div>
-                <p className="font-display mt-2 text-sm font-semibold text-parchment">
+              <div className="mt-4 border-l-2 border-vermilion bg-bone p-3.5">
+                <MekhiaScript text={t.example.vreyan} size="sm" />
+                <p className="font-editorial mt-2 text-base font-bold text-ink">
                   {t.example.vreyan}
                 </p>
-                <p className="font-mono text-[11px] text-celestial-soft">
+                <p className="font-mono text-[11px] text-brass">
                   {t.example.gloss}
                 </p>
-                <p className="mt-1 text-xs italic text-parchment-muted">
+                <p className="mt-1 text-xs italic text-ink-muted">
                   &ldquo;{t.example.en}&rdquo;
                 </p>
               </div>
@@ -91,28 +87,30 @@ export function VerbsAndClauseSection({ data }: VerbsAndClauseSectionProps) {
           ))}
         </div>
 
-        {/* Copula Separation & Negative Elision */}
+        {/* Copula & Negative Elision */}
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-celestial/25 bg-celestial/10 p-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-celestial-soft">
-              Strict Copula Separation ({data.copulaRule.form})
+          <div className="border border-ink/20 bg-paper/65 p-4">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-vermilion">
+              {isTh
+                ? `การแยกใช้กริยาเชื่อม (${data.copulaRule.form})`
+                : `STRICT COPULA SEPARATION (${data.copulaRule.form})`}
             </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-parchment-muted">
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">
               {data.copulaRule.summary}
             </p>
           </div>
-          <div className="rounded-xl border border-gold/25 bg-gold/10 p-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-soft">
-              Negative Past Elision
+          <div className="bg-ink p-4 text-bone">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-vermilion">
+              {isTh ? "การลดรูปปฏิเสธอดีตกาล" : "NEGATIVE PAST ELISION"}
             </p>
-            <p className="mt-1.5 font-mono text-sm text-parchment">
+            <p className="mt-1.5 font-mono text-sm">
               {data.copulaRule.negativeElision.input}{" "}
-              <span className="text-gold">&rarr;</span>{" "}
-              <strong className="text-gold-soft">
+              <span className="text-vermilion">&rarr;</span>{" "}
+              <strong className="text-bone">
                 {data.copulaRule.negativeElision.output}
               </strong>
             </p>
-            <p className="mt-1 text-xs text-parchment-muted">
+            <p className="mt-1 text-xs text-bone/70">
               {data.copulaRule.negativeElision.gloss}
             </p>
           </div>
@@ -120,23 +118,16 @@ export function VerbsAndClauseSection({ data }: VerbsAndClauseSectionProps) {
       </div>
 
       {/* Passive Alignment (-eth) */}
-      <div className="rounded-2xl border border-white/10 bg-obsidian-panel/85 p-6">
+      <div className="border border-ink/20 bg-bone p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="font-display text-xl font-semibold tracking-[0.08em] text-parchment">
-              Passive Voice Alignment (-Eth)
-            </h3>
-            <p className="mt-1 text-sm text-parchment-muted">
-              Suffixing <span className="font-mono text-gold-soft">-eth</span>{" "}
-              promotes the patient to subject position and triggers stem-final
-              voicing or dental dissimilation.
-            </p>
-          </div>
+          <h3 className="font-editorial text-2xl font-bold text-ink">
+            {isTh ? "โครงสร้างกรรมวาจก (-Eth)" : "Passive Alignment (-Eth)"}
+          </h3>
           <Link
             href="/dictionary?word=-eth"
-            className="inline-flex items-center gap-1 rounded-full border border-gold/35 bg-gold/10 px-3 py-1 font-mono text-xs text-gold-soft hover:bg-gold/20"
+            className="inline-flex items-center gap-1 border border-ink px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink hover:bg-ink hover:text-bone"
           >
-            View -Eth in Dictionary
+            {isTh ? "ดู -Eth ในพจนานุกรม" : "View -Eth in Lexicon"}
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -145,26 +136,26 @@ export function VerbsAndClauseSection({ data }: VerbsAndClauseSectionProps) {
           {data.passivePatterns.map((pattern) => (
             <div
               key={pattern.title}
-              className="flex flex-col justify-between rounded-xl border border-white/10 bg-obsidian/75 p-5"
+              className="flex flex-col justify-between border border-ink/15 bg-paper/45 p-5"
             >
               <div>
-                <h4 className="font-display text-base font-semibold text-gold-soft">
+                <h4 className="font-editorial text-lg font-bold text-ink">
                   {pattern.title}
                 </h4>
-                <p className="mt-1.5 rounded-md border border-white/10 bg-obsidian-panel px-2.5 py-1 font-mono text-[11px] text-celestial-soft">
+                <p className="mt-2 bg-ink px-2.5 py-1 font-mono text-[11px] text-bone">
                   {pattern.formula}
                 </p>
-                <p className="mt-3 font-display text-sm font-semibold text-parchment">
+                <p className="font-editorial mt-3 text-base font-bold text-ink">
                   {pattern.vreyan}
                 </p>
-                <p className="font-mono text-[11px] text-parchment-muted">
+                <p className="font-mono text-[11px] text-brass">
                   {pattern.gloss}
                 </p>
-                <p className="mt-1 text-xs italic text-parchment">
+                <p className="mt-1 text-xs italic text-ink-soft">
                   &ldquo;{pattern.en}&rdquo;
                 </p>
               </div>
-              <p className="mt-3 border-t border-white/8 pt-2.5 text-[11px] leading-relaxed text-parchment-muted">
+              <p className="mt-3 border-t border-ink/12 pt-2.5 text-[11px] leading-relaxed text-ink-muted">
                 {pattern.note}
               </p>
             </div>
@@ -173,24 +164,33 @@ export function VerbsAndClauseSection({ data }: VerbsAndClauseSectionProps) {
       </div>
 
       {/* Postpositions, Interrogatives & Base-10 Numerals */}
-      <div className="rounded-2xl border border-white/10 bg-obsidian-panel/85 p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
-          <h3 className="font-display text-xl font-semibold tracking-[0.08em] text-parchment">
-            Clause Particles &amp; Base-10 Numerals
+      <div className="border border-ink/20 bg-bone p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-4">
+          <h3 className="font-editorial text-2xl font-bold text-ink">
+            {isTh ? "ปรบท คำถาม และเลขฐานสิบ" : "Postpositions, Wh-In-Situ & Base-10 Numerals"}
           </h3>
 
           <div
-            className="flex flex-wrap gap-2"
+            className="flex flex-wrap gap-1.5"
             role="tablist"
             aria-label="Clause syntax subsystems"
           >
             {(
               [
-                { id: "postpositions", label: "Spatial Postpositions", icon: Compass },
-                { id: "interrogatives", label: "Wh-In-Situ", icon: HelpCircle },
-                { id: "numerals", label: "Base-10 Numerals", icon: Hash },
+                {
+                  id: "postpositions",
+                  label: isTh ? "ปรบทบอกตำแหน่ง" : "Postpositions",
+                },
+                {
+                  id: "interrogatives",
+                  label: isTh ? "คำถาม Wh-In-Situ" : "Wh-In-Situ",
+                },
+                {
+                  id: "numerals",
+                  label: isTh ? "เลขฐานสิบ" : "Base-10 Numerals",
+                },
               ] as const
-            ).map(({ id, label, icon: Icon }) => {
+            ).map(({ id, label }) => {
               const isSelected = activeTab === id;
               return (
                 <button
@@ -199,40 +199,37 @@ export function VerbsAndClauseSection({ data }: VerbsAndClauseSectionProps) {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveTab(id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs transition-all ${
+                  className={`border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors ${
                     isSelected
-                      ? "border-gold bg-gold/20 text-gold-soft"
-                      : "border-white/12 bg-obsidian text-parchment-muted hover:border-gold/40 hover:text-parchment"
+                      ? "border-ink bg-ink text-bone"
+                      : "border-ink/20 bg-paper/50 text-ink-soft hover:border-ink"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{label}</span>
+                  {label}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Tab 1: Spatial Postpositions */}
+        {/* Postpositions */}
         {activeTab === "postpositions" && (
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {data.postpositions.map((pp) => (
               <div
                 key={pp.form}
-                className="rounded-xl border border-white/10 bg-obsidian/75 p-4"
+                className="border border-ink/15 bg-paper/45 p-4"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-display text-base font-bold text-gold-soft">
+                <div className="flex items-baseline justify-between">
+                  <span className="font-editorial text-xl font-bold text-ink">
                     {pp.form}
                   </span>
-                  <span className="font-mono text-xs text-celestial-soft">
-                    {pp.ipa}
-                  </span>
+                  <span className="font-mono text-xs text-brass">{pp.ipa}</span>
                 </div>
-                <p className="mt-1.5 text-xs font-medium text-parchment">
+                <p className="mt-1.5 text-xs font-semibold text-ink-soft">
                   {pp.meaning}
                 </p>
-                <p className="mt-1 font-mono text-[11px] text-parchment-muted">
+                <p className="mt-1 font-mono text-[11px] text-ink-muted">
                   {pp.usage}
                 </p>
               </div>
@@ -240,110 +237,81 @@ export function VerbsAndClauseSection({ data }: VerbsAndClauseSectionProps) {
           </div>
         )}
 
-        {/* Tab 2: Wh-In-Situ Interrogatives */}
+        {/* Interrogatives */}
         {activeTab === "interrogatives" && (
-          <div className="mt-5 space-y-3">
-            <p className="text-xs text-parchment-muted">
-              Vreyan interrogatives remain{" "}
-              <strong className="text-parchment">in-situ</strong> (in the exact
-              SVO slot of the constituent being questioned) and close with{" "}
-              <span className="font-mono text-gold-soft">Lokh Bas</span> (?).
-            </p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {data.interrogatives.map((wh) => (
-                <div
-                  key={wh.form}
-                  className="rounded-xl border border-white/10 bg-obsidian/75 p-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-display text-lg font-bold text-gold-soft">
-                      {wh.form}
-                    </span>
-                    <span className="font-mono text-xs text-celestial-soft">
-                      {wh.ipa}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-parchment">
-                    {wh.meaning}
-                  </p>
-                  <p className="mt-2 font-mono text-[11px] text-parchment-muted">
-                    {wh.example}
-                  </p>
-                  <p className="mt-0.5 text-[11px] italic text-celestial-soft">
-                    &ldquo;{wh.en}&rdquo;
-                  </p>
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {data.interrogatives.map((wh) => (
+              <div
+                key={wh.form}
+                className="border border-ink/15 bg-paper/45 p-4"
+              >
+                <div className="flex items-baseline justify-between">
+                  <span className="font-editorial text-2xl font-bold text-vermilion">
+                    {wh.form}
+                  </span>
+                  <span className="font-mono text-xs text-brass">{wh.ipa}</span>
                 </div>
-              ))}
-            </div>
+                <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-ink">
+                  {wh.meaning}
+                </p>
+                <p className="mt-2 font-mono text-[11px] text-ink-soft">
+                  {wh.example}
+                </p>
+                <p className="mt-0.5 text-[11px] italic text-ink-muted">
+                  &ldquo;{wh.en}&rdquo;
+                </p>
+              </div>
+            ))}
           </div>
         )}
 
-        {/* Tab 3: Base-10 Numerals */}
+        {/* Base-10 Numerals */}
         {activeTab === "numerals" && (
           <div className="mt-5 space-y-5">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-celestial">
-                Base Digits (0–9)
-              </p>
-              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-                {data.numerals.digits.map((d) => (
-                  <div
-                    key={d.value}
-                    className="flex items-center justify-between rounded-lg border border-white/10 bg-obsidian/75 px-3.5 py-2.5"
-                  >
-                    <span className="font-mono text-sm font-bold text-gold-soft">
-                      {d.value}
-                    </span>
-                    <div className="text-right">
-                      <p className="font-display text-sm font-semibold text-parchment">
-                        {d.form}
-                      </p>
-                      <p className="font-mono text-[10px] text-celestial-soft">
-                        {d.ipa}
-                      </p>
-                    </div>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+              {data.numerals.digits.map((d) => (
+                <div
+                  key={d.value}
+                  className="flex items-center justify-between border border-ink/15 bg-paper/45 px-3.5 py-2.5"
+                >
+                  <span className="font-mono text-sm font-bold text-vermilion">
+                    {d.value}
+                  </span>
+                  <div className="text-right">
+                    <p className="font-editorial text-lg font-bold text-ink">
+                      {d.form}
+                    </p>
+                    <p className="font-mono text-[10px] text-brass">{d.ipa}</p>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-              <div className="lg:col-span-8">
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-celestial">
-                  Decimal Multipliers (10 – 1,000,000)
-                </p>
-                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-                  {data.numerals.multipliers.map((m) => (
-                    <div
-                      key={m.value}
-                      className="rounded-lg border border-gold/20 bg-obsidian/80 p-3 text-center"
-                    >
-                      <p className="font-mono text-xs text-gold-soft">
-                        {m.value}
-                      </p>
-                      <p className="font-display mt-1 text-sm font-semibold text-parchment">
-                        {m.form}
-                      </p>
-                      <p className="font-mono text-[10px] text-celestial-soft">
-                        {m.ipa}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 lg:col-span-8">
+                {data.numerals.multipliers.map((m) => (
+                  <div
+                    key={m.value}
+                    className="border border-ink/20 bg-bone p-3 text-center"
+                  >
+                    <p className="font-mono text-xs font-bold text-vermilion">
+                      {m.value}
+                    </p>
+                    <p className="font-editorial mt-1 text-lg font-bold text-ink">
+                      {m.form}
+                    </p>
+                    <p className="font-mono text-[10px] text-brass">{m.ipa}</p>
+                  </div>
+                ))}
               </div>
 
-              <div className="flex flex-col justify-center rounded-xl border border-gold/25 bg-gold/10 p-4 lg:col-span-4">
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-soft">
-                  Ordinal Suffix: {data.numerals.ordinalSuffix}
+              <div className="flex flex-col justify-center bg-ink p-4 text-bone lg:col-span-4">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-vermilion">
+                  {isTh
+                    ? `ปัจจัยเลขลำดับที่: ${data.numerals.ordinalSuffix}`
+                    : `ORDINAL SUFFIX: ${data.numerals.ordinalSuffix}`}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-parchment-muted">
-                  Attach{" "}
-                  <span className="font-mono text-parchment">
-                    {data.numerals.ordinalSuffix}
-                  </span>{" "}
-                  directly to any cardinal numeral to form an ordinal:
-                </p>
-                <p className="mt-2 font-mono text-xs text-celestial-soft">
+                <p className="mt-2 font-mono text-xs text-bone/85">
                   {data.numerals.ordinalExample}
                 </p>
               </div>

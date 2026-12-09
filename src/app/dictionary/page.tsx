@@ -14,7 +14,7 @@ export default async function DictionaryPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-16 text-center font-mono text-xs uppercase tracking-[0.2em] text-parchment-muted">
+        <div className="mx-auto max-w-[1440px] px-5 py-16 text-center font-mono text-xs uppercase tracking-[0.2em] text-ink-muted">
           Loading Vreyan Lexicon...
         </div>
       }

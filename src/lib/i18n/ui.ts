@@ -1,0 +1,306 @@
+import type { Locale } from "@/lib/i18n/LocaleContext";
+
+export const UI_COPY = {
+  en: {
+    brandSubtitle: "Lausier Archive",
+    nav: {
+      home: "Cover",
+      dictionary: "Lexicon",
+      grammar: "Grammar",
+      characters: "Characters",
+      map: "Atlas",
+      history: "Chronicle",
+    },
+    footer: {
+      title: "Vreyan & the Continent of Lausier",
+      subtitle:
+        "Archival Monograph of the Kingdom of Meres • Kudul Linguistic Lineage & Mekhia Scriptorium",
+      edition: "EDITION I — MERES SCRIPTORIUM",
+    },
+    home: {
+      issueTag: "ARCHIVE VOL. I • KINGDOM OF MERES • KUDUL LINEAGE",
+      subtitle: "Tongue of the Kingdom of Meres — Continent of Lausier",
+      loreHook:
+        "Descended from a five-thousand-year Kudul linguistic lineage, Vreyan bridges the liturgical oaths of ancient Lausier and the high-court diplomacy of Meres. Standardized in the geometric Mekhia abugida prior to the Great Partition, its living lexicon preserves the voice of a divided continent.",
+      ctaLexicon: "Explore the Lexicon",
+      ctaPortals: "Enter Lausier",
+      plateLabel: "PLATE 01 / KEY VISUAL",
+      plateCaption: "Reserved Key Visual Canvas — Kingdom of Meres & Continental Crest",
+      plateHint: "Drop custom key art into public/images/ to replace this editorial plate.",
+      metaLineage: "Lineage",
+      metaLineageVal: "Proto-Kudul (5,000+ yrs)",
+      metaScript: "Writing System",
+      metaScriptVal: "Mekhia Abugida",
+      metaRealm: "Primary Realm",
+      metaRealmVal: "Vofraynia / Meres",
+      indexKicker: "INDEX OF ARCHIVES",
+      indexHeading: "Continent of Lausier",
+      indexSub:
+        "Navigate the editorial codices of the Vreyan worldbuilding project. The Lexicon and Grammar Monograph are open for study.",
+      openEntry: "Open Archive",
+      statusLive: "LIVE",
+      statusPrep: "IN PREPARATION",
+      portals: [
+        {
+          num: "01",
+          href: "/characters",
+          title: "Characters",
+          vreyan: "Zan Zen",
+          subtitle: "Sovereigns, Archivists & Envoys",
+          description:
+            "Dossiers of the noble houses of Meres, keepers of the Scriptorium, and pivotal figures across Vofraynia, Afrana, and Chestien.",
+          live: false,
+        },
+        {
+          num: "02",
+          href: "/map",
+          title: "World Atlas",
+          vreyan: "Law Serr",
+          subtitle: "Cartography of Southern Lausier",
+          description:
+            "Survey the southern continent from the citadels of Vofraynia to the coastal provinces of Afrana and Chestien.",
+          live: false,
+        },
+        {
+          num: "03",
+          href: "/history",
+          title: "Chronicle & Lore",
+          vreyan: "I Rra Fu",
+          subtitle: "Five Millennia of Kudul History",
+          description:
+            "Trace the liturgical myths of the Order of Veritea through the Great Partition and the modern Meresian courts.",
+          live: false,
+        },
+        {
+          num: "04",
+          href: "/grammar",
+          title: "Grammar Monograph",
+          vreyan: "Gi Na Fu",
+          subtitle: "Phonology, Syntax & Mekhia Script",
+          description:
+            "Descriptive reference covering IPA inventory, Mekhia orthography, sociolinguistic pronouns, noun phrases, and verbal morphology.",
+          live: true,
+        },
+      ],
+    },
+    dictionary: {
+      kicker: "CATALOGUE 01 • KINGDOM OF MERES",
+      title: "Vreyan Lexicon",
+      subtitle:
+        "Search across romanized headwords, IPA transcriptions, English glosses, and Thai translations. Select any entry to open its archival dossier.",
+      indexedLabel: "INDEXED",
+      searchPlaceholder:
+        "Search headword (e.g. A Zu, azu), English/Thai meaning, or IPA (e.g. χrɑ)...",
+      posLabel: "POS",
+      reset: "Reset",
+      emptyTitle: "No Vreyan entries match your current filter.",
+      emptySub:
+        "Broaden your search query or clear the Part of Speech and A–Z index filters.",
+      clearAll: "Clear Filters",
+      colHeadword: "Headword",
+      colScript: "Mekhia Script",
+      colIpa: "IPA",
+      colPos: "POS",
+      colDef: "Primary Definition",
+      moreSense: "more sense",
+      moreSenses: "more senses",
+      drawerEntry: "DOSSIER",
+      share: "Copy Link",
+      copied: "Copied",
+      listen: "Listen",
+      audioSoon: "Audio recording coming soon",
+      definitions: "Definitions",
+      etymology: "Etymology & Morphology",
+      example: "Usage Example",
+      seeAlso: "See Also",
+      posFilters: {
+        all: "All",
+        nouns: "Nouns",
+        verbs: "Verbs",
+        adjectives: "Adjectives",
+        pronouns: "Pronouns",
+        affixes: "Affixes",
+        "classifiers-honorifics": "Classifiers & Honorifics",
+        "proper-nouns": "Proper Nouns",
+        interjections: "Interjections",
+      } as Record<string, string>,
+    },
+    grammar: {
+      kicker: "MONOGRAPH 02 • MERES SCRIPTORIUM",
+      title: "Grammar & Mekhia Reference",
+      subtitle:
+        "Descriptive linguistic reference for Modern Vreyan: Kudul genealogy, IPA phonology, Mekhia abugida orthography, sociolinguistic pronouns, and clause syntax.",
+      openLexicon: "Open Lexicon",
+      contents: "INDEX",
+      crossRefTitle: "CROSS-REFERENCE",
+      crossRefBody:
+        "Highlighted pronouns and affixes link directly into the Vreyan Lexicon dossier.",
+      sections: [
+        { id: "typology", num: "01", label: "Typology & Genealogy" },
+        { id: "phonology", num: "02", label: "Phonemic Inventory" },
+        { id: "orthography", num: "03", label: "Mekhia Orthography" },
+        { id: "pronouns-np", num: "04", label: "Pronouns & Noun Phrase" },
+        { id: "verbs-clause", num: "05", label: "Verbs & Clause Syntax" },
+      ],
+    },
+    comingSoon: {
+      tag: "ARCHIVAL PLATE IN PREPARATION",
+      inPrep: "SCHEDULED FOR THIS ARCHIVE",
+      exploreLexicon: "Explore Lexicon",
+      returnHome: "Return to Cover",
+    },
+  },
+  th: {
+    brandSubtitle: "หอจดหมายเหตุโลซีเอร์",
+    nav: {
+      home: "หน้าปก",
+      dictionary: "พจนานุกรม",
+      grammar: "ไวยากรณ์",
+      characters: "ตัวละคร",
+      map: "แผนที่โลก",
+      history: "พงศาวดาร",
+    },
+    footer: {
+      title: "ภาษาเวยันและทวีปโลซีเอร์",
+      subtitle:
+        "หอจดหมายเหตุภาษาศาสตร์แห่งราชอาณาจักรเมเรส • ตระกูลภาษาคูดุลและอักษรเมเคีย",
+      edition: "ฉบับพิมพ์ครั้งที่ ๑ — หอจารึกเมเรส",
+    },
+    home: {
+      issueTag: "จดหมายเหตุ เล่ม ๑ • ราชอาณาจักรเมเรส • ตระกูลคูดุล",
+      subtitle: "ภาษาแห่งราชอาณาจักรเมเรส — ทวีปโลซีเอร์",
+      loreHook:
+        "สืบสายตระกูลภาษาคูดุลมากว่าห้าพันปี ภาษาเวยันเชื่อมโยงคำสัตย์ปฏิญาณอันศักดิ์สิทธิ์แห่งโลซีเอร์โบราณเข้ากับการทูตในราชสำนักเมเรส อักษรเมเคียแบบอาบูกีดาได้รับการวางมาตรฐานก่อนเหตุการณ์มหาการแบ่งแยก เพื่อรักษาน้ำเสียงของทวีปอันแตกแยกนี้ไว้จนถึงปัจจุบัน",
+      ctaLexicon: "เปิดพจนานุกรมคำศัพท์",
+      ctaPortals: "เข้าสู่ทวีปโลซีเอร์",
+      plateLabel: "ภาพประกอบ 01 / KEY VISUAL",
+      plateCaption: "พื้นที่จัดวางภาพ Key Visual — ราชอาณาจักรเมเรสและตราประจำทวีป",
+      plateHint: "วางภาพอาร์ตหลักของคุณใน public/images/ เพื่อแทนที่กรอบภาพพิมพ์นี้ได้ทันที",
+      metaLineage: "ตระกูลภาษา",
+      metaLineageVal: "โปรโต-คูดุล (5,000+ ปี)",
+      metaScript: "ระบบอักษร",
+      metaScriptVal: "อักษรอาบูกีดาเมเคีย",
+      metaRealm: "ดินแดนหลัก",
+      metaRealmVal: "โวเฟรย์เนีย / เมเรส",
+      indexKicker: "สารบัญจดหมายเหตุ",
+      indexHeading: "ทวีปโลซีเอร์",
+      indexSub:
+        "สำรวจหมวดหมู่หลักของคลังข้อมูลโลกโลซีเอร์ ปัจจุบันพจนานุกรมภาษาเวยันและตำราไวยากรณ์เปิดให้ใช้งานแล้ว",
+      openEntry: "เปิดหมวดนี้",
+      statusLive: "พร้อมใช้งาน",
+      statusPrep: "อยู่ระหว่างจัดทำ",
+      portals: [
+        {
+          num: "01",
+          href: "/characters",
+          title: "ทำเนียบตัวละคร",
+          vreyan: "Zan Zen",
+          subtitle: "กษัตริย์ นักจดหมายเหตุ และราชทูต",
+          description:
+            "แฟ้มประวัติขุนนางแห่งเมเรส ผู้พิทักษ์หอจารึก และบุคคลสำคัญทั่วโวเฟรย์เนีย อาฟรานา และเชสเทียน",
+          live: false,
+        },
+        {
+          num: "02",
+          href: "/map",
+          title: "แผนที่ทวีปโลซีเอร์",
+          vreyan: "Law Serr",
+          subtitle: "ภูมิศาสตร์แห่งทวีปตอนใต้",
+          description:
+            "สำรวจทวีปโลซีเอร์ตั้งแต่ปราการแห่งโวเฟรย์เนียไปจนถึงมณฑลชายฝั่งแห่งอาฟรานาและเชสเทียน",
+          live: false,
+        },
+        {
+          num: "03",
+          href: "/history",
+          title: "พงศาวดารและตำนาน",
+          vreyan: "I Rra Fu",
+          subtitle: "ลำดับเหตุการณ์ห้าพันปี",
+          description:
+            "ย้อนรอยตำนานแห่งภาคีเวริเทีย ผ่านยุคมหาการแบ่งแยก สู่ราชสำนักเมเรสยุคปัจจุบัน",
+          live: false,
+        },
+        {
+          num: "04",
+          href: "/grammar",
+          title: "ตำราไวยากรณ์และอักษร",
+          vreyan: "Gi Na Fu",
+          subtitle: "สัทวิทยา วากยสัมพันธ์ และอักษรเมเคีย",
+          description:
+            "คู่มืออ้างอิงระบบเสียง IPA กฎอักษรเมเคีย สรรพนามตามชนชั้น โครงสร้างนามวลี และกริยาวิทยา",
+          live: true,
+        },
+      ],
+    },
+    dictionary: {
+      kicker: "หมวด 01 • ราชอาณาจักรเมเรส",
+      title: "พจนานุกรมภาษาเวยัน",
+      subtitle:
+        "ค้นหาจากคำศัพท์ภาษาเวยัน สัทอักษร IPA ความหมายภาษาอังกฤษ หรือภาษาไทย คลิกที่คำใดก็ได้เพื่อเปิดแฟ้มรายละเอียด",
+      indexedLabel: "จำนวนคำ",
+      searchPlaceholder:
+        "ค้นหาคำศัพท์ (เช่น A Zu, azu), ความหมายไทย/อังกฤษ (เช่น หัวใจ, light) หรือ IPA...",
+      posLabel: "ชนิดคำ",
+      reset: "ล้างค่า",
+      emptyTitle: "ไม่พบคำศัพท์ภาษาเวยันที่ตรงกับเงื่อนไข",
+      emptySub:
+        "ลองเปลี่ยนคำค้นหา หรือล้างตัวกรองชนิดคำและตัวอักษร A–Z",
+      clearAll: "ล้างตัวกรองทั้งหมด",
+      colHeadword: "คำศัพท์",
+      colScript: "อักษรเมเคีย",
+      colIpa: "IPA",
+      colPos: "ชนิด",
+      colDef: "ความหมายหลัก",
+      moreSense: "ความหมายเพิ่มเติม",
+      moreSenses: "ความหมายเพิ่มเติม",
+      drawerEntry: "แฟ้มคำศัพท์",
+      share: "คัดลอกลิงก์",
+      copied: "คัดลอกแล้ว",
+      listen: "ฟังเสียง",
+      audioSoon: "เสียงอ่านกำลังจัดทำ",
+      definitions: "ความหมาย",
+      etymology: "นิรุกติศาสตร์และโครงสร้างคำ",
+      example: "ตัวอย่างประโยค",
+      seeAlso: "คำที่เกี่ยวข้อง",
+      posFilters: {
+        all: "ทั้งหมด",
+        nouns: "คำนาม",
+        verbs: "คำกริยา",
+        adjectives: "คำคุณศัพท์",
+        pronouns: "คำสรรพนาม",
+        affixes: "หน่วยคำเติม",
+        "classifiers-honorifics": "ลักษณนามและคำยกย่อง",
+        "proper-nouns": "วิสามานยนาม",
+        interjections: "คำอุทาน/ทักทาย",
+      } as Record<string, string>,
+    },
+    grammar: {
+      kicker: "ตำรา 02 • หอจารึกเมเรส",
+      title: "ไวยากรณ์และอักษรเมเคีย",
+      subtitle:
+        "ตำราไวยากรณ์เชิงพรรณนาสำหรับภาษาเวยันสมัยใหม่ ครอบคลุมสายตระกูลคูดุล ระบบเสียง IPA กฎอักษรอาบูกีดาเมเคีย สรรพนามตามชนชั้น และโครงสร้างประโยค",
+      openLexicon: "เปิดพจนานุกรม",
+      contents: "สารบัญ",
+      crossRefTitle: "ลิงก์เชื่อมโยงคำศัพท์",
+      crossRefBody:
+        "คำสรรพนามและหน่วยคำเติมที่มีเครื่องหมายลูกศรสามารถคลิกเพื่อเปิดดูในพจนานุกรมได้ทันที",
+      sections: [
+        { id: "typology", num: "01", label: "ลักษณะภาษาและสายตระกูล" },
+        { id: "phonology", num: "02", label: "ระบบหน่วยเสียง (IPA)" },
+        { id: "orthography", num: "03", label: "อักษรเมเคียและอักขรวิธี" },
+        { id: "pronouns-np", num: "04", label: "สรรพนามและนามวลี" },
+        { id: "verbs-clause", num: "05", label: "กริยาและโครงสร้างประโยค" },
+      ],
+    },
+    comingSoon: {
+      tag: "หน้าจดหมายเหตุอยู่ระหว่างจัดทำ",
+      inPrep: "เนื้อหาที่กำลังจัดเตรียม",
+      exploreLexicon: "เปิดพจนานุกรมคำศัพท์",
+      returnHome: "กลับสู่หน้าปก",
+    },
+  },
+} as const;
+
+export function getUiCopy(locale: Locale) {
+  return UI_COPY[locale];
+}

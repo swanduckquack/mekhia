@@ -2,18 +2,21 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowUpRight,
-  BookOpenText,
-  Check,
-  GitBranch,
-  Link2,
-  Quote,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, Check, Link2, X } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
 import { AudioPronunciationButton } from "@/components/dictionary/AudioPronunciationButton";
-import type { LexiconEntry } from "@/types/database";
+import { useLocale } from "@/lib/i18n/LocaleContext";
+import { getUiCopy } from "@/lib/i18n/ui";
+import lexiconThData from "@/data/lexicon-th.json";
+import type { LexiconDefinition, LexiconEntry } from "@/types/database";
+
+interface ThaiLexiconOverride {
+  definitions: LexiconDefinition[];
+  etymology: string;
+  exampleEn: string;
+}
+
+const lexiconTh = lexiconThData as Record<string, ThaiLexiconOverride>;
 
 interface LexiconDrawerProps {
   entry: LexiconEntry | null;
@@ -22,21 +25,14 @@ interface LexiconDrawerProps {
   onSelectSlug: (slug: string) => void;
 }
 
-const REGISTER_STYLES: Record<string, string> = {
-  Royal: "border-gold/50 bg-gold/15 text-gold-soft",
-  Liturgical: "border-celestial/50 bg-celestial/15 text-celestial-soft",
-  Formal: "border-emerald-400/35 bg-emerald-400/10 text-emerald-200",
-  Casual: "border-amber-400/35 bg-amber-400/10 text-amber-200",
-  Common: "border-white/15 bg-white/5 text-parchment-muted",
-  Archaic: "border-purple-400/35 bg-purple-400/10 text-purple-200",
-};
-
 export function LexiconDrawer({
   entry,
   entryMap,
   onClose,
   onSelectSlug,
 }: LexiconDrawerProps) {
+  const { locale } = useLocale();
+  const copy = getUiCopy(locale);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -61,27 +57,33 @@ export function LexiconDrawer({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard API unavailable
+      // Clipboard unavailable
     }
   };
+
+  const thOverride = entry ? lexiconTh[entry.slug] : undefined;
+  const definitions =
+    locale === "th" && thOverride ? thOverride.definitions : entry?.definitions ?? [];
+  const etymology =
+    locale === "th" && thOverride ? thOverride.etymology : entry?.etymology ?? null;
+  const exampleTranslation =
+    locale === "th" && thOverride ? thOverride.exampleEn : entry?.example?.en ?? "";
 
   return (
     <AnimatePresence>
       {entry && (
         <>
-          {/* Backdrop */}
           <motion.div
             key="drawer-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs"
+            className="fixed inset-0 z-50 bg-ink/50"
             aria-hidden="true"
           />
 
-          {/* Right-hand Slide-Over Panel */}
           <motion.aside
             key="drawer-panel"
             role="dialog"
@@ -90,78 +92,77 @@ export function LexiconDrawer({
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-gold/25 bg-obsidian-panel shadow-[-20px_0_60px_rgba(0,0,0,0.75)]"
+            transition={{ type: "spring", stiffness: 360, damping: 36 }}
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-ink bg-bone text-ink"
           >
-            {/* Top Utility Bar */}
-            <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
-              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-celestial">
-                <BookOpenText className="h-3.5 w-3.5 text-gold" />
-                <span>Lexicon Entry</span>
-                <span className="text-white/25">/</span>
-                <span className="text-parchment-muted">{entry.slug}</span>
+            {/* Top Utility Strip */}
+            <div className="flex items-center justify-between border-b border-ink/20 bg-paper px-6 py-3.5">
+              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
+                <span className="bg-vermilion px-1.5 py-0.5 text-bone">
+                  {copy.dictionary.drawerEntry}
+                </span>
+                <span className="text-ink-muted">/{entry.slug}</span>
               </div>
 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleCopyShareLink}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-obsidian px-2.5 py-1.5 text-xs text-parchment-muted transition-colors hover:border-gold/40 hover:text-gold-soft"
-                  title="Copy direct link to this word"
+                  className="inline-flex items-center gap-1.5 border border-ink/25 bg-bone px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-bone"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
-                      <span className="text-emerald-300">Copied</span>
+                      <Check className="h-3.5 w-3.5 text-vermilion" />
+                      <span>{copy.dictionary.copied}</span>
                     </>
                   ) : (
                     <>
                       <Link2 className="h-3.5 w-3.5" />
-                      <span>Share</span>
+                      <span>{copy.dictionary.share}</span>
                     </>
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-md border border-white/10 bg-obsidian p-1.5 text-parchment-muted transition-colors hover:border-gold/40 hover:text-parchment"
-                  aria-label="Close dictionary entry drawer"
+                  className="border border-ink/25 bg-bone p-1.5 text-ink transition-colors hover:bg-ink hover:text-bone"
+                  aria-label="Close entry dossier"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+            {/* Scrollable Dossier Body */}
+            <div className="flex-1 overflow-y-auto px-6 py-7 sm:px-8">
               <motion.div
                 key={entry.slug}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22 }}
-                className="space-y-7"
+                transition={{ duration: 0.18 }}
+                className="space-y-8"
               >
-                {/* 1. Mekhia Script Display + Romanized Headword + POS Pill */}
-                <div className="rounded-xl border border-gold/20 bg-gradient-to-b from-obsidian/95 to-obsidian/60 p-6">
-                  <div className="text-gold drop-shadow-[0_0_14px_rgba(212,175,55,0.28)]">
+                {/* 1. Headword Plate */}
+                <div className="border border-ink/25 bg-paper/55 p-6">
+                  <div className="text-ink">
                     <MekhiaScript text={entry.headword} size="lg" />
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <div className="mt-4 flex flex-wrap items-baseline gap-3">
                     <h2
                       id="drawer-headword"
-                      className="font-display text-3xl font-bold tracking-[0.06em] text-parchment"
+                      className="font-editorial text-4xl font-bold tracking-tight text-ink"
                     >
                       {entry.headword}
                     </h2>
-                    <span className="rounded-full border border-gold/40 bg-gold/10 px-3 py-0.5 font-mono text-xs font-medium text-gold-soft">
+                    <span className="border border-vermilion bg-vermilion px-2.5 py-0.5 font-mono text-[11px] font-semibold text-bone">
                       {entry.pos}
                     </span>
                   </div>
 
-                  {/* 2. IPA + Disabled AudioPronunciationButton Stub */}
-                  <div className="mt-4 flex flex-wrap items-center gap-3 pt-3 border-t border-white/10">
-                    <span className="font-mono text-base text-celestial-soft">
+                  {/* 2. IPA + Audio Stub */}
+                  <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-ink/15 pt-4">
+                    <span className="font-mono text-base font-medium text-ink">
                       {entry.ipa}
                     </span>
                     <AudioPronunciationButton
@@ -171,96 +172,87 @@ export function LexiconDrawer({
                   </div>
                 </div>
 
-                {/* 3. Numbered Definitions List */}
+                {/* 3. Definitions */}
                 <section aria-labelledby="section-definitions">
                   <h3
                     id="section-definitions"
-                    className="font-mono text-[11px] uppercase tracking-[0.22em] text-gold-soft"
+                    className="border-b border-ink/15 pb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-vermilion"
                   >
-                    Definitions
+                    01 / {copy.dictionary.definitions}
                   </h3>
-                  <ol className="mt-3 space-y-3">
-                    {entry.definitions.map((def) => {
-                      const registerClass =
-                        (def.register && REGISTER_STYLES[def.register]) ||
-                        REGISTER_STYLES.Common;
-                      return (
-                        <li
-                          key={def.num}
-                          className="flex items-start gap-3 rounded-lg border border-white/8 bg-obsidian/55 p-4"
-                        >
-                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/10 font-mono text-xs font-semibold text-gold-soft">
-                            {def.num}
-                          </span>
-                          <div className="flex-1 space-y-1.5">
-                            {def.register && (
-                              <span
-                                className={`inline-block rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${registerClass}`}
-                              >
-                                {def.register}
-                              </span>
-                            )}
-                            <p className="text-sm leading-relaxed text-parchment sm:text-[15px]">
-                              {def.text}
-                            </p>
-                          </div>
-                        </li>
-                      );
-                    })}
+                  <ol className="mt-4 space-y-3">
+                    {definitions.map((def) => (
+                      <li
+                        key={def.num}
+                        className="flex items-start gap-3 border-b border-ink/10 pb-3 last:border-b-0"
+                      >
+                        <span className="font-mono text-xs font-bold text-vermilion">
+                          0{def.num}
+                        </span>
+                        <div className="flex-1 space-y-1">
+                          {def.register && (
+                            <span className="inline-block border border-ink/25 bg-paper px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft">
+                              {def.register}
+                            </span>
+                          )}
+                          <p className="text-sm leading-relaxed text-ink sm:text-[15px]">
+                            {def.text}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
                   </ol>
                 </section>
 
-                {/* 4a. Etymology / Morphological Breakdown */}
-                {entry.etymology && (
+                {/* 4a. Etymology */}
+                {etymology && (
                   <section aria-labelledby="section-etymology">
                     <h3
                       id="section-etymology"
-                      className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-gold-soft"
+                      className="border-b border-ink/15 pb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-vermilion"
                     >
-                      <GitBranch className="h-3.5 w-3.5" />
-                      <span>Etymology &amp; Morphology</span>
+                      02 / {copy.dictionary.etymology}
                     </h3>
-                    <div className="mt-3 rounded-lg border border-white/10 bg-obsidian/60 p-4 text-sm leading-relaxed text-parchment-muted">
-                      {entry.etymology}
-                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+                      {etymology}
+                    </p>
                   </section>
                 )}
 
-                {/* 4b. Usage Example Block */}
+                {/* 4b. Usage Example */}
                 {entry.example && (
                   <section aria-labelledby="section-example">
                     <h3
                       id="section-example"
-                      className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-gold-soft"
+                      className="border-b border-ink/15 pb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-vermilion"
                     >
-                      <Quote className="h-3.5 w-3.5" />
-                      <span>Usage Example</span>
+                      03 / {copy.dictionary.example}
                     </h3>
-                    <div className="mt-3 rounded-xl border border-celestial/25 bg-gradient-to-br from-obsidian to-obsidian-card p-5 space-y-3">
-                      <div className="text-gold/85">
+                    <div className="mt-3 border-l-2 border-vermilion bg-paper/70 p-4 space-y-2.5">
+                      <div className="text-ink">
                         <MekhiaScript text={entry.example.vreyan} size="sm" />
                       </div>
-                      <p className="font-display text-base font-medium tracking-wide text-parchment">
+                      <p className="font-editorial text-lg font-semibold text-ink">
                         {entry.example.vreyan}
                       </p>
-                      <p className="font-mono text-xs tracking-wide text-celestial-soft">
+                      <p className="font-mono text-[11px] tracking-wide text-brass">
                         {entry.example.gloss}
                       </p>
-                      <p className="border-t border-white/10 pt-2.5 text-sm italic text-parchment-muted">
-                        &ldquo;{entry.example.en}&rdquo;
+                      <p className="border-t border-ink/12 pt-2 text-sm italic text-ink-soft">
+                        &ldquo;{exampleTranslation}&rdquo;
                       </p>
                     </div>
                   </section>
                 )}
 
-                {/* 5. See Also Cross-Reference Chips */}
+                {/* 5. See Also */}
                 {entry.see_also && entry.see_also.length > 0 && (
                   <section aria-labelledby="section-see-also">
                     <h3
                       id="section-see-also"
-                      className="font-mono text-[11px] uppercase tracking-[0.22em] text-gold-soft"
+                      className="border-b border-ink/15 pb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-vermilion"
                     >
-                      See Also
+                      04 / {copy.dictionary.seeAlso}
                     </h3>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {entry.see_also.map((targetSlug) => {
@@ -271,21 +263,21 @@ export function LexiconDrawer({
                             type="button"
                             disabled={!linked}
                             onClick={() => linked && onSelectSlug(targetSlug)}
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs transition-all ${
+                            className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs transition-colors ${
                               linked
-                                ? "border-gold/30 bg-gold/10 text-gold-soft hover:border-gold hover:bg-gold/20 hover:text-parchment"
-                                : "cursor-default border-white/10 bg-white/5 text-parchment-muted/60"
+                                ? "border-ink/30 bg-bone text-ink hover:bg-ink hover:text-bone"
+                                : "cursor-default border-ink/10 text-ink-muted"
                             }`}
                           >
                             <span className="font-medium">
                               {linked ? linked.headword : targetSlug}
                             </span>
                             {linked && (
-                              <span className="font-mono text-[10px] text-celestial-soft">
+                              <span className="font-mono text-[10px] opacity-65">
                                 {linked.pos}
                               </span>
                             )}
-                            {linked && <ArrowUpRight className="h-3 w-3 opacity-75" />}
+                            {linked && <ArrowUpRight className="h-3 w-3 text-vermilion" />}
                           </button>
                         );
                       })}

@@ -1,31 +1,52 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { useLocale } from "@/lib/i18n/LocaleContext";
+import { getUiCopy } from "@/lib/i18n/ui";
 
 export function Footer() {
+  const { locale } = useLocale();
+  const copy = getUiCopy(locale);
+
   return (
-    <footer className="border-t border-gold/15 bg-obsidian/90 py-10">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
-        <div>
-          <p className="font-display text-xs tracking-[0.22em] text-gold-soft uppercase">
-            Vreyan &amp; the Continent of Lausier
-          </p>
-          <p className="mt-1 text-xs text-parchment-muted">
-            Archives of the Kingdom of Meres • Kudul Linguistic Lineage &amp; Mekhia Scriptorium
-          </p>
+    <footer className="border-t border-ink bg-ink text-bone">
+      <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8">
+        <div className="flex flex-col justify-between gap-6 border-b border-bone/15 pb-8 md:flex-row md:items-end">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-vermilion">
+              {copy.footer.edition}
+            </p>
+            <p className="font-editorial mt-2 text-2xl font-semibold tracking-[0.06em] text-bone sm:text-3xl">
+              {copy.footer.title}
+            </p>
+            <p className="mt-1.5 max-w-xl text-xs text-bone/65">
+              {copy.footer.subtitle}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.16em] text-bone/75">
+            <Link href="/dictionary" className="hover:text-vermilion transition-colors">
+              01 / {copy.nav.dictionary}
+            </Link>
+            <Link href="/grammar" className="hover:text-vermilion transition-colors">
+              02 / {copy.nav.grammar}
+            </Link>
+            <Link href="/characters" className="hover:text-vermilion transition-colors">
+              03 / {copy.nav.characters}
+            </Link>
+            <Link href="/map" className="hover:text-vermilion transition-colors">
+              04 / {copy.nav.map}
+            </Link>
+            <Link href="/history" className="hover:text-vermilion transition-colors">
+              05 / {copy.nav.history}
+            </Link>
+          </div>
         </div>
-        <div className="flex items-center gap-5 text-xs uppercase tracking-[0.15em] text-parchment-muted">
-          <Link href="/dictionary" className="hover:text-gold-soft transition-colors">
-            Lexicon
-          </Link>
-          <Link href="/characters" className="hover:text-gold-soft transition-colors">
-            Characters
-          </Link>
-          <Link href="/map" className="hover:text-gold-soft transition-colors">
-            Map
-          </Link>
-          <Link href="/grammar" className="hover:text-gold-soft transition-colors">
-            Grammar
-          </Link>
+
+        <div className="mt-5 flex flex-col items-start justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-bone/45 sm:flex-row sm:items-center">
+          <span>MEKHIA SCRIPTORIUM // LAUSIER</span>
+          <span>5,000-YEAR KUDUL ARCHIVE</span>
         </div>
       </div>
     </footer>

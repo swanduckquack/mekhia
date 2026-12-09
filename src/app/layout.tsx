@@ -1,18 +1,31 @@
 import type { Metadata } from "next";
-import { Cinzel, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  IBM_Plex_Sans_Thai,
+  JetBrains_Mono,
+  Space_Grotesk,
+} from "next/font/google";
+import { LocaleProvider } from "@/lib/i18n/LocaleContext";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import "./globals.css";
 
-const cinzel = Cinzel({
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  variable: "--font-cinzel",
+  variable: "--font-cormorant",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+const grotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-grotesk",
   weight: ["400", "500", "600", "700"],
 });
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-jakarta",
+const thaiFont = IBM_Plex_Sans_Thai({
+  subsets: ["thai", "latin"],
+  variable: "--font-thai",
   weight: ["400", "500", "600", "700"],
 });
 
@@ -25,7 +38,7 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Vreyan & the Continent of Lausier",
   description:
-    "Interactive linguistic archive, Mekhia scriptorium, and worldbuilding portal for Vreyan — Tongue of the Kingdom of Meres on the Continent of Lausier.",
+    "Editorial linguistic archive, Mekhia scriptorium, and worldbuilding codex for Vreyan — Tongue of the Kingdom of Meres on the Continent of Lausier.",
 };
 
 export default function RootLayout({
@@ -36,12 +49,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cinzel.variable} ${jakarta.variable} ${jetbrains.variable}`}
+      className={`${cormorant.variable} ${grotesk.variable} ${thaiFont.variable} ${jetbrains.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-obsidian text-parchment antialiased selection:bg-gold/30 selection:text-parchment">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+      <body className="min-h-screen flex flex-col bg-bone text-ink antialiased selection:bg-vermilion selection:text-bone paper-grain">
+        <LocaleProvider>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </LocaleProvider>
       </body>
     </html>
   );

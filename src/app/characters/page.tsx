@@ -7,14 +7,22 @@ export const metadata = {
 export default function CharactersPage() {
   return (
     <ComingSoonPortal
-      title="CHARACTERS"
+      title="Characters"
+      titleTh="ทำเนียบตัวละคร"
       vreyanTitle="Zan Zen"
       subtitle="Sovereigns, Scholars & Envoys of Lausier"
-      description="An interactive character gallery inspired by modern game portals, pairing full-bleed portraits with Vreyan honorifics, noble allegiances, and voice lines."
+      subtitleTh="กษัตริย์ นักปราชญ์ และราชทูตแห่งโลซีเอร์"
+      description="An editorial character archive pairing full-bleed portraits with Vreyan honorifics, noble allegiances, and recorded dialogue."
+      descriptionTh="แฟ้มประวัติตัวละครที่ผสานภาพประกอบเต็มกรอบเข้ากับคำยกย่องภาษาเวยัน ราชตระกูล และบทสนทนาประจำตัว"
       plannedHighlights={[
-        "Interactive character dossier cards backed by Supabase charactersRepo",
+        "Interactive character dossiers backed by Supabase charactersRepo",
         "Faction filters across Vofraynia, Afrana, Chestien, and the Kingdom of Meres",
         "Dual-script nameplates rendered in the Mekhia abugida",
+      ]}
+      plannedHighlightsTh={[
+        "แฟ้มประวัติตัวละครเชื่อมฐานข้อมูล Supabase charactersRepo",
+        "ตัวกรองฝ่ายและดินแดนทั่วโวเฟรย์เนีย อาฟรานา เชสเทียน และราชอาณาจักรเมเรส",
+        "ป้ายนามสองอักษรที่แสดงผลด้วยอักษรอาบูกีดาเมเคีย",
       ]}
     />
   );

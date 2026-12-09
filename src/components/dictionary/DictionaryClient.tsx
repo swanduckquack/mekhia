@@ -2,10 +2,21 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { BookOpen, ChevronRight, Filter, Search, X } from "lucide-react";
+import { ArrowUpRight, Search, X } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
 import { LexiconDrawer } from "@/components/dictionary/LexiconDrawer";
-import type { LexiconEntry, PartOfSpeech } from "@/types/database";
+import { useLocale } from "@/lib/i18n/LocaleContext";
+import { getUiCopy } from "@/lib/i18n/ui";
+import lexiconThData from "@/data/lexicon-th.json";
+import type { LexiconDefinition, LexiconEntry, PartOfSpeech } from "@/types/database";
+
+interface ThaiLexiconOverride {
+  definitions: LexiconDefinition[];
+  etymology: string;
+  exampleEn: string;
+}
+
+const lexiconTh = lexiconThData as Record<string, ThaiLexiconOverride>;
 
 interface DictionaryClientProps {
   entries: LexiconEntry[];
@@ -13,28 +24,19 @@ interface DictionaryClientProps {
 
 interface PosFilterGroup {
   id: string;
-  label: string;
-  matches: PartOfSpeech[] | null; // null = All
+  matches: PartOfSpeech[] | null;
 }
 
 const POS_FILTERS: PosFilterGroup[] = [
-  { id: "all", label: "All", matches: null },
-  { id: "nouns", label: "Nouns", matches: ["n."] },
-  { id: "verbs", label: "Verbs", matches: ["v."] },
-  { id: "adjectives", label: "Adjectives", matches: ["adj."] },
-  {
-    id: "pronouns",
-    label: "Pronouns",
-    matches: ["pron.", "dem.pron.", "interrog.pron."],
-  },
-  { id: "affixes", label: "Affixes", matches: ["pref.", "suff."] },
-  {
-    id: "classifiers-honorifics",
-    label: "Classifiers & Honorifics",
-    matches: ["clf.", "hon."],
-  },
-  { id: "proper-nouns", label: "Proper Nouns", matches: ["prop.n."] },
-  { id: "interjections", label: "Interjections", matches: ["interj."] },
+  { id: "all", matches: null },
+  { id: "nouns", matches: ["n."] },
+  { id: "verbs", matches: ["v."] },
+  { id: "adjectives", matches: ["adj."] },
+  { id: "pronouns", matches: ["pron.", "dem.pron.", "interrog.pron."] },
+  { id: "affixes", matches: ["pref.", "suff."] },
+  { id: "classifiers-honorifics", matches: ["clf.", "hon."] },
+  { id: "proper-nouns", matches: ["prop.n."] },
+  { id: "interjections", matches: ["interj."] },
 ];
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -49,6 +51,8 @@ function getInitialLetter(headword: string): string {
 }
 
 export function DictionaryClient({ entries }: DictionaryClientProps) {
+  const { locale } = useLocale();
+  const copy = getUiCopy(locale);
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -67,10 +71,8 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
     return map;
   }, [entries]);
 
-  // Keep drawer synced with URL query param on navigation / popstate
   useEffect(() => {
-    const paramSlug = searchParams.get("word");
-    setActiveSlug(paramSlug);
+    setActiveSlug(searchParams.get("word"));
   }, [searchParams]);
 
   useEffect(() => {
@@ -97,7 +99,6 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
     [pathname]
   );
 
-  // Determine which letters exist in the full lexicon so A-Z bar highlights populated initials
   const availableLetters = useMemo(() => {
     const set = new Set<string>();
     for (const entry of entries) {
@@ -115,18 +116,17 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
     const activeGroup = POS_FILTERS.find((g) => g.id === selectedPos);
 
     return entries.filter((entry) => {
-      // POS filter
       if (activeGroup?.matches && !activeGroup.matches.includes(entry.pos)) {
         return false;
       }
 
-      // Alphabetical quick-jump filter
       if (selectedLetter && getInitialLetter(entry.headword) !== selectedLetter) {
         return false;
       }
 
-      // Instant search across Headword (case/space-insensitive), English definitions, and IPA
       if (trimmed.length > 0) {
+        const th = lexiconTh[entry.slug];
+
         const headwordMatches =
           entry.headword.toLowerCase().includes(lowerQuery) ||
           normalizeForSearch(entry.headword).includes(compactQuery);
@@ -135,18 +135,23 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
           entry.ipa.toLowerCase().includes(lowerQuery) ||
           normalizeForSearch(entry.ipa).includes(compactQuery);
 
-        const definitionMatches = entry.definitions.some((d) =>
+        const enDefMatches = entry.definitions.some((d) =>
           d.text.toLowerCase().includes(lowerQuery)
         );
 
-        const etymologyMatches = entry.etymology
-          ? entry.etymology.toLowerCase().includes(lowerQuery)
+        const thDefMatches = th
+          ? th.definitions.some((d) => d.text.toLowerCase().includes(lowerQuery))
           : false;
+
+        const etymologyMatches =
+          (entry.etymology?.toLowerCase().includes(lowerQuery) ?? false) ||
+          (th?.etymology.toLowerCase().includes(lowerQuery) ?? false);
 
         if (
           !headwordMatches &&
           !ipaMatches &&
-          !definitionMatches &&
+          !enDefMatches &&
+          !thDefMatches &&
           !etymologyMatches
         ) {
           return false;
@@ -169,81 +174,71 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      {/* Page Header */}
-      <header className="relative overflow-hidden rounded-2xl border border-gold/20 bg-gradient-to-br from-obsidian-panel via-obsidian-panel to-obsidian p-6 sm:p-8">
-        <div
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.14)_0%,transparent_70%)] blur-2xl"
-          aria-hidden="true"
-        />
-        <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-end">
+    <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8">
+      {/* Editorial Catalogue Header */}
+      <header className="border-b border-ink/25 pb-8">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.24em] text-celestial">
-              <BookOpen className="h-3.5 w-3.5 text-gold" />
-              <span>Kingdom of Meres &bull; Living Lexicon</span>
-            </div>
-            <div className="mt-3 text-gold">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-vermilion">
+              {copy.dictionary.kicker}
+            </p>
+            <div className="mt-3 text-ink">
               <MekhiaScript text="Ve Ray An Gi Na Fu" size="md" />
             </div>
-            <h1 className="font-display mt-2 text-3xl font-bold tracking-[0.12em] text-parchment sm:text-4xl">
-              VREYAN DICTIONARY
+            <h1 className="font-editorial mt-2 text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+              {copy.dictionary.title}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-parchment-muted">
-              Search across romanized headwords, IPA transcriptions, and English
-              glosses. Select any entry to inspect its Mekhia script rendering,
-              morphology, and usage examples.
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
+              {copy.dictionary.subtitle}
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-3 self-start md:self-end">
-            <div className="rounded-xl border border-gold/20 bg-obsidian/80 px-4 py-2.5 text-right">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment-muted">
-                Indexed Entries
-              </p>
-              <p className="font-display text-2xl font-bold text-gold-soft">
-                {filteredEntries.length}
-                <span className="ml-1 text-sm font-normal text-parchment-muted">
-                  / {entries.length}
-                </span>
-              </p>
-            </div>
+          <div className="flex shrink-0 items-baseline gap-2 border border-ink/25 bg-paper px-5 py-3">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+              {copy.dictionary.indexedLabel}
+            </span>
+            <span className="font-editorial text-3xl font-bold text-ink">
+              {filteredEntries.length}
+            </span>
+            <span className="font-mono text-xs text-ink-muted">
+              / {entries.length}
+            </span>
           </div>
         </div>
       </header>
 
-      {/* Search & Filter Controls */}
+      {/* Search & Filter Strip */}
       <section
         aria-label="Dictionary search and filters"
-        className="mt-6 space-y-4 rounded-2xl border border-white/10 bg-obsidian-panel/75 p-4 backdrop-blur-sm sm:p-5"
+        className="mt-6 border border-ink/20 bg-paper/55"
       >
-        {/* Instant Search Input */}
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gold/75" />
+        {/* Search Input */}
+        <div className="relative border-b border-ink/15">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-vermilion" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by Vreyan headword (e.g. A Zu, azu), English meaning (e.g. light, passive), or IPA (e.g. χrɑ)..."
-            aria-label="Search Vreyan dictionary"
-            className="w-full rounded-xl border border-gold/20 bg-obsidian py-3 pl-11 pr-10 text-sm text-parchment placeholder:text-parchment-muted/70 focus:border-gold/70 focus:outline-none focus:ring-2 focus:ring-gold/20"
+            placeholder={copy.dictionary.searchPlaceholder}
+            aria-label={copy.dictionary.searchPlaceholder}
+            className="w-full bg-bone py-3.5 pl-11 pr-10 text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-vermilion"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear search query"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-parchment-muted hover:text-parchment"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted hover:text-ink"
             >
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
-        {/* Part of Speech Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-parchment-muted">
-            <Filter className="h-3.5 w-3.5 text-celestial" />
-            POS:
+        {/* Part of Speech Filters */}
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-ink/15 px-4 py-3">
+          <span className="mr-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+            {copy.dictionary.posLabel}:
           </span>
           {POS_FILTERS.map((group) => {
             const isSelected = selectedPos === group.id;
@@ -252,27 +247,27 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                 key={group.id}
                 type="button"
                 onClick={() => setSelectedPos(group.id)}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition-all ${
+                className={`border px-3 py-1 text-xs font-medium transition-colors ${
                   isSelected
-                    ? "border-gold bg-gold/20 text-gold-soft shadow-[0_0_14px_rgba(212,175,55,0.18)]"
-                    : "border-white/10 bg-obsidian/70 text-parchment-muted hover:border-gold/35 hover:text-parchment"
+                    ? "border-ink bg-ink text-bone"
+                    : "border-ink/15 bg-bone text-ink-soft hover:border-ink"
                 }`}
               >
-                {group.label}
+                {copy.dictionary.posFilters[group.id] ?? group.id}
               </button>
             );
           })}
         </div>
 
         {/* A–Z Quick-Jump Bar */}
-        <div className="flex flex-wrap items-center gap-1 border-t border-white/8 pt-3">
+        <div className="flex flex-wrap items-center gap-1 px-4 py-2.5">
           <button
             type="button"
             onClick={() => setSelectedLetter(null)}
-            className={`mr-1 rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+            className={`mr-1 border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
               selectedLetter === null
-                ? "border-celestial/60 bg-celestial/20 text-celestial-soft"
-                : "border-white/10 bg-obsidian text-parchment-muted hover:text-parchment"
+                ? "border-vermilion bg-vermilion text-bone"
+                : "border-ink/15 bg-bone text-ink-muted hover:text-ink"
             }`}
           >
             A–Z
@@ -288,12 +283,12 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                 onClick={() =>
                   setSelectedLetter((prev) => (prev === letter ? null : letter))
                 }
-                className={`h-7 w-7 rounded-md font-mono text-xs transition-colors ${
+                className={`h-7 w-7 font-mono text-xs transition-colors ${
                   isSelected
-                    ? "border border-gold bg-gold/25 font-semibold text-gold-soft"
+                    ? "bg-ink font-bold text-bone"
                     : hasEntries
-                    ? "border border-white/8 bg-obsidian/70 text-parchment hover:border-gold/40 hover:text-gold-soft"
-                    : "cursor-default text-parchment-muted/25"
+                    ? "border border-ink/12 bg-bone text-ink hover:border-ink"
+                    : "cursor-default text-ink-muted/30"
                 }`}
               >
                 {letter}
@@ -305,87 +300,87 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
             <button
               type="button"
               onClick={clearAllFilters}
-              className="ml-auto inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-mono text-xs text-celestial-soft hover:text-gold-soft"
+              className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-vermilion hover:underline"
             >
               <X className="h-3 w-3" />
-              Reset
+              {copy.dictionary.reset}
             </button>
           )}
         </div>
       </section>
 
-      {/* Lexicon List View */}
+      {/* Lexicon Table */}
       <section aria-label="Lexicon entries" className="mt-6">
         {filteredEntries.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-obsidian-panel/60 px-6 py-16 text-center">
-            <p className="font-display text-lg text-parchment">
-              No Vreyan entries match your current filter.
+          <div className="border border-ink/20 bg-paper/50 px-6 py-16 text-center">
+            <p className="font-editorial text-2xl font-semibold text-ink">
+              {copy.dictionary.emptyTitle}
             </p>
-            <p className="mt-2 text-sm text-parchment-muted">
-              Try broadening your search term or resetting the Part of Speech
-              and A–Z filters.
+            <p className="mt-2 text-sm text-ink-muted">
+              {copy.dictionary.emptySub}
             </p>
             <button
               type="button"
               onClick={clearAllFilters}
-              className="mt-5 rounded-lg border border-gold/50 bg-gold/15 px-4 py-2 font-mono text-xs uppercase tracking-[0.16em] text-gold-soft hover:bg-gold/25"
+              className="mt-5 bg-ink px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-bone hover:bg-vermilion"
             >
-              Clear All Filters
+              {copy.dictionary.clearAll}
             </button>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-gold/15 bg-obsidian-panel/80">
-            {/* Desktop Table Header */}
-            <div className="hidden grid-cols-12 gap-4 border-b border-white/10 bg-obsidian/70 px-6 py-3 font-mono text-[11px] uppercase tracking-[0.18em] text-parchment-muted md:grid">
-              <div className="col-span-3">Headword</div>
-              <div className="col-span-2">Mekhia Script</div>
-              <div className="col-span-2">IPA</div>
-              <div className="col-span-1">POS</div>
-              <div className="col-span-4">Primary Definition</div>
+          <div className="border border-ink/25 bg-bone">
+            {/* Desktop Header */}
+            <div className="hidden grid-cols-12 gap-4 border-b border-ink/25 bg-ink px-6 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-bone md:grid">
+              <div className="col-span-3">{copy.dictionary.colHeadword}</div>
+              <div className="col-span-2">{copy.dictionary.colScript}</div>
+              <div className="col-span-2">{copy.dictionary.colIpa}</div>
+              <div className="col-span-1">{copy.dictionary.colPos}</div>
+              <div className="col-span-4">{copy.dictionary.colDef}</div>
             </div>
 
             {/* Rows */}
-            <ul className="divide-y divide-white/8">
+            <ul className="divide-y divide-ink/12">
               {filteredEntries.map((entry) => {
                 const isSelected = activeSlug === entry.slug;
-                const primaryDef = entry.definitions[0];
-                const extraCount = entry.definitions.length - 1;
+                const th = lexiconTh[entry.slug];
+                const defs = locale === "th" && th ? th.definitions : entry.definitions;
+                const primaryDef = defs[0];
+                const extraCount = defs.length - 1;
 
                 return (
                   <li key={entry.id}>
                     <button
                       type="button"
                       onClick={() => updateUrlSlug(entry.slug)}
-                      className={`group grid w-full grid-cols-1 gap-3 px-5 py-4 text-left transition-colors md:grid-cols-12 md:items-center md:gap-4 md:px-6 ${
+                      className={`group grid w-full grid-cols-1 gap-2.5 px-5 py-4 text-left transition-colors md:grid-cols-12 md:items-center md:gap-4 md:px-6 ${
                         isSelected
-                          ? "bg-gold/12"
-                          : "hover:bg-white/[0.035]"
+                          ? "bg-paper border-l-4 border-l-vermilion"
+                          : "hover:bg-paper/70"
                       }`}
                     >
                       {/* Headword */}
                       <div className="flex items-center justify-between md:col-span-3 md:block">
-                        <span className="font-display text-base font-semibold tracking-wide text-parchment group-hover:text-gold-soft transition-colors">
+                        <span className="font-editorial text-xl font-bold text-ink group-hover:text-vermilion transition-colors">
                           {entry.headword}
                         </span>
-                        {/* Mobile POS badge */}
-                        <span className="rounded-full border border-gold/30 bg-gold/10 px-2.5 py-0.5 font-mono text-[11px] text-gold-soft md:hidden">
+                        <span className="border border-ink/25 bg-paper px-2 py-0.5 font-mono text-[10px] font-semibold text-ink md:hidden">
                           {entry.pos}
                         </span>
                       </div>
 
-                      {/* Mekhia Script Slot */}
-                      <div className="text-gold/85 group-hover:text-gold md:col-span-2">
+                      {/* Mekhia Script */}
+                      <div className="text-ink md:col-span-2">
                         <MekhiaScript text={entry.headword} size="sm" />
                       </div>
 
                       {/* IPA */}
-                      <div className="font-mono text-xs text-celestial-soft md:col-span-2 md:text-sm">
+                      <div className="font-mono text-xs text-brass md:col-span-2 md:text-sm">
                         {entry.ipa}
                       </div>
 
-                      {/* Desktop POS Badge */}
+                      {/* POS */}
                       <div className="hidden md:col-span-1 md:block">
-                        <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-2.5 py-0.5 font-mono text-[11px] text-gold-soft">
+                        <span className="inline-block border border-ink/25 bg-paper px-2 py-0.5 font-mono text-[10px] font-semibold text-ink">
                           {entry.pos}
                         </span>
                       </div>
@@ -393,17 +388,19 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                       {/* Primary Definition */}
                       <div className="flex items-center justify-between gap-3 md:col-span-4">
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm text-parchment-muted group-hover:text-parchment transition-colors">
+                          <p className="truncate text-sm text-ink-soft">
                             {primaryDef?.text ?? "—"}
                           </p>
                           {extraCount > 0 && (
-                            <span className="mt-0.5 inline-block font-mono text-[10px] uppercase tracking-[0.12em] text-celestial">
-                              +{extraCount} more{" "}
-                              {extraCount === 1 ? "sense" : "senses"}
+                            <span className="mt-0.5 inline-block font-mono text-[10px] uppercase tracking-[0.12em] text-vermilion">
+                              +{extraCount}{" "}
+                              {extraCount === 1
+                                ? copy.dictionary.moreSense
+                                : copy.dictionary.moreSenses}
                             </span>
                           )}
                         </div>
-                        <ChevronRight className="h-4 w-4 shrink-0 text-gold/40 transition-transform group-hover:translate-x-0.5 group-hover:text-gold" />
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-vermilion" />
                       </div>
                     </button>
                   </li>
@@ -414,7 +411,7 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
         )}
       </section>
 
-      {/* Slide-Out Detail Drawer */}
+      {/* Slide-Out Archival Dossier Drawer */}
       <LexiconDrawer
         entry={activeEntry}
         entryMap={entryMap}

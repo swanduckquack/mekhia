@@ -3,8 +3,6 @@
 /*
  * Custom Mekhia Abugida Font Hook
  * Drop your compiled Mekhia.woff2 into public/fonts/Mekhia.woff2.
- * <MekhiaScript /> checks for this face and seamlessly falls back to the
- * geometric SVG glyph renderer until the font file is present.
  */
 @font-face {
   font-family: "Mekhia";
@@ -15,79 +13,98 @@
 }
 
 @theme inline {
-  --color-obsidian: #0b0d12;
-  --color-obsidian-panel: #141821;
-  --color-obsidian-card: #191e2a;
-  --color-gold: #d4af37;
-  --color-gold-soft: #e8ce7b;
-  --color-gold-muted: #9a7d2a;
-  --color-celestial: #7c9cb4;
-  --color-celestial-soft: #a8c4d8;
-  --color-parchment: #eae6dc;
-  --color-parchment-muted: #a8a396;
+  --color-bone: #f4f1ea;
+  --color-paper: #eae5d9;
+  --color-paper-deep: #dfd8c8;
+  --color-ink: #0e0e0e;
+  --color-ink-soft: #262421;
+  --color-ink-muted: #5c5850;
+  --color-rule: rgba(14, 14, 14, 0.16);
+  --color-rule-strong: rgba(14, 14, 14, 0.35);
+  --color-vermilion: #b83227;
+  --color-vermilion-deep: #8f231a;
+  --color-brass: #8c6d2e;
+  --color-brass-soft: #b3924c;
 
-  --font-display: var(--font-cinzel), Georgia, serif;
-  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-cormorant), var(--font-thai), Georgia, serif;
+  --font-sans: var(--font-grotesk), var(--font-thai), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-mekhia: "Mekhia", serif;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --font-mekhia: "Mekhia", serif;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: #0b0d12;
-  color: #eae6dc;
+  background-color: #f4f1ea;
+  color: #0e0e0e;
 }
 
 body {
-  background-color: #0b0d12;
-  color: #eae6dc;
-  font-family: var(--font-jakarta), system-ui, sans-serif;
+  background-color: #f4f1ea;
+  color: #0e0e0e;
+  font-family: var(--font-grotesk), var(--font-thai), system-ui, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Custom subtle scrollbars */
+/* Subtle archival paper grain overlay (tactile Reverse: 1999 feel, zero glow) */
+.paper-grain {
+  background-image: radial-gradient(rgba(14, 14, 14, 0.045) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+/* Crisp custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0d12;
+  background: #eae5d9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #232a3a;
-  border-radius: 4px;
+  background: #b8b1a3;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 175, 55, 0.45);
+  background: #0e0e0e;
 }
 
-.font-display {
-  font-family: var(--font-cinzel), Georgia, serif;
+.font-editorial {
+  font-family: var(--font-cormorant), var(--font-thai), Georgia, serif;
 }
 
 .font-mekhia-face {
   font-family: var(--font-mekhia);
 }
 
-.gold-shimmer {
-  background: linear-gradient(
-    110deg,
-    #b59029 0%,
-    #e8ce7b 35%,
-    #d4af37 55%,
-    #f3e3a8 75%,
-    #9a7d2a 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Kinetic marquee strip (TBHX graphic ticker) */
+@keyframes vreyan-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-vreyan-marquee {
+  display: flex;
+  width: max-content;
+  animation: vreyan-marquee 38s linear infinite;
+}
+
+.animate-vreyan-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-vreyan-marquee {
+    animation: none;
+  }
 }

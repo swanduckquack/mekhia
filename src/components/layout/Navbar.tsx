@@ -3,134 +3,167 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BookOpen,
-  Compass,
-  Menu,
-  ScrollText,
-  Sparkles,
-  Users,
-  X,
-  BookMarked,
-} from "lucide-react";
-
-const NAV_ITEMS = [
-  { href: "/", label: "Home", icon: Sparkles },
-  { href: "/dictionary", label: "Dictionary", icon: BookOpen },
-  { href: "/characters", label: "Characters", icon: Users },
-  { href: "/map", label: "World Map", icon: Compass },
-  { href: "/history", label: "History & Lore", icon: ScrollText },
-  { href: "/grammar", label: "Grammar", icon: BookMarked },
-];
+import { Menu, X } from "lucide-react";
+import { useLocale } from "@/lib/i18n/LocaleContext";
+import { getUiCopy } from "@/lib/i18n/ui";
 
 export function Navbar() {
   const pathname = usePathname();
+  const { locale, setLocale } = useLocale();
+  const copy = getUiCopy(locale);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const navItems = [
+    { num: "00", href: "/", label: copy.nav.home },
+    { num: "01", href: "/dictionary", label: copy.nav.dictionary },
+    { num: "02", href: "/grammar", label: copy.nav.grammar },
+    { num: "03", href: "/characters", label: copy.nav.characters },
+    { num: "04", href: "/map", label: copy.nav.map },
+    { num: "05", href: "/history", label: copy.nav.history },
+  ];
+
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-gold/15 bg-obsidian/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand Emblem */}
+    <header className="sticky top-0 z-40 w-full border-b border-ink/20 bg-bone">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-stretch justify-between">
+        {/* Brand Masthead */}
         <Link
           href="/"
-          className="group flex items-center gap-3 focus:outline-none"
           onClick={() => setMobileOpen(false)}
+          className="group flex items-center gap-3 border-r border-ink/15 px-4 sm:px-6 transition-colors hover:bg-paper"
         >
-          <div className="relative flex h-9 w-9 items-center justify-center rounded-full border border-gold/40 bg-obsidian-panel shadow-[0_0_18px_rgba(212,175,55,0.16)] transition-colors group-hover:border-gold">
-            <svg
-              viewBox="0 0 32 32"
-              className="h-5 w-5 text-gold transition-transform duration-500 group-hover:rotate-45"
-              fill="none"
-            >
-              <circle
-                cx="16"
-                cy="16"
-                r="11"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeDasharray="3 2"
-              />
-              <path
-                d="M16 4 L18.8 13.2 L28 16 L18.8 18.8 L16 28 L13.2 18.8 L4 16 L13.2 13.2 Z"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                fill="currentColor"
-                fillOpacity="0.18"
-              />
-            </svg>
-          </div>
-          <div className="flex flex-col">
-            <span className="font-display text-sm font-semibold tracking-[0.22em] text-parchment group-hover:text-gold-soft transition-colors">
+          {/* Vermilion Wax Seal Square */}
+          <span className="flex h-6 w-6 items-center justify-center bg-vermilion font-mono text-[10px] font-bold tracking-tighter text-bone transition-transform group-hover:scale-95">
+            VR
+          </span>
+          <div className="flex flex-col leading-none">
+            <span className="font-editorial text-lg font-bold tracking-[0.16em] text-ink uppercase">
               VREYAN
             </span>
-            <span className="text-[10px] uppercase tracking-[0.2em] text-celestial/80">
-              Continent of Lausier
+            <span className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-ink-muted">
+              {copy.brandSubtitle}
             </span>
           </div>
         </Link>
 
-        {/* Desktop Links */}
-        <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        {/* Desktop Numbered Index Links */}
+        <nav
+          className="hidden lg:flex flex-1 items-stretch justify-center divide-x divide-ink/10"
+          aria-label="Primary"
+        >
+          {navItems.map(({ num, href, label }) => {
             const isActive =
               href === "/" ? pathname === "/" : pathname.startsWith(href);
             return (
               <Link
                 key={href}
                 href={href}
-                className={`relative flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+                className={`relative flex items-center gap-2 px-5 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
                   isActive
-                    ? "text-gold-soft bg-gold/10"
-                    : "text-parchment-muted hover:text-parchment hover:bg-white/5"
+                    ? "bg-ink text-bone"
+                    : "text-ink-soft hover:bg-paper hover:text-ink"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 opacity-80" />
+                <span
+                  className={`font-mono text-[10px] ${
+                    isActive ? "text-vermilion" : "text-ink-muted"
+                  }`}
+                >
+                  {num}
+                </span>
                 <span>{label}</span>
                 {isActive && (
-                  <span className="absolute inset-x-3 -bottom-[13px] h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent" />
+                  <span className="absolute inset-x-0 bottom-0 h-[3px] bg-vermilion" />
                 )}
               </Link>
             );
           })}
         </nav>
 
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-md border border-gold/20 bg-obsidian-panel p-2 text-parchment hover:border-gold/50 md:hidden"
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Right Controls: EN / TH Toggle + Mobile Trigger */}
+        <div className="flex items-stretch border-l border-ink/15">
+          <div
+            className="flex items-stretch divide-x divide-ink/15 font-mono text-[11px] font-semibold"
+            role="group"
+            aria-label="Language switcher"
+          >
+            <button
+              type="button"
+              onClick={() => setLocale("en")}
+              aria-pressed={locale === "en"}
+              className={`px-3.5 transition-colors ${
+                locale === "en"
+                  ? "bg-vermilion text-bone"
+                  : "bg-bone text-ink-muted hover:bg-paper hover:text-ink"
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLocale("th")}
+              aria-pressed={locale === "th"}
+              className={`px-3.5 transition-colors ${
+                locale === "th"
+                  ? "bg-vermilion text-bone"
+                  : "bg-bone text-ink-muted hover:bg-paper hover:text-ink"
+              }`}
+            >
+              TH
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="flex items-center justify-center border-l border-ink/15 px-4 text-ink hover:bg-paper lg:hidden"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-gold/15 bg-obsidian-panel/95 backdrop-blur-xl md:hidden">
-          <nav className="flex flex-col space-y-1 px-4 py-3" aria-label="Mobile">
-            {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        <nav
+          className="border-t border-ink/20 bg-bone lg:hidden"
+          aria-label="Mobile"
+        >
+          <ul className="divide-y divide-ink/12">
+            {navItems.map(({ num, href, label }) => {
               const isActive =
                 href === "/" ? pathname === "/" : pathname.startsWith(href);
               return (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
-                    isActive
-                      ? "bg-gold/15 text-gold-soft border border-gold/25"
-                      : "text-parchment-muted hover:bg-white/5 hover:text-parchment"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span>{label}</span>
-                </Link>
+                <li key={href}>
+                  <Link
+                    href={href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center justify-between px-5 py-3.5 text-xs font-medium uppercase tracking-[0.16em] ${
+                      isActive
+                        ? "bg-ink text-bone"
+                        : "text-ink hover:bg-paper"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <span
+                        className={`font-mono text-[11px] ${
+                          isActive ? "text-vermilion" : "text-ink-muted"
+                        }`}
+                      >
+                        {num}
+                      </span>
+                      <span>{label}</span>
+                    </span>
+                    {isActive && (
+                      <span className="h-2 w-2 bg-vermilion" aria-hidden="true" />
+                    )}
+                  </Link>
+                </li>
               );
             })}
-          </nav>
-        </div>
+          </ul>
+        </nav>
       )}
     </header>
   );

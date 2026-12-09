@@ -1,0 +1,518 @@
+{
+  "typology": {
+    "badges": [
+      { "label": "ภาษารูปคำติดต่อ (Agglutinative)", "category": "สัณฐานวิทยา" },
+      { "label": "ประธาน–กรรม (Nominative–Accusative)", "category": "การจัดเรียงการก" },
+      { "label": "SVO เคร่งครัด", "category": "ลำดับคำ" },
+      {
+        "label": "คำหลักนำหน้า (มีปรบทและคำชี้เฉพาะนำหน้านาม)",
+        "category": "โครงสร้างวลี"
+      },
+      { "label": "แสดงเครื่องหมายที่ส่วนขยาย (Dependent-Marking)", "category": "การทำเครื่องหมาย" },
+      { "label": "ระบบเลขฐานสิบ (Base-10)", "category": "ตัวเลข" }
+    ],
+    "lineage": [
+      {
+        "id": "proto-kudul",
+        "name": "โปรโต-คูดุล (Proto-Kudul)",
+        "vreyanName": "Ku Dul",
+        "era": "กว่า 5,000 ปีก่อน",
+        "status": "Ancestral",
+        "notes": "ภาษาบรรพบุรุษที่สืบสร้างขึ้นจากธรรมเนียมพิธีกรรมและชนเผ่าเร่ร่อนในโลซีเอร์ตอนใต้"
+      },
+      {
+        "id": "lausiron-branch",
+        "name": "สาขาโลซีรอน (Lausiron Branch)",
+        "vreyanName": "Law Si Ron",
+        "era": "ราว 2,000 ปีก่อนปัจจุบัน",
+        "status": "Branch",
+        "notes": "กลุ่มภาษาถิ่นตอนใต้ทั่วโวเฟรย์เนีย อาฟรานา และเชสเทียน พัฒนาระบบลักษณนามและคำยกย่อง"
+      },
+      {
+        "id": "old-merr",
+        "name": "เมอร์โบราณ (Old Merr / Merr)",
+        "vreyanName": "Me Rr",
+        "era": "ยุคคลาสสิก (สูญพันธุ์แล้ว)",
+        "status": "Extinct",
+        "notes": "ภาษาการปกครองก่อนมหาการแบ่งแยก คงเสียงควบ /ks/ (x) และรูปอักษรจารึกต้นแบบของเมเคีย"
+      },
+      {
+        "id": "modern-vreyan",
+        "name": "ภาษาเวยันสมัยใหม่ (Modern Vreyan)",
+        "vreyanName": "Ve Ray An",
+        "era": "ก่อนมหาการแบ่งแยก – ปัจจุบัน",
+        "status": "Living",
+        "notes": "ภาษาราชการแห่งราชอาณาจักรเมเรสในโวเฟรย์เนีย บัญญัติอักขรวิธีด้วยอักษรอาบูกีดาเมเคีย"
+      }
+    ]
+  },
+  "phonology": {
+    "vowels": [
+      {
+        "ipa": "/i/",
+        "romanization": "i",
+        "cue": "เสียง 'อี' (feet)",
+        "type": "monophthong",
+        "height": "High",
+        "backness": "Front",
+        "rounded": false,
+        "exampleVreyan": "I Rra",
+        "exampleGloss": "แสงสว่าง"
+      },
+      {
+        "ipa": "/u/",
+        "romanization": "u",
+        "cue": "เสียง 'อู' (do)",
+        "type": "monophthong",
+        "height": "High",
+        "backness": "Back",
+        "rounded": true,
+        "exampleVreyan": "A Zu",
+        "exampleGloss": "หัวใจ"
+      },
+      {
+        "ipa": "/ɛ/",
+        "romanization": "e",
+        "cue": "เสียง 'เอะ/แอ' (bet)",
+        "type": "monophthong",
+        "height": "Mid",
+        "backness": "Front",
+        "rounded": false,
+        "exampleVreyan": "Zen",
+        "exampleGloss": "ลักษณนามมนุษย์"
+      },
+      {
+        "ipa": "/ɔ/",
+        "romanization": "o / aw",
+        "cue": "เสียง 'ออ' (bought)",
+        "type": "monophthong",
+        "height": "Mid",
+        "backness": "Back",
+        "rounded": true,
+        "exampleVreyan": "Od",
+        "exampleGloss": "ลักษณนามสิ่งของ"
+      },
+      {
+        "ipa": "/ɑ/",
+        "romanization": "a",
+        "cue": "เสียง 'อา' (father)",
+        "type": "monophthong",
+        "height": "Low",
+        "backness": "Back",
+        "rounded": false,
+        "exampleVreyan": "Ba I",
+        "exampleGloss": "ลักษณนามสัตว์"
+      },
+      {
+        "ipa": "/eɪ/",
+        "romanization": "ay",
+        "cue": "เสียง 'เอย์' (face)",
+        "type": "diphthong",
+        "height": "Mid",
+        "backness": "Front",
+        "rounded": false,
+        "exampleVreyan": "Tay Vas Trra",
+        "exampleGloss": "ภาคีเวริเทีย"
+      },
+      {
+        "ipa": "/oʊ/",
+        "romanization": "o",
+        "cue": "เสียง 'โอว์' (boat)",
+        "type": "diphthong",
+        "height": "Mid",
+        "backness": "Back",
+        "rounded": true,
+        "exampleVreyan": "Lo-",
+        "exampleGloss": "อุปสรรคปัจจุบันกาล"
+      }
+    ],
+    "places": [
+      "Labial",
+      "Dental / Alveolar",
+      "Post-Alveolar / Palatal",
+      "Velar / Uvular",
+      "Glottal"
+    ],
+    "manners": [
+      "Plosive",
+      "Nasal",
+      "Fricative",
+      "Trill / Tap",
+      "Approximant"
+    ],
+    "consonants": [
+      { "ipa": "p", "romanization": "p", "voiced": false, "place": "Labial", "manner": "Plosive" },
+      { "ipa": "b", "romanization": "b", "voiced": true, "place": "Labial", "manner": "Plosive" },
+      { "ipa": "t", "romanization": "t", "voiced": false, "place": "Dental / Alveolar", "manner": "Plosive" },
+      { "ipa": "d", "romanization": "d", "voiced": true, "place": "Dental / Alveolar", "manner": "Plosive" },
+      { "ipa": "k", "romanization": "k", "voiced": false, "place": "Velar / Uvular", "manner": "Plosive" },
+      { "ipa": "g", "romanization": "g", "voiced": true, "place": "Velar / Uvular", "manner": "Plosive" },
+      { "ipa": "m", "romanization": "m", "voiced": true, "place": "Labial", "manner": "Nasal" },
+      { "ipa": "n", "romanization": "n", "voiced": true, "place": "Dental / Alveolar", "manner": "Nasal" },
+      { "ipa": "ŋ", "romanization": "ng", "voiced": true, "place": "Velar / Uvular", "manner": "Nasal" },
+      { "ipa": "f", "romanization": "f", "voiced": false, "place": "Labial", "manner": "Fricative" },
+      { "ipa": "v", "romanization": "v", "voiced": true, "place": "Labial", "manner": "Fricative" },
+      { "ipa": "ð", "romanization": "th", "voiced": true, "place": "Dental / Alveolar", "manner": "Fricative", "note": "เสียงเสียดแทรกฟันก้อง เขียนแทนด้วย 'th' ในอักษรโรมัน" },
+      { "ipa": "s", "romanization": "s", "voiced": false, "place": "Dental / Alveolar", "manner": "Fricative" },
+      { "ipa": "z", "romanization": "z", "voiced": true, "place": "Dental / Alveolar", "manner": "Fricative" },
+      { "ipa": "ʃ", "romanization": "sh", "voiced": false, "place": "Post-Alveolar / Palatal", "manner": "Fricative" },
+      { "ipa": "ʒ", "romanization": "j", "voiced": true, "place": "Post-Alveolar / Palatal", "manner": "Fricative", "note": "เสียงเสียดแทรกหลังปุ่มเหงือกก้อง เขียนแทนด้วย 'j'" },
+      { "ipa": "χ", "romanization": "kh", "voiced": false, "place": "Velar / Uvular", "manner": "Fricative", "note": "เสียงเสียดแทรกลิ้นไก่ไม่ก้อง เด่นชัดในภาษาทางการของเมเรส" },
+      { "ipa": "h", "romanization": "h", "voiced": false, "place": "Glottal", "manner": "Fricative" },
+      { "ipa": "r", "romanization": "rr", "voiced": true, "place": "Dental / Alveolar", "manner": "Trill / Tap", "note": "เสียงรัวลิ้น แยกหน่วยเสียงชัดเจนจาก 'r' แบบกระดกลิ้นครั้งเดียว" },
+      { "ipa": "ɾ", "romanization": "r", "voiced": true, "place": "Dental / Alveolar", "manner": "Trill / Tap", "note": "เสียงกระดกลิ้นครั้งเดียว ตัดความหมายตรงข้ามกับ 'rr'" },
+      { "ipa": "w", "romanization": "w", "voiced": true, "place": "Labial", "manner": "Approximant", "note": "เสียงเปิดริมฝีปาก-เพดานอ่อน" },
+      { "ipa": "l", "romanization": "l", "voiced": true, "place": "Dental / Alveolar", "manner": "Approximant" },
+      { "ipa": "j", "romanization": "y", "voiced": true, "place": "Post-Alveolar / Palatal", "manner": "Approximant" }
+    ],
+    "rhoticContrast": {
+      "left": { "form": "Ir", "ipa": "[iɾ]", "gloss": "บิดา / พ่อ" },
+      "right": { "form": "Irr", "ipa": "[ir]", "gloss": "ดวงอาทิตย์" },
+      "contrast": "ความต่างระหว่างเสียงกระดกลิ้นครั้งเดียว /ɾ/ (r) กับเสียงรัวลิ้น /r/ (rr) แยกความหมายคำอย่างเคร่งครัดทุกระดับภาษา"
+    },
+    "archaicXCallout": {
+      "grapheme": "x",
+      "ipa": "/ks/",
+      "rule": "อักษร x (/ks/) ไม่ใช้สร้างคำทั่วไปในภาษาเวยันสมัยใหม่ แต่จำกัดเฉพาะคำยืมจากคูดุล เมอร์โบราณ และวิสามานยนามโบราณหรือพระนามเทพเจ้าเท่านั้น",
+      "examples": [
+        { "form": "Tay Va Xurr", "gloss": "พระนาม/สมญานามโบราณ" },
+        { "form": "Xay Los", "gloss": "วิสามานยนามโบราณสายตระกูลคูดุล" }
+      ]
+    }
+  },
+  "orthography": {
+    "syllableTemplates": [
+      { "template": "EV", "label": "สระไร้พยัญชนะต้น", "example": "A Zu, O In" },
+      { "template": "CV", "label": "พยางค์เปิด พยัญชนะ–สระ", "example": "Ve, Lo, Rre" },
+      { "template": "VC", "label": "พยางค์ปิด สระ–ตัวสะกด", "example": "Od, En, Al" },
+      { "template": "CVVC", "label": "พยางค์หนัก สระประสม/ยาว", "example": "Thawrr, Vraw" }
+    ],
+    "rules": [
+      {
+        "id": "inherent-vowel",
+        "title": "ระบบสระแฝงของอักษรอาบูกีดา",
+        "summary": "พยัญชนะเมเคียทุกตัวมีเสียงสระแฝงติดมาด้วยเสมอ เว้นแต่จะมีเครื่องหมายสระด้านบนมากำกับ หรือถูกปิดเสียงสระด้วยตัวเชื่อม Fe Bas",
+        "examples": [
+          { "input": "C (ไร้เครื่องหมาย)", "output": "CV (สระแฝง)", "note": "พยัญชนะฐานออกเสียงพร้อมสระแฝง" },
+          { "input": "C + เครื่องหมายสระ", "output": "CV (สระกำหนด)", "note": "แทนที่เสียงสระแฝงตามเครื่องหมาย" }
+        ]
+      },
+      {
+        "id": "vowel-hiatus",
+        "title": "กฎสระเรียงกันและตัวพยุงสระว่าง (E)",
+        "summary": "เมื่อสระสองตัวเรียงติดกัน (V1–V2) สระ /ɑ/ ต้องอยู่ในตำแหน่ง V2 เท่านั้น หากเป็นสระอื่น อาลักษณ์ต้องใช้ Fe Bas คู่กับตัวพยุงสระว่าง (E) เพื่อแยกพยางค์",
+        "examples": [
+          { "input": "Ri + A", "output": "Ri A (ถูกต้อง)", "note": "/ɑ/ อยู่ตำแหน่ง V2 ไม่ต้องใช้ตัวพยุง" },
+          { "input": "V1 + V2 (V2 ≠ /ɑ/)", "output": "V1 + [Fe Bas] + E-V2", "note": "ใช้ตัวพยุง E คั่นระหว่างสระสองพยางค์" }
+        ]
+      },
+      {
+        "id": "voicing-assimilation",
+        "title": "การกลมกลืนเสียงก้องย้อนกลับ",
+        "summary": "บริเวณรอยต่อหน่วยคำ พยัญชนะอโฆษะท้ายคำจะกลมกลืนเป็นเสียงโฆษะตามพยัญชนะโฆษะที่ตามมาหรือเมื่อเติมปัจจัยกรรมวาจก -eth",
+        "examples": [
+          { "input": "Mif + Va", "output": "Miva", "note": "/f/ กลมกลืนและรวมเสียงหน้า /v/" },
+          { "input": "Sep + -eth", "output": "Seb-eth", "note": "/p/ ท้ายคำเปลี่ยนเป็นเสียงก้อง /b/ หน้า -eth" }
+        ]
+      }
+    ],
+    "marks": [
+      {
+        "name": "Un Bas",
+        "vreyanPreview": "Un Bas",
+        "category": "Hol Bas (Punctuation)",
+        "function": "มหัพภาค (.); ปิดจบประโยคบอกเล่าอย่างสมบูรณ์",
+        "example": "I Rra Od Lo-Sha."
+      },
+      {
+        "name": "Grot Bas",
+        "vreyanPreview": "Grot Bas",
+        "category": "Hol Bas (Punctuation)",
+        "function": "อัศเจรีย์ (!); ใช้กับพระราชโองการ ประโยคคำสั่ง หรือคำอุทานเน้นย้ำ",
+        "example": "A Zikh, O In!"
+      },
+      {
+        "name": "Lokh Bas",
+        "vreyanPreview": "Lokh Bas",
+        "category": "Hol Bas (Punctuation)",
+        "function": "ปรัศนี (?); ใช้คู่กับประโยคคำถามแบบ Wh-in-situ และคำถามใช่/ไม่ใช่",
+        "example": "Ju Lokh Lo-Sha?"
+      },
+      {
+        "name": "Fer Bas",
+        "vreyanPreview": "Fer Bas",
+        "category": "Hol Bas (Punctuation)",
+        "function": "อัญประกาศ (« »); ล้อมกรอบคำพูดตรง คำสัตย์สาบาน และบทสวด",
+        "example": "«I Rra Is Kha I El»"
+      },
+      {
+        "name": "Ye Bas",
+        "vreyanPreview": "Ye Bas",
+        "category": "Specialized Mark",
+        "function": "เครื่องหมายแสดงความเป็นเจ้าของ ต่อท้ายผู้ครอบครองในโครงสร้างสัมพันธ์การก",
+        "example": "Sylas-Ye A Zu ('หัวใจของไซลัส')"
+      },
+      {
+        "name": "Lu Bas",
+        "vreyanPreview": "Lu Bas",
+        "category": "Specialized Mark",
+        "function": "ไม้ยมก / เครื่องหมายซ้ำคำ เพื่อเน้นความหมายหรือแสดงพหูพจน์เชิงวรรณศิลป์",
+        "example": "I Rra [Lu Bas] ('แสงอันเจิดจรัส')"
+      },
+      {
+        "name": "Fe Bas",
+        "vreyanPreview": "Khrra",
+        "category": "Specialized Mark",
+        "function": "ตัวเชื่อมพยัญชนะควบกล้ำ ปิดเสียงสระแฝงของพยัญชนะตัวหน้าเพื่อเชื่อมเป็นเสียงควบ",
+        "example": "ki-ya → kya"
+      }
+    ]
+  },
+  "pronounsAndNp": {
+    "socialAxes": [
+      {
+        "id": "royal-to-royal",
+        "speaker": "Royal",
+        "addressee": "Royal",
+        "label": "ราชวงศ์ → ราชวงศ์",
+        "firstSingular": { "form": "Rre", "ipa": "[rɛ]", "slug": "rre" },
+        "secondSingular": { "form": "Kha I", "ipa": "[χɑ.i]" },
+        "firstPlural": "Si Rre",
+        "secondPlural": "Si Kha I",
+        "registerNote": "ใช้ระหว่างกษัตริย์ ขุนนางชั้นสูง และราชทูตที่มีฐานันดรศักดิ์เสมอกัน"
+      },
+      {
+        "id": "royal-to-commoner",
+        "speaker": "Royal",
+        "addressee": "Commoner",
+        "label": "ราชวงศ์ → สามัญชน",
+        "firstSingular": { "form": "Rre", "ipa": "[rɛ]", "slug": "rre" },
+        "secondSingular": { "form": "Ekh", "ipa": "[ɛχ]" },
+        "firstPlural": "Si Rre",
+        "secondPlural": "Si Ekh",
+        "registerNote": "ใช้จากผู้สูงศักดิ์ต่อสามัญชนในพระราชโองการ คำสั่ง หรือการเข้าเฝ้า"
+      },
+      {
+        "id": "commoner-to-royal",
+        "speaker": "Commoner",
+        "addressee": "Royal",
+        "label": "สามัญชน → ราชวงศ์",
+        "firstSingular": { "form": "Re", "ipa": "[ɾɛ]" },
+        "secondSingular": { "form": "Jukh", "ipa": "[ʒuχ]" },
+        "firstPlural": "Si Re",
+        "secondPlural": "Si Jukh",
+        "registerNote": "ภาษาสุภาพแสดงความนอบน้อมต่อชนชั้นสูง มักใช้คู่กับ Khrra Mi สำหรับระดับดยุกขึ้นไป"
+      },
+      {
+        "id": "commoner-to-commoner",
+        "speaker": "Commoner",
+        "addressee": "Commoner",
+        "label": "สามัญชน → สามัญชน",
+        "firstSingular": { "form": "Re", "ipa": "[ɾɛ]" },
+        "secondSingular": { "form": "Ju", "ipa": "[ʒu]" },
+        "firstPlural": "Si Re",
+        "secondPlural": "Si Ju",
+        "registerNote": "ระดับภาษาทั่วไปในชีวิตประจำวันทั่วโวเฟรย์เนียและย่านการค้าของเมเรส"
+      }
+    ],
+    "thirdPerson": [
+      {
+        "form": "Bir",
+        "plural": "Si Bir",
+        "ipa": "[biɾ]",
+        "meaning": "เขา / เธอ (มนุษย์, บุคคลทั่วไป)",
+        "note": "สรรพนามบุรุษที่ ๓ หลักสำหรับบุคคล"
+      },
+      {
+        "form": "Wir",
+        "plural": "Si Wir",
+        "ipa": "[wiɾ]",
+        "meaning": "ท่าน / เขา (ทางการ หรืออ้างอิงบุคคลที่สองในบริบท)",
+        "note": "ใช้แยกผู้ถูกกล่าวถึงในระดับสุภาพหรือแยกตัวละคร"
+      },
+      {
+        "form": "Kil",
+        "plural": "Si Kil",
+        "ipa": "[kil]",
+        "meaning": "มัน (สิ่งของ / นามธรรม / ไม่ใช่มนุษย์)",
+        "note": "สอดคล้องกับลักษณนาม Od"
+      }
+    ],
+    "pluralizerPrefix": "Si-",
+    "nonProDropRule": "ภาษาเวยันห้ามละประธาน (Non-Pro-Drop) อย่างเคร่งครัด ทุกประโยคสมบูรณ์ต้องมีคำนามหรือสรรพนามประธานปรากฏเสมอ เพราะคำกริยาผันเฉพาะกาลและวาจก ไม่ผันตามบุรุษหรือพจน์",
+    "npSlots": [
+      {
+        "slot": 1,
+        "role": "คำชี้เฉพาะ",
+        "options": "Mur ('นี้/เหล่านี้') / Vur ('นั้น/เหล่านั้น')",
+        "exampleWord": "Mur",
+        "exampleGloss": "DEM.PROX",
+        "notes": "ข้อยกเว้นที่วางหน้านามในระบบวลีที่คำหลักนำหน้า"
+      },
+      {
+        "slot": 2,
+        "role": "คำนามหลัก",
+        "options": "คำนามแกนกลางของวลี",
+        "exampleWord": "Kri",
+        "exampleGloss": "ชาย",
+        "notes": "กำหนดลักษณนามที่ต้องใช้ในตำแหน่งที่ ๕"
+      },
+      {
+        "slot": 3,
+        "role": "คำคุณศัพท์ขยาย",
+        "options": "คำขยายลักษณะวางหลังนาม",
+        "exampleWord": "Kan",
+        "exampleGloss": "หนุ่ม",
+        "notes": "วางต่อท้ายคำนามหลักทันที"
+      },
+      {
+        "slot": 4,
+        "role": "ตัวเลข / คำบอกปริมาณ",
+        "options": "จำนวนนับฐานสิบหรือคำบอกปริมาณ",
+        "exampleWord": "Tay",
+        "exampleGloss": "แปด",
+        "notes": "บังคับต้องมีลักษณนามปิดท้ายในตำแหน่งที่ ๕"
+      },
+      {
+        "slot": 5,
+        "role": "ลักษณนาม",
+        "options": "Zen (มนุษย์) / Ba I (สัตว์) / Od (สิ่งของ)",
+        "exampleWord": "Zen",
+        "exampleGloss": "CLF.HUM",
+        "slug": "zen",
+        "notes": "ลักษณนามบังคับที่ปิดท้ายนามวลีที่มีจำนวนนับ"
+      }
+    ],
+    "npExampleFull": {
+      "vreyan": "Mur Kri Kan Tay Zen",
+      "gloss": "DEM.PROX ชาย หนุ่ม แปด CLF.HUM",
+      "en": "ชายหนุ่มแปดคนนี้"
+    }
+  },
+  "verbsAndClause": {
+    "tenses": [
+      {
+        "tense": "รูปมูลฐาน (Infinitive)",
+        "prefix": "Ø-",
+        "ipa": "—",
+        "rule": "รูปกริยาไม่เติมอุปสรรค ใช้เป็นรูปตั้งต้นในพจนานุกรมและส่วนเติมเต็มไม่จำกัดกาล",
+        "example": {
+          "vreyan": "Sha",
+          "gloss": "เดิน / เดินทาง",
+          "en": "เดิน / เดินทาง"
+        }
+      },
+      {
+        "tense": "อดีตกาล (Past)",
+        "prefix": "I-",
+        "ipa": "[i]",
+        "slug": "i-",
+        "rule": "เติมหน้ารากกริยา หากกริยาขึ้นต้นด้วย i- ต้องแทรก -y- คั่น (เช่น I- + I-Sha → I-Yi-Sha)",
+        "example": {
+          "vreyan": "Re I-Yi-Sha Law Serr En.",
+          "gloss": "1SG PST-EP-ไป โลซีเอร์ ใน",
+          "en": "ฉันได้เดินทางในโลซีเอร์"
+        }
+      },
+      {
+        "tense": "ปัจจุบันกาล / กำลังกระทำ",
+        "prefix": "Lo-",
+        "ipa": "[loʊ]",
+        "slug": "lo-",
+        "rule": "แสดงการกระทำที่กำลังเกิดขึ้น เป็นกิจวัตร หรืออยู่ในปัจจุบันบนกริยาหลักโดยตรง",
+        "example": {
+          "vreyan": "Rre Lo-Gi Na.",
+          "gloss": "1SG.ROY PRS-รู้",
+          "en": "เราทรงทราบ / กำลังเรียนรู้"
+        }
+      },
+      {
+        "tense": "อนาคตกาล (Future)",
+        "prefix": "Ve-",
+        "ipa": "[vɛ]",
+        "slug": "ve-",
+        "rule": "แสดงเหตุการณ์ในอนาคตหรือเจตจำนงโดยไม่ต้องใช้กริยาช่วย",
+        "example": {
+          "vreyan": "Bir Ve-Bikh A Zu.",
+          "gloss": "3SG FUT-ให้ หัวใจ",
+          "en": "เขาจะมอบความจริงใจให้"
+        }
+      }
+    ],
+    "copulaRule": {
+      "form": "Al",
+      "summary": "กริยาเชื่อม Al ('เป็น/คือ') ใช้เฉพาะในประโยคระบุสถานะหรือความเท่าเทียมเท่านั้น ห้ามใช้เป็นกริยาช่วยบอกกาลร่วมกับกริยาแสดงอาการ",
+      "negativeElision": {
+        "input": "Ne + I-Vakh",
+        "output": "Ni Vakh",
+        "gloss": "ปฏิเสธ + อดีต-กัด → 'ไม่ได้กัด'"
+      }
+    },
+    "passivePatterns": [
+      {
+        "title": "โครงสร้างกรรมวาจกเต็มรูป",
+        "formula": "[ผู้ถูกกระทำ] + [กริยา-eth] + [ผู้กระทำ]",
+        "vreyan": "Re Vakh-Eth Xay",
+        "gloss": "1SG กัด-PASS งู",
+        "en": "ฉันถูกงูกัด",
+        "note": "เลื่อนผู้ถูกกระทำขึ้นเป็นประธาน และวางผู้กระทำไว้หลังกริยา"
+      },
+      {
+        "title": "การเปลี่ยนเสียงฟันเป็นเสียงกัก",
+        "formula": "[รากลงท้าย -th] + [-eth] → [ราก-t-Eth]",
+        "vreyan": "Reth + -eth → Ret-Eth",
+        "gloss": "กริยา-PASS (ผลักเสียงซ้ำ)",
+        "en": "พยัญชนะเสียดแทรกฟันท้ายรากแข็งตัวเป็น /t/ หน้า -eth",
+        "note": "ป้องกันเสียงเสียดแทรกฟันซ้อนกันตรงรอยต่อหน่วยคำ"
+      },
+      {
+        "title": "กรรมวาจกไร้ผู้กระทำ",
+        "formula": "[ผู้ถูกกระทำ] + Al + [กริยา-eth]",
+        "vreyan": "Stol al Vakh-Eth",
+        "gloss": "โต๊ะ COP กัด-PASS",
+        "en": "โต๊ะนั้นถูกกัดแทะ",
+        "note": "เมื่อไม่ระบุผู้กระทำ ให้ใช้กริยาเชื่อม Al เชื่อมประธานกับรูปกรรมวาจก"
+      }
+    ],
+    "postpositions": [
+      { "form": "En", "ipa": "[ɛn]", "meaning": "ใน, ภายใน", "usage": "Law Serr En ('ในโลซีเอร์')" },
+      { "form": "Vraw", "ipa": "[vɾɔ]", "meaning": "บน, เหนือ", "usage": "Stol Vraw ('บนโต๊ะ')" },
+      { "form": "Thawrr", "ipa": "[ðɔr]", "meaning": "ใต้, ข้างล่าง", "usage": "I Rra Thawrr ('ภายใต้แสงสว่าง')" },
+      { "form": "Dra Ka", "ipa": "[dɾɑ.kɑ]", "meaning": "ด้านหลัง, พ้นไป", "usage": "Mer Dra Ka ('หลังปราการ')" },
+      { "form": "Lin E", "ipa": "[lin.ɛ]", "meaning": "ข้างๆ, เคียงข้าง", "usage": "O In Lin E ('เคียงข้างผู้ทรงเกียรติ')" },
+      { "form": "Ri A", "ipa": "[ɾi.ɑ]", "meaning": "ไปยัง, มุ่งสู่", "usage": "Law Serr Ri A ('มุ่งสู่โลซีเอร์')" },
+      { "form": "We A", "ipa": "[wɛ.ɑ]", "meaning": "จาก, ออกจาก", "usage": "Meres We A ('จากเมเรส')" },
+      { "form": "Brel", "ipa": "[bɾɛl]", "meaning": "ผ่าน, ข้าม", "usage": "Afrana Brel ('ข้ามอาฟรานา')" }
+    ],
+    "interrogatives": [
+      { "form": "Lu", "ipa": "[lu]", "meaning": "อะไร", "example": "Ju Lo-Bikh Lu?", "en": "คุณกำลังให้อะไร?" },
+      { "form": "Lar", "ipa": "[lɑɾ]", "meaning": "ใคร", "example": "Lar I-Sha?", "en": "ใครไป?" },
+      { "form": "Len", "ipa": "[lɛn]", "meaning": "ที่ไหน", "example": "Bir Lo-Sha Len?", "en": "เขากำลังไปที่ไหน?" },
+      { "form": "Lit", "ipa": "[lit]", "meaning": "เมื่อไร", "example": "Ju Ve-El Lit?", "en": "คุณจะมาถึงเมื่อไร?" },
+      { "form": "Lokh", "ipa": "[loʊχ]", "meaning": "ทำไม / อย่างไร", "example": "Ju I-Bikh Lokh?", "en": "ทำไมคุณจึงให้สิ่งนั้น?" }
+    ],
+    "numerals": {
+      "digits": [
+        { "value": "0", "form": "Zil", "ipa": "[zil]", "kind": "digit" },
+        { "value": "1", "form": "Ix", "ipa": "[iks]", "kind": "digit" },
+        { "value": "2", "form": "Du", "ipa": "[du]", "kind": "digit" },
+        { "value": "3", "form": "Tre", "ipa": "[tɾɛ]", "kind": "digit" },
+        { "value": "4", "form": "Kva", "ipa": "[kvɑ]", "kind": "digit" },
+        { "value": "5", "form": "Pim", "ipa": "[pim]", "kind": "digit" },
+        { "value": "6", "form": "Ses", "ipa": "[sɛs]", "kind": "digit" },
+        { "value": "7", "form": "Sep", "ipa": "[sɛp]", "kind": "digit" },
+        { "value": "8", "form": "Tay", "ipa": "[teɪ]", "kind": "digit" },
+        { "value": "9", "form": "Li", "ipa": "[li]", "kind": "digit" }
+      ],
+      "multipliers": [
+        { "value": "10", "form": "Ut", "ipa": "[ut]", "kind": "multiplier" },
+        { "value": "100", "form": "Ken", "ipa": "[kɛn]", "kind": "multiplier" },
+        { "value": "1,000", "form": "Mil", "ipa": "[mil]", "kind": "multiplier" },
+        { "value": "10,000", "form": "Mir", "ipa": "[miɾ]", "kind": "multiplier" },
+        { "value": "1,000,000", "form": "Ron Dil", "ipa": "[ɾɔn.dil]", "kind": "multiplier" }
+      ],
+      "ordinalSuffix": "-ay",
+      "ordinalExample": "Ix-ay ('ที่หนึ่ง'), Du-ay ('ที่สอง'), Tay-ay ('ที่แปด')"
+    }
+  }
+}
