@@ -1,0 +1,452 @@
+[
+  {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "slug": "a-zu",
+    "headword": "A Zu",
+    "ipa": "[ɑ.zu:]",
+    "pos": "n.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Heart; the physical organ or seat of sincerity and devotion.",
+        "register": "Common"
+      }
+    ],
+    "etymology": "Inherited from Old Kudul *āzū ('core, living center'). Forms the basis of Vreyan expressions of gratitude.",
+    "example": {
+      "vreyan": "Rre A Zu Od Lo-Bikh.",
+      "gloss": "1SG.ROY heart CLF.INAN PRS-give",
+      "en": "I offer my heart."
+    },
+    "see_also": ["a-zu-bikh", "a-zikh", "a-zu-el"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000002",
+    "slug": "a-zu-bikh",
+    "headword": "A Zu Bikh",
+    "ipa": "[ɑ.zu.bi:χ]",
+    "pos": "interj.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Thank you; lit. 'I give [my] heart.'",
+        "register": "Formal"
+      }
+    ],
+    "etymology": "Compound of A Zu ('heart') + Bikh ('to give'). Standard courteous gratitude in court and scholarly circles of Meres.",
+    "example": {
+      "vreyan": "Khrra Mi, A Zu Bikh.",
+      "gloss": "HON.DUKE, heart give",
+      "en": "Your Grace, thank you."
+    },
+    "see_also": ["a-zu", "a-zikh", "a-zu-el"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000003",
+    "slug": "a-zu-el",
+    "headword": "A Zu El",
+    "ipa": "[ɑ.zu.ɛ:l]",
+    "pos": "interj.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "You're welcome; lit. 'with heart.'",
+        "register": "Formal"
+      }
+    ],
+    "etymology": "Compound of A Zu ('heart') + El ('with'). Traditional formal reply to A Zu Bikh.",
+    "example": {
+      "vreyan": "A Zu El, O In Sylas.",
+      "gloss": "heart with, HON Sylas",
+      "en": "You are most welcome, Sylas."
+    },
+    "see_also": ["a-zu", "a-zu-bikh"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000004",
+    "slug": "a-zikh",
+    "headword": "A Zikh",
+    "ipa": "[ɑ.zi:χ]",
+    "pos": "interj.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Thanks; thank you.",
+        "register": "Casual"
+      }
+    ],
+    "etymology": "Colloquial contraction of A Zu Bikh through medial vowel elision and labial drop.",
+    "example": {
+      "vreyan": "A Zikh, O In!",
+      "gloss": "thanks, HON",
+      "en": "Thanks!"
+    },
+    "see_also": ["a-zu-bikh", "a-zu"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000005",
+    "slug": "i-rra",
+    "headword": "I Rra",
+    "ipa": "[i:.rɑ]",
+    "pos": "n.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Light; radiance, especially celestial or sacred illumination.",
+        "register": "Common"
+      }
+    ],
+    "etymology": "Classical Kudul *īrra, associated with the Issian solar and astral liturgies.",
+    "example": {
+      "vreyan": "I Rra Od Law Serr Lo-Sha.",
+      "gloss": "light CLF.INAN Lausier PRS-shine",
+      "en": "The light shines upon Lausier."
+    },
+    "see_also": ["i-rra-is-kha-i-el", "tay-vas-trra"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000006",
+    "slug": "i-rra-is-kha-i-el",
+    "headword": "I Rra Is Kha I El",
+    "ipa": "[i.ɾɑ:.is.χɑ.i.ɛ:l]",
+    "pos": "interj.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "May the light be with you.",
+        "register": "Liturgical"
+      },
+      {
+        "num": 2,
+        "text": "Farewell; goodbye.",
+        "register": "Formal"
+      },
+      {
+        "num": 3,
+        "text": "Good luck; safe passage.",
+        "register": "Formal"
+      }
+    ],
+    "etymology": "Liturgical formula from I Rra ('light') + Is Kha ('may [it] remain/be') + I El ('with you').",
+    "example": {
+      "vreyan": "I Rra Is Kha I El, Khrra Mi.",
+      "gloss": "light OPT.be 2SG with, HON.DUKE",
+      "en": "May the light be with you, Your Grace."
+    },
+    "see_also": ["i-rra", "a-zu-el", "tay-vas-trra"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000007",
+    "slug": "i-",
+    "headword": "I-",
+    "ipa": "[i]",
+    "pos": "pref.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Verbal past-tense marker. Inserts epenthetic -y- before i-initial roots (e.g., I-Yi-Sha).",
+        "register": "Common"
+      }
+    ],
+    "etymology": "From Proto-Kudul aspectual particle *i-, grammaticalized as the standard preterite prefix prior to the Great Partition.",
+    "example": {
+      "vreyan": "O In Sylas I-Bikh.",
+      "gloss": "HON Sylas PST-give",
+      "en": "Sylas gave."
+    },
+    "see_also": ["lo-", "ve-", "-eth"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000008",
+    "slug": "lo-",
+    "headword": "Lo-",
+    "ipa": "[loʊ]",
+    "pos": "pref.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Verbal continuous and present-tense marker.",
+        "register": "Common"
+      }
+    ],
+    "etymology": "Derived from Old Kudul *lō ('now, ongoing'), prefixed to verb stems to mark imperfective or present action.",
+    "example": {
+      "vreyan": "Rre Lo-Gi Na.",
+      "gloss": "1SG.ROY PRS-know",
+      "en": "I know / I am learning."
+    },
+    "see_also": ["i-", "ve-", "-eth"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000009",
+    "slug": "ve-",
+    "headword": "Ve-",
+    "ipa": "[vɛ]",
+    "pos": "pref.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Verbal future-tense marker.",
+        "register": "Common"
+      }
+    ],
+    "etymology": "From Kudul *we- ('toward, ahead'), denoting prospective or future events.",
+    "example": {
+      "vreyan": "O In Sylas Law Serr Ve-Sha.",
+      "gloss": "HON Sylas Lausier FUT-travel",
+      "en": "Sylas will travel to Lausier."
+    },
+    "see_also": ["i-", "lo-", "-eth"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000010",
+    "slug": "-eth",
+    "headword": "-Eth",
+    "ipa": "[ɛð]",
+    "pos": "suff.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Verbal passive-voice marker; triggers final voiceless-to-voiced consonant assimilation on the preceding stem.",
+        "register": "Common"
+      }
+    ],
+    "etymology": "Inherited from Middle Kudul *-eθ; interdental fricative voicing spread from intervocalic environments.",
+    "example": {
+      "vreyan": "A Zu Od I-Bigh-Eth.",
+      "gloss": "heart CLF.INAN PST-give-PASS",
+      "en": "The heart was given."
+    },
+    "see_also": ["i-", "lo-", "ve-", "-jo", "-fu"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000011",
+    "slug": "-jo",
+    "headword": "-Jo",
+    "ipa": "[yoʊ]",
+    "pos": "suff.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Verbalizer; attaches to a noun root to form a transitive or intransitive verb (e.g., Thi Es-Jo, 'to name').",
+        "register": "Common"
+      }
+    ],
+    "etymology": "Grammaticalized from archaic Kudul auxiliary *yō ('to enact, render').",
+    "example": {
+      "vreyan": "Khrra Mi Thi Es-Jo.",
+      "gloss": "HON.DUKE name-VBLZ",
+      "en": "The Duke bestows a name."
+    },
+    "see_also": ["-fu", "-eth"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000012",
+    "slug": "-fu",
+    "headword": "-Fu",
+    "ipa": "[fu]",
+    "pos": "suff.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Nominalizer; attaches to a verb root to form an action or result noun (e.g., Gi Na-Fu, 'knowledge').",
+        "register": "Common"
+      }
+    ],
+    "etymology": "Productive derivational suffix from Early Meresian *fū ('state, product').",
+    "example": {
+      "vreyan": "Gi Na-Fu Od I Rra Lo-El.",
+      "gloss": "know-NMLZ CLF.INAN light PRS-with",
+      "en": "Knowledge abides with the light."
+    },
+    "see_also": ["-jo", "-eth"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000013",
+    "slug": "zen",
+    "headword": "Zen",
+    "ipa": "[zɛn]",
+    "pos": "clf.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Humanoid numeral classifier used when counting people and sapient beings (e.g., Zan Ix Zen, 'one person').",
+        "register": "Common"
+      }
+    ],
+    "etymology": "From Classical Kudul *zen ('soul, figure'). Required after numerals quantifying humanoid nouns.",
+    "example": {
+      "vreyan": "Zan Ix Zen Law Serr I-El.",
+      "gloss": "person one CLF.HUM Lausier PST-arrive",
+      "en": "One person arrived in Lausier."
+    },
+    "see_also": ["ba-i", "od"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000014",
+    "slug": "ba-i",
+    "headword": "Ba I",
+    "ipa": "[bɑ.i]",
+    "pos": "clf.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Animate numeral classifier for non-human living creatures, beasts, and birds.",
+        "register": "Common"
+      }
+    ],
+    "etymology": "From Old Kudul *bāi ('breath-bearer, creature').",
+    "example": {
+      "vreyan": "Vra Ix Ba I.",
+      "gloss": "stag one CLF.ANIM",
+      "en": "One stag."
+    },
+    "see_also": ["zen", "od"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000015",
+    "slug": "od",
+    "headword": "Od",
+    "ipa": "[ɔd]",
+    "pos": "clf.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Inanimate numeral classifier for physical objects, locations, and abstract concepts.",
+        "register": "Common"
+      }
+    ],
+    "etymology": "Default classifier inherited from Kudul *ɔd ('thing, vessel').",
+    "example": {
+      "vreyan": "A Zu Ix Od.",
+      "gloss": "heart one CLF.INAN",
+      "en": "One heart."
+    },
+    "see_also": ["zen", "ba-i"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000016",
+    "slug": "o-in",
+    "headword": "O In",
+    "ipa": "[oʊ.in]",
+    "pos": "hon.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Polite honorific particle placed before a personal name (e.g., O In Sylas).",
+        "register": "Formal"
+      }
+    ],
+    "etymology": "Reduced from ceremonial vocative *ō-īn ('esteemed one'). Omitting O In with an acquaintance signals intimacy or deliberate disrespect.",
+    "example": {
+      "vreyan": "O In Sylas, A Zu Bikh.",
+      "gloss": "HON Sylas, heart give",
+      "en": "Thank you, Sylas."
+    },
+    "see_also": ["khrra-mi", "rre"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000017",
+    "slug": "khrra-mi",
+    "headword": "Khrra Mi",
+    "ipa": "[χrɑ:.mi]",
+    "pos": "hon.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Honorific title used to address high nobility of ducal rank or higher.",
+        "register": "Royal"
+      }
+    ],
+    "etymology": "Compound of Old Meresian *χrā ('pillar, sovereign house') + *mi ('exalted'). Codified under the Meresian Court Protocols.",
+    "example": {
+      "vreyan": "Khrra Mi Ve-Thi Es-Jo.",
+      "gloss": "HON.DUKE FUT-name-VBLZ",
+      "en": "Your Grace will name the successor."
+    },
+    "see_also": ["o-in", "rre"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000018",
+    "slug": "rre",
+    "headword": "Rre",
+    "ipa": "[rɛ]",
+    "pos": "pron.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "I; first-person singular pronoun reserved for monarchs and imperial proclamations.",
+        "register": "Royal"
+      }
+    ],
+    "etymology": "Preserved from archaic Kudul sovereign pronoun *rrɛ; common speech uses distinct non-royal pronominal stems.",
+    "example": {
+      "vreyan": "Rre I Rra Od Lo-Bikh.",
+      "gloss": "1SG.ROY light CLF.INAN PRS-give",
+      "en": "We bestow the light."
+    },
+    "see_also": ["khrra-mi", "o-in"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000019",
+    "slug": "law-serr",
+    "headword": "Law Serr",
+    "ipa": "[lɔ.sɛ:r]",
+    "pos": "prop.n.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "Lausier; the southern continent comprising Vofraynia, Afrana, and Chestien.",
+        "register": "Common"
+      }
+    ],
+    "etymology": "From Classical Kudul *lɔ-sɛ:r ('the sunlit expanse'), adapted in Mekhia cartography as the canonical endonym.",
+    "example": {
+      "vreyan": "Law Serr Od Tay Vas Trra I-Thi Es-Jo-Eth.",
+      "gloss": "Lausier CLF.INAN Order.of.Veritea PST-name-VBLZ-PASS",
+      "en": "Lausier was named under the Order of Veritea."
+    },
+    "see_also": ["tay-vas-trra", "i-rra"],
+    "audio_url": null
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000020",
+    "slug": "tay-vas-trra",
+    "headword": "Tay Vas Trra",
+    "ipa": "[teɪ.vɑs.trɑ]",
+    "pos": "prop.n.",
+    "definitions": [
+      {
+        "num": 1,
+        "text": "The Order of Veritea; the original eight sovereign gods in the Issian faith.",
+        "register": "Liturgical"
+      }
+    ],
+    "etymology": "Sacred compound of *teɪ ('oath, truth'), *vɑs ('eightfold'), and *trɑ ('throne, dominion').",
+    "example": {
+      "vreyan": "Tay Vas Trra I Rra Od I-Bikh.",
+      "gloss": "Order.of.Veritea light CLF.INAN PST-give",
+      "en": "The Order of Veritea bestowed the light."
+    },
+    "see_also": ["i-rra", "i-rra-is-kha-i-el", "law-serr"],
+    "audio_url": null
+  }
+]

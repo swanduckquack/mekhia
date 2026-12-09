@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/*
+ * Custom Mekhia Abugida Font Hook
+ * Drop your compiled Mekhia.woff2 into public/fonts/Mekhia.woff2.
+ * <MekhiaScript /> checks for this face and seamlessly falls back to the
+ * geometric SVG glyph renderer until the font file is present.
+ */
+@font-face {
+  font-family: "Mekhia";
+  src: url("/fonts/Mekhia.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme inline {
+  --color-obsidian: #0b0d12;
+  --color-obsidian-panel: #141821;
+  --color-obsidian-card: #191e2a;
+  --color-gold: #d4af37;
+  --color-gold-soft: #e8ce7b;
+  --color-gold-muted: #9a7d2a;
+  --color-celestial: #7c9cb4;
+  --color-celestial-soft: #a8c4d8;
+  --color-parchment: #eae6dc;
+  --color-parchment-muted: #a8a396;
+
+  --font-display: var(--font-cinzel), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-mekhia: "Mekhia", serif;
+}
+
+:root {
+  color-scheme: dark;
+  --font-mekhia: "Mekhia", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #0b0d12;
+  color: #eae6dc;
+}
+
+body {
+  background-color: #0b0d12;
+  color: #eae6dc;
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0d12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232a3a;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.45);
+}
+
+.font-display {
+  font-family: var(--font-cinzel), Georgia, serif;
+}
+
+.font-mekhia-face {
+  font-family: var(--font-mekhia);
+}
+
+.gold-shimmer {
+  background: linear-gradient(
+    110deg,
+    #b59029 0%,
+    #e8ce7b 35%,
+    #d4af37 55%,
+    #f3e3a8 75%,
+    #9a7d2a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

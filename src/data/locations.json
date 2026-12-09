@@ -1,0 +1,22 @@
+[
+  {
+    "id": "30000000-0000-4000-8000-000000000001",
+    "slug": "lausier",
+    "name": "Lausier",
+    "vreyan_name": "Law Serr",
+    "region": "Southern Hemisphere",
+    "category": "Continent",
+    "description": "The southern continent comprising Vofraynia, Afrana, and Chestien, bound by ancient Kudul trade routes and Mekhia scholarship.",
+    "coordinates": { "x": 50, "y": 50 }
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000002",
+    "slug": "kingdom-of-meres",
+    "name": "Kingdom of Meres",
+    "vreyan_name": "Me Res",
+    "region": "Vofraynia",
+    "category": "Kingdom",
+    "description": "Heartland of Classical Vreyan and custodian of the standardized Mekhia abugida.",
+    "coordinates": { "x": 42, "y": 38 }
+  }
+]

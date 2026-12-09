@@ -1,0 +1,78 @@
+export type PartOfSpeech =
+  | "n."
+  | "prop.n."
+  | "v."
+  | "adv."
+  | "adj."
+  | "conj."
+  | "postp."
+  | "num."
+  | "interj."
+  | "clf."
+  | "pref."
+  | "suff."
+  | "hon."
+  | "part."
+  | "dem.pron."
+  | "interrog.pron."
+  | "pron.";
+
+export interface LexiconDefinition {
+  num: number;
+  text: string;
+  register?: "Royal" | "Formal" | "Common" | "Casual" | "Archaic" | "Liturgical" | string;
+}
+
+export interface LexiconExample {
+  vreyan: string;
+  gloss: string;
+  en: string;
+}
+
+export interface LexiconEntry {
+  id: string;
+  slug: string;
+  headword: string;
+  ipa: string;
+  pos: PartOfSpeech;
+  definitions: LexiconDefinition[];
+  etymology: string | null;
+  example: LexiconExample | null;
+  see_also: string[];
+  audio_url: string | null;
+}
+
+export interface Character {
+  id: string;
+  slug: string;
+  name: string;
+  vreyan_name: string;
+  title: string;
+  faction: string;
+  region: string;
+  summary: string;
+  portrait_url: string | null;
+  accent_color: string | null;
+}
+
+export interface Location {
+  id: string;
+  slug: string;
+  name: string;
+  vreyan_name: string;
+  region: string;
+  category: "Continent" | "Kingdom" | "City" | "Landmark" | "Sea" | string;
+  description: string;
+  coordinates: { x: number; y: number } | null;
+}
+
+export interface TimelineEra {
+  id: string;
+  slug: string;
+  title: string;
+  vreyan_title: string;
+  date_range: string;
+  sort_order: number;
+  summary: string;
+  key_events: string[];
+}

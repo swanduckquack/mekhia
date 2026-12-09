@@ -1,0 +1,518 @@
+{
+  "typology": {
+    "badges": [
+      { "label": "Agglutinative", "category": "Morphology" },
+      { "label": "Nominative–Accusative", "category": "Alignment" },
+      { "label": "Strict SVO", "category": "Word Order" },
+      {
+        "label": "Head-Initial (with Postpositions & Pre-Nominal Demonstratives)",
+        "category": "Headedness"
+      },
+      { "label": "Dependent-Marking", "category": "Marking" },
+      { "label": "Base-10", "category": "Numerals" }
+    ],
+    "lineage": [
+      {
+        "id": "proto-kudul",
+        "name": "Proto-Kudul",
+        "vreyanName": "Ku Dul",
+        "era": "5,000+ years ago",
+        "status": "Ancestral",
+        "notes": "Reconstructed ancestral language of the southern Lausier liturgical and nomadic traditions."
+      },
+      {
+        "id": "lausiron-branch",
+        "name": "Lausiron Branch",
+        "vreyanName": "Law Si Ron",
+        "era": "c. 2,000 BP",
+        "status": "Branch",
+        "notes": "Southern dialect continuum across Vofraynia, Afrana, and Chestien; developed numeral classifiers and honorific registers."
+      },
+      {
+        "id": "old-merr",
+        "name": "Old Merr / Merr",
+        "vreyanName": "Me Rr",
+        "era": "Classical Antiquity (Extinct)",
+        "status": "Extinct",
+        "notes": "Pre-Partition administrative language preserving archaic /ks/ clusters (x) and early epigraphic Mekhia precursors."
+      },
+      {
+        "id": "modern-vreyan",
+        "name": "Modern Vreyan",
+        "vreyanName": "Ve Ray An",
+        "era": "Standardized Pre-Partition – Present",
+        "status": "Living",
+        "notes": "Official tongue of the Kingdom of Meres in Vofraynia, codified in the geometric Mekhia abugida."
+      }
+    ]
+  },
+  "phonology": {
+    "vowels": [
+      {
+        "ipa": "/i/",
+        "romanization": "i",
+        "cue": "feet",
+        "type": "monophthong",
+        "height": "High",
+        "backness": "Front",
+        "rounded": false,
+        "exampleVreyan": "I Rra",
+        "exampleGloss": "light"
+      },
+      {
+        "ipa": "/u/",
+        "romanization": "u",
+        "cue": "do",
+        "type": "monophthong",
+        "height": "High",
+        "backness": "Back",
+        "rounded": true,
+        "exampleVreyan": "A Zu",
+        "exampleGloss": "heart"
+      },
+      {
+        "ipa": "/ɛ/",
+        "romanization": "e",
+        "cue": "bet",
+        "type": "monophthong",
+        "height": "Mid",
+        "backness": "Front",
+        "rounded": false,
+        "exampleVreyan": "Zen",
+        "exampleGloss": "humanoid classifier"
+      },
+      {
+        "ipa": "/ɔ/",
+        "romanization": "o / aw",
+        "cue": "bought",
+        "type": "monophthong",
+        "height": "Mid",
+        "backness": "Back",
+        "rounded": true,
+        "exampleVreyan": "Od",
+        "exampleGloss": "inanimate classifier"
+      },
+      {
+        "ipa": "/ɑ/",
+        "romanization": "a",
+        "cue": "father",
+        "type": "monophthong",
+        "height": "Low",
+        "backness": "Back",
+        "rounded": false,
+        "exampleVreyan": "Ba I",
+        "exampleGloss": "animate classifier"
+      },
+      {
+        "ipa": "/eɪ/",
+        "romanization": "ay",
+        "cue": "face",
+        "type": "diphthong",
+        "height": "Mid",
+        "backness": "Front",
+        "rounded": false,
+        "exampleVreyan": "Tay Vas Trra",
+        "exampleGloss": "Order of Veritea"
+      },
+      {
+        "ipa": "/oʊ/",
+        "romanization": "o",
+        "cue": "boat",
+        "type": "diphthong",
+        "height": "Mid",
+        "backness": "Back",
+        "rounded": true,
+        "exampleVreyan": "Lo-",
+        "exampleGloss": "present/continuous prefix"
+      }
+    ],
+    "places": [
+      "Labial",
+      "Dental / Alveolar",
+      "Post-Alveolar / Palatal",
+      "Velar / Uvular",
+      "Glottal"
+    ],
+    "manners": [
+      "Plosive",
+      "Nasal",
+      "Fricative",
+      "Trill / Tap",
+      "Approximant"
+    ],
+    "consonants": [
+      { "ipa": "p", "romanization": "p", "voiced": false, "place": "Labial", "manner": "Plosive" },
+      { "ipa": "b", "romanization": "b", "voiced": true, "place": "Labial", "manner": "Plosive" },
+      { "ipa": "t", "romanization": "t", "voiced": false, "place": "Dental / Alveolar", "manner": "Plosive" },
+      { "ipa": "d", "romanization": "d", "voiced": true, "place": "Dental / Alveolar", "manner": "Plosive" },
+      { "ipa": "k", "romanization": "k", "voiced": false, "place": "Velar / Uvular", "manner": "Plosive" },
+      { "ipa": "g", "romanization": "g", "voiced": true, "place": "Velar / Uvular", "manner": "Plosive" },
+      { "ipa": "m", "romanization": "m", "voiced": true, "place": "Labial", "manner": "Nasal" },
+      { "ipa": "n", "romanization": "n", "voiced": true, "place": "Dental / Alveolar", "manner": "Nasal" },
+      { "ipa": "ŋ", "romanization": "ng", "voiced": true, "place": "Velar / Uvular", "manner": "Nasal" },
+      { "ipa": "f", "romanization": "f", "voiced": false, "place": "Labial", "manner": "Fricative" },
+      { "ipa": "v", "romanization": "v", "voiced": true, "place": "Labial", "manner": "Fricative" },
+      { "ipa": "ð", "romanization": "th", "voiced": true, "place": "Dental / Alveolar", "manner": "Fricative", "note": "Voiced dental fricative; written 'th' in standard romanization." },
+      { "ipa": "s", "romanization": "s", "voiced": false, "place": "Dental / Alveolar", "manner": "Fricative" },
+      { "ipa": "z", "romanization": "z", "voiced": true, "place": "Dental / Alveolar", "manner": "Fricative" },
+      { "ipa": "ʃ", "romanization": "sh", "voiced": false, "place": "Post-Alveolar / Palatal", "manner": "Fricative" },
+      { "ipa": "ʒ", "romanization": "j", "voiced": true, "place": "Post-Alveolar / Palatal", "manner": "Fricative", "note": "Voiced postalveolar fricative; romanized as 'j'." },
+      { "ipa": "χ", "romanization": "kh", "voiced": false, "place": "Velar / Uvular", "manner": "Fricative", "note": "Voiceless uvular fricative; prominent in Meresian formal speech." },
+      { "ipa": "h", "romanization": "h", "voiced": false, "place": "Glottal", "manner": "Fricative" },
+      { "ipa": "r", "romanization": "rr", "voiced": true, "place": "Dental / Alveolar", "manner": "Trill / Tap", "note": "Alveolar trill; phonemically distinct from tapped 'r'." },
+      { "ipa": "ɾ", "romanization": "r", "voiced": true, "place": "Dental / Alveolar", "manner": "Trill / Tap", "note": "Alveolar tap; contrasts directly with trilled 'rr'." },
+      { "ipa": "w", "romanization": "w", "voiced": true, "place": "Labial", "manner": "Approximant", "note": "Labial-velar approximant." },
+      { "ipa": "l", "romanization": "l", "voiced": true, "place": "Dental / Alveolar", "manner": "Approximant" },
+      { "ipa": "j", "romanization": "y", "voiced": true, "place": "Post-Alveolar / Palatal", "manner": "Approximant" }
+    ],
+    "rhoticContrast": {
+      "left": { "form": "Ir", "ipa": "[iɾ]", "gloss": "father" },
+      "right": { "form": "Irr", "ipa": "[ir]", "gloss": "sun" },
+      "contrast": "Alveolar tap /ɾ/ (r) vs. alveolar trill /r/ (rr) is strictly phonemic across all Vreyan registers."
+    },
+    "archaicXCallout": {
+      "grapheme": "x",
+      "ipa": "/ks/",
+      "rule": "The grapheme x (/ks/) is not productive in modern Vreyan common vocabulary. Its distribution is restricted strictly to Kudul, Old Merr borrowings, and ancient or deity proper nouns.",
+      "examples": [
+        { "form": "Tay Va Xurr", "gloss": "Ancient sovereign / archaic epithet" },
+        { "form": "Xay Los", "gloss": "Archaic proper noun of Kudul origin" }
+      ]
+    }
+  },
+  "orthography": {
+    "syllableTemplates": [
+      { "template": "EV", "label": "Empty-Onset Vowel", "example": "A Zu, O In" },
+      { "template": "CV", "label": "Open Consonant–Vowel", "example": "Ve, Lo, Rre" },
+      { "template": "VC", "label": "Closed Vowel–Coda", "example": "Od, En, Al" },
+      { "template": "CVVC", "label": "Heavy Diphthong / Long Coda", "example": "Thawrr, Vraw" }
+    ],
+    "rules": [
+      {
+        "id": "inherent-vowel",
+        "title": "Inherent Vowel Abugida Architecture",
+        "summary": "Each base Mekhia consonant glyph carries an inherent default vowel unless modified by an upper celestial vowel diacritic or muted by the Fe Bas cluster connector.",
+        "examples": [
+          { "input": "C (unmarked)", "output": "CV (inherent)", "note": "Base syllabogram carries inherent vowel" },
+          { "input": "C + Diacritic", "output": "CV (explicit)", "note": "Overrides the inherent vowel nucleus" }
+        ]
+      },
+      {
+        "id": "vowel-hiatus",
+        "title": "Vowel Hiatus & Empty Vowel Carrier (E)",
+        "summary": "In contiguous vowel sequences (V1–V2), the low vowel /ɑ/ must occupy the V2 slot. Whenever a non-/ɑ/ vowel follows another vowel, scribes must deploy the Fe Bas connector together with the Empty Vowel carrier (E) to prevent illicit fusion.",
+        "examples": [
+          { "input": "Ri + A", "output": "Ri A (valid hiatus)", "note": "/ɑ/ occupies V2; no carrier required" },
+          { "input": "V1 + V2 (V2 ≠ /ɑ/)", "output": "V1 + [Fe Bas] + E-V2", "note": "Empty Vowel carrier E separates the syllables" }
+        ]
+      },
+      {
+        "id": "voicing-assimilation",
+        "title": "Regressive Voicing Assimilation",
+        "summary": "Across morpheme and compound boundaries, a stem-final voiceless obstruent assimilates in voicing to a following voiced consonant or the passive suffix -eth.",
+        "examples": [
+          { "input": "Mif + Va", "output": "Miva", "note": "/f/ assimilates and coalesces before /v/" },
+          { "input": "Sep + -eth", "output": "Seb-eth", "note": "Stem-final /p/ voices to /b/ before passive -eth" }
+        ]
+      }
+    ],
+    "marks": [
+      {
+        "name": "Un Bas",
+        "vreyanPreview": "Un Bas",
+        "category": "Hol Bas (Punctuation)",
+        "function": "Period; marks the full syntactic cadence of a declarative clause.",
+        "example": "I Rra Od Lo-Sha."
+      },
+      {
+        "name": "Grot Bas",
+        "vreyanPreview": "Grot Bas",
+        "category": "Hol Bas (Punctuation)",
+        "function": "Exclamation mark; denotes royal decrees, imperatives, or emphatic interjections.",
+        "example": "A Zikh, O In!"
+      },
+      {
+        "name": "Lokh Bas",
+        "vreyanPreview": "Lokh Bas",
+        "category": "Hol Bas (Punctuation)",
+        "function": "Question mark; pairs with Wh-in-situ interrogatives and polar queries.",
+        "example": "Ju Lokh Lo-Sha?"
+      },
+      {
+        "name": "Fer Bas",
+        "vreyanPreview": "Fer Bas",
+        "category": "Hol Bas (Punctuation)",
+        "function": "Quotation delimiter; brackets direct speech, oaths, and liturgical citations.",
+        "example": "«I Rra Is Kha I El»"
+      },
+      {
+        "name": "Ye Bas",
+        "vreyanPreview": "Ye Bas",
+        "category": "Specialized Mark",
+        "function": "Possessive tail-marker; attaches to the dependent possessor in genitive constructions.",
+        "example": "Sylas-Ye A Zu ('Sylas's heart')"
+      },
+      {
+        "name": "Lu Bas",
+        "vreyanPreview": "Lu Bas",
+        "category": "Specialized Mark",
+        "function": "Reduplication / repeat marker; signals full or partial stem iteration for emphasis or plurality.",
+        "example": "I Rra [Lu Bas] ('radiant light')"
+      },
+      {
+        "name": "Fe Bas",
+        "vreyanPreview": "Khrra",
+        "category": "Specialized Mark",
+        "function": "Consonant cluster connector; mutes the inherent vowel of the preceding consonant to bind onset or medial clusters.",
+        "example": "ki-ya → kya"
+      }
+    ]
+  },
+  "pronounsAndNp": {
+    "socialAxes": [
+      {
+        "id": "royal-to-royal",
+        "speaker": "Royal",
+        "addressee": "Royal",
+        "label": "Royal → Royal",
+        "firstSingular": { "form": "Rre", "ipa": "[rɛ]", "slug": "rre" },
+        "secondSingular": { "form": "Kha I", "ipa": "[χɑ.i]" },
+        "firstPlural": "Si Rre",
+        "secondPlural": "Si Kha I",
+        "registerNote": "Used between sovereigns, grand dukes, and royal envoys of equal court standing."
+      },
+      {
+        "id": "royal-to-commoner",
+        "speaker": "Royal",
+        "addressee": "Commoner",
+        "label": "Royal → Commoner",
+        "firstSingular": { "form": "Rre", "ipa": "[rɛ]", "slug": "rre" },
+        "secondSingular": { "form": "Ekh", "ipa": "[ɛχ]" },
+        "firstPlural": "Si Rre",
+        "secondPlural": "Si Ekh",
+        "registerNote": "Asymmetric high-to-low address used in proclamations, commands, and court audiences."
+      },
+      {
+        "id": "commoner-to-royal",
+        "speaker": "Commoner",
+        "addressee": "Royal",
+        "label": "Commoner → Royal",
+        "firstSingular": { "form": "Re", "ipa": "[ɾɛ]" },
+        "secondSingular": { "form": "Jukh", "ipa": "[ʒuχ]" },
+        "firstPlural": "Si Re",
+        "secondPlural": "Si Jukh",
+        "registerNote": "Deferential address toward nobility; frequently paired with Khrra Mi for ducal rank or higher."
+      },
+      {
+        "id": "commoner-to-commoner",
+        "speaker": "Commoner",
+        "addressee": "Commoner",
+        "label": "Commoner → Commoner",
+        "firstSingular": { "form": "Re", "ipa": "[ɾɛ]" },
+        "secondSingular": { "form": "Ju", "ipa": "[ʒu]" },
+        "firstPlural": "Si Re",
+        "secondPlural": "Si Ju",
+        "registerNote": "Everyday peer register across Vofraynia and merchant districts of Meres."
+      }
+    ],
+    "thirdPerson": [
+      {
+        "form": "Bir",
+        "plural": "Si Bir",
+        "ipa": "[biɾ]",
+        "meaning": "he / she (humanoid, proximate or animate-personal)",
+        "note": "Primary 3SG pronoun for people."
+      },
+      {
+        "form": "Wir",
+        "plural": "Si Wir",
+        "ipa": "[wiɾ]",
+        "meaning": "he / she / they (formal or distinct referent)",
+        "note": "Tracks secondary or honored third-person referents."
+      },
+      {
+        "form": "Kil",
+        "plural": "Si Kil",
+        "ipa": "[kil]",
+        "meaning": "it (inanimate / abstract / non-human)",
+        "note": "Corresponds with the inanimate classifier Od."
+      }
+    ],
+    "pluralizerPrefix": "Si-",
+    "nonProDropRule": "Vreyan is strictly non-pro-drop: an overt subject pronoun or noun phrase is mandatory in every finite clause, because verbs encode tense and voice rather than person or number agreement.",
+    "npSlots": [
+      {
+        "slot": 1,
+        "role": "Demonstrative",
+        "options": "Mur ('this/these') / Vur ('that/those')",
+        "exampleWord": "Mur",
+        "exampleGloss": "DEM.PROX",
+        "notes": "Pre-nominal exception in an otherwise head-initial noun phrase."
+      },
+      {
+        "slot": 2,
+        "role": "Head Noun",
+        "options": "Core lexical noun",
+        "exampleWord": "Kri",
+        "exampleGloss": "man",
+        "notes": "Anchors the phrase and determines the required numeral classifier."
+      },
+      {
+        "slot": 3,
+        "role": "Descriptive Adj.",
+        "options": "Post-nominal modifier(s)",
+        "exampleWord": "Kan",
+        "exampleGloss": "young",
+        "notes": "Follows the head noun directly."
+      },
+      {
+        "slot": 4,
+        "role": "Numeral / Quantifier",
+        "options": "Base-10 cardinal or quantifier",
+        "exampleWord": "Tay",
+        "exampleGloss": "eight",
+        "notes": "Requires a matching classifier in Slot 5."
+      },
+      {
+        "slot": 5,
+        "role": "Classifier",
+        "options": "Zen (humanoid) / Ba I (animate) / Od (inanimate)",
+        "exampleWord": "Zen",
+        "exampleGloss": "CLF.HUM",
+        "slug": "zen",
+        "notes": "Mandatory agreement classifier closing the quantified noun phrase."
+      }
+    ],
+    "npExampleFull": {
+      "vreyan": "Mur Kri Kan Tay Zen",
+      "gloss": "DEM.PROX man young eight CLF.HUM",
+      "en": "These eight young men"
+    }
+  },
+  "verbsAndClause": {
+    "tenses": [
+      {
+        "tense": "Infinitive / Bare Root",
+        "prefix": "Ø-",
+        "ipa": "—",
+        "rule": "Unprefixed dictionary citation form used in non-finite complements and bare imperatives.",
+        "example": {
+          "vreyan": "Sha",
+          "gloss": "walk / travel",
+          "en": "to walk / to travel"
+        }
+      },
+      {
+        "tense": "Past (Preterite)",
+        "prefix": "I-",
+        "ipa": "[i]",
+        "slug": "i-",
+        "rule": "Prefixed to the verb stem. Inserts epenthetic -y- before i-initial roots (e.g., I- + I-Sha → I-Yi-Sha).",
+        "example": {
+          "vreyan": "Re I-Yi-Sha Law Serr En.",
+          "gloss": "1SG PST-EP-go Lausier in",
+          "en": "I traveled in Lausier."
+        }
+      },
+      {
+        "tense": "Present / Continuous",
+        "prefix": "Lo-",
+        "ipa": "[loʊ]",
+        "slug": "lo-",
+        "rule": "Marks ongoing, habitual, or present-time actions directly on the main verb.",
+        "example": {
+          "vreyan": "Rre Lo-Gi Na.",
+          "gloss": "1SG.ROY PRS-know",
+          "en": "I know / I am learning."
+        }
+      },
+      {
+        "tense": "Future",
+        "prefix": "Ve-",
+        "ipa": "[vɛ]",
+        "slug": "ve-",
+        "rule": "Marks prospective, intentional, or future events without any auxiliary verb.",
+        "example": {
+          "vreyan": "Bir Ve-Bikh A Zu.",
+          "gloss": "3SG FUT-give heart",
+          "en": "They will offer sincerity."
+        }
+      }
+    ],
+    "copulaRule": {
+      "form": "Al",
+      "summary": "The copula Al ('to be') is strictly restricted to equative, predicative, and stative clauses. It is never used as a tense auxiliary with active verbs.",
+      "negativeElision": {
+        "input": "Ne + I-Vakh",
+        "output": "Ni Vakh",
+        "gloss": "NEG + PST-bite → 'did not bite'"
+      }
+    },
+    "passivePatterns": [
+      {
+        "title": "Full Passive Alignment",
+        "formula": "[Patient] + [Verb-eth] + [Agent]",
+        "vreyan": "Re Vakh-Eth Xay",
+        "gloss": "1SG bite-PASS snake",
+        "en": "I was bitten by a snake.",
+        "note": "Promotes the patient to subject position while retaining the demoted agent post-verbally."
+      },
+      {
+        "title": "Dental Stop Shift",
+        "formula": "[Stem-th] + [-eth] → [Stem-t-Eth]",
+        "vreyan": "Reth + -eth → Ret-Eth",
+        "gloss": "verb-PASS (dissimilation)",
+        "en": "Stem-final dental fricative hardens to /t/ before -eth.",
+        "note": "Prevents adjacent identical dental fricatives across the passive morpheme boundary."
+      },
+      {
+        "title": "Agentless Passive",
+        "formula": "[Patient] + Al + [Verb-eth]",
+        "vreyan": "Stol al Vakh-Eth",
+        "gloss": "table COP bite-PASS",
+        "en": "The table was bitten / chewed.",
+        "note": "When no agent is expressed, the stative copula Al links the patient to the passive participle."
+      }
+    ],
+    "postpositions": [
+      { "form": "En", "ipa": "[ɛn]", "meaning": "in, inside, within", "usage": "Law Serr En ('in Lausier')" },
+      { "form": "Vraw", "ipa": "[vɾɔ]", "meaning": "on, upon, atop", "usage": "Stol Vraw ('on the table')" },
+      { "form": "Thawrr", "ipa": "[ðɔr]", "meaning": "under, beneath", "usage": "I Rra Thawrr ('beneath the light')" },
+      { "form": "Dra Ka", "ipa": "[dɾɑ.kɑ]", "meaning": "behind, beyond", "usage": "Mer Dra Ka ('behind the citadel')" },
+      { "form": "Lin E", "ipa": "[lin.ɛ]", "meaning": "beside, next to", "usage": "O In Lin E ('beside the honored one')" },
+      { "form": "Ri A", "ipa": "[ɾi.ɑ]", "meaning": "toward, to", "usage": "Law Serr Ri A ('toward Lausier')" },
+      { "form": "We A", "ipa": "[wɛ.ɑ]", "meaning": "from, out of", "usage": "Meres We A ('from Meres')" },
+      { "form": "Brel", "ipa": "[bɾɛl]", "meaning": "through, across", "usage": "Afrana Brel ('across Afrana')" }
+    ],
+    "interrogatives": [
+      { "form": "Lu", "ipa": "[lu]", "meaning": "what", "example": "Ju Lo-Bikh Lu?", "en": "What are you giving?" },
+      { "form": "Lar", "ipa": "[lɑɾ]", "meaning": "who", "example": "Lar I-Sha?", "en": "Who went?" },
+      { "form": "Len", "ipa": "[lɛn]", "meaning": "where", "example": "Bir Lo-Sha Len?", "en": "Where are they going?" },
+      { "form": "Lit", "ipa": "[lit]", "meaning": "when", "example": "Ju Ve-El Lit?", "en": "When will you arrive?" },
+      { "form": "Lokh", "ipa": "[loʊχ]", "meaning": "why / how", "example": "Ju I-Bikh Lokh?", "en": "Why did you give it?" }
+    ],
+    "numerals": {
+      "digits": [
+        { "value": "0", "form": "Zil", "ipa": "[zil]", "kind": "digit" },
+        { "value": "1", "form": "Ix", "ipa": "[iks]", "kind": "digit" },
+        { "value": "2", "form": "Du", "ipa": "[du]", "kind": "digit" },
+        { "value": "3", "form": "Tre", "ipa": "[tɾɛ]", "kind": "digit" },
+        { "value": "4", "form": "Kva", "ipa": "[kvɑ]", "kind": "digit" },
+        { "value": "5", "form": "Pim", "ipa": "[pim]", "kind": "digit" },
+        { "value": "6", "form": "Ses", "ipa": "[sɛs]", "kind": "digit" },
+        { "value": "7", "form": "Sep", "ipa": "[sɛp]", "kind": "digit" },
+        { "value": "8", "form": "Tay", "ipa": "[teɪ]", "kind": "digit" },
+        { "value": "9", "form": "Li", "ipa": "[li]", "kind": "digit" }
+      ],
+      "multipliers": [
+        { "value": "10", "form": "Ut", "ipa": "[ut]", "kind": "multiplier" },
+        { "value": "100", "form": "Ken", "ipa": "[kɛn]", "kind": "multiplier" },
+        { "value": "1,000", "form": "Mil", "ipa": "[mil]", "kind": "multiplier" },
+        { "value": "10,000", "form": "Mir", "ipa": "[miɾ]", "kind": "multiplier" },
+        { "value": "1,000,000", "form": "Ron Dil", "ipa": "[ɾɔn.dil]", "kind": "multiplier" }
+      ],
+      "ordinalSuffix": "-ay",
+      "ordinalExample": "Ix-ay ('first'), Du-ay ('second'), Tay-ay ('eighth')"
+    }
+  }
+}

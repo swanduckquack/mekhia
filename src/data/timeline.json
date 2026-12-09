@@ -1,0 +1,28 @@
+[
+  {
+    "id": "40000000-0000-4000-8000-000000000001",
+    "slug": "kudul-antiquity",
+    "title": "The Kudul Antiquity",
+    "vreyan_title": "Ku Dul I Rra",
+    "date_range": "c. 5000 – 1200 BP",
+    "sort_order": 1,
+    "summary": "Early liturgical traditions of the Order of Veritea and the emergence of Proto-Kudul dialects across southern Lausier.",
+    "key_events": [
+      "Founding of the Issian sanctuaries",
+      "Early rock-cut inscriptions predating the Mekhia script"
+    ]
+  },
+  {
+    "id": "40000000-0000-4000-8000-000000000002",
+    "slug": "standardization-of-mekhia",
+    "title": "Standardization of the Mekhia Abugida",
+    "vreyan_title": "Me Khi A Gi Na Fu",
+    "date_range": "c. 420 BP – The Great Partition",
+    "sort_order": 2,
+    "summary": "Royal grammarians of Meres codify Vreyan orthography with the Fe Bas cluster connector and Hol Bas terminal marks prior to the Great Partition.",
+    "key_events": [
+      "Codification of the Meresian Court Protocols",
+      "Compilation of the First Royal Lexicon"
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "20000000-0000-4000-8000-000000000001",
+    "slug": "sylas-of-meres",
+    "name": "Sylas",
+    "vreyan_name": "O In Sylas",
+    "title": "Archivist of the Celestial Scriptorium",
+    "faction": "Kingdom of Meres",
+    "region": "Vofraynia",
+    "summary": "Keeper of pre-Partition Mekhia codices and chronicler of the Kudul linguistic lineage.",
+    "portrait_url": null,
+    "accent_color": "#D4AF37"
+  }
+]
