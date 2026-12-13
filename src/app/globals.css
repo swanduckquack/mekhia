@@ -57,6 +57,16 @@ body {
   background-size: 4px 4px;
 }
 
+/* Never show browser-native search cancel (blue X) buttons */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
 /* Crisp custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -77,6 +87,11 @@ body {
 
 .font-editorial {
   font-family: var(--font-cormorant), var(--font-thai), Georgia, serif;
+}
+
+.font-ipa {
+  font-family: var(--font-ipa), "Segoe UI", "DejaVu Sans", sans-serif;
+  font-feature-settings: "kern" 1;
 }
 
 .font-mekhia-face {

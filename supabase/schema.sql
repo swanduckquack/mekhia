@@ -18,7 +18,7 @@ create table if not exists public.lexicon_entries (
     pos in (
       'n.', 'prop.n.', 'v.', 'adv.', 'adj.', 'conj.', 'postp.', 'num.',
       'interj.', 'clf.', 'pref.', 'suff.', 'hon.', 'part.',
-      'dem.pron.', 'interrog.pron.', 'pron.'
+      'dem.pron.', 'interrog.pron.', 'interrog.adv.', 'pron.'
     )
   ),
   definitions jsonb not null default '[]'::jsonb,

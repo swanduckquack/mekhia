@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
@@ -32,7 +32,7 @@ const POS_FILTERS: PosFilterGroup[] = [
   { id: "nouns", matches: ["n."] },
   { id: "verbs", matches: ["v."] },
   { id: "adjectives", matches: ["adj."] },
-  { id: "pronouns", matches: ["pron.", "dem.pron.", "interrog.pron."] },
+  { id: "pronouns", matches: ["pron.", "dem.pron.", "interrog.pron.", "interrog.adv."] },
   { id: "affixes", matches: ["pref.", "suff."] },
   { id: "classifiers-honorifics", matches: ["clf.", "hon."] },
   { id: "proper-nouns", matches: ["prop.n."] },
@@ -57,8 +57,10 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
   const searchParams = useSearchParams();
 
   const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const [selectedPos, setSelectedPos] = useState<string>("all");
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
+  const [visibleLimit, setVisibleLimit] = useState<number>(60);
   const [activeSlug, setActiveSlug] = useState<string | null>(() =>
     searchParams.get("word")
   );
@@ -108,59 +110,85 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
     return set;
   }, [entries]);
 
+  // Reset visible pagination limit whenever filters change
+  useEffect(() => {
+    setVisibleLimit(60);
+  }, [deferredQuery, selectedPos, selectedLetter]);
+
   const filteredEntries = useMemo(() => {
-    const trimmed = query.trim();
+    const trimmed = deferredQuery.trim();
     const lowerQuery = trimmed.toLowerCase();
     const compactQuery = normalizeForSearch(trimmed);
 
     const activeGroup = POS_FILTERS.find((g) => g.id === selectedPos);
 
-    return entries.filter((entry) => {
+    const scored: { entry: LexiconEntry; score: number }[] = [];
+
+    for (const entry of entries) {
       if (activeGroup?.matches && !activeGroup.matches.includes(entry.pos)) {
-        return false;
+        continue;
       }
 
       if (selectedLetter && getInitialLetter(entry.headword) !== selectedLetter) {
-        return false;
+        continue;
       }
 
-      if (trimmed.length > 0) {
-        const th = lexiconTh[entry.slug];
+      if (trimmed.length === 0) {
+        scored.push({ entry, score: 0 });
+        continue;
+      }
 
-        const headwordMatches =
-          entry.headword.toLowerCase().includes(lowerQuery) ||
-          normalizeForSearch(entry.headword).includes(compactQuery);
+      const th = lexiconTh[entry.slug];
+      const hwLower = entry.headword.toLowerCase();
+      const hwCompact = normalizeForSearch(entry.headword);
 
-        const ipaMatches =
+      let score = 0;
+      if (hwLower === lowerQuery || hwCompact === compactQuery) {
+        score = 100;
+      } else if (hwLower.startsWith(lowerQuery) || hwCompact.startsWith(compactQuery)) {
+        score = 80;
+      } else if (hwLower.includes(lowerQuery) || hwCompact.includes(compactQuery)) {
+        score = 60;
+      } else if (entry.definitions.some((d) => d.text.toLowerCase().includes(lowerQuery))) {
+        score = 45;
+      } else {
+        const thDefs = entry.definitions_th ?? th?.definitions;
+        if (thDefs?.some((d) => d.text.toLowerCase().includes(lowerQuery))) {
+          score = 40;
+        } else if (
           entry.ipa.toLowerCase().includes(lowerQuery) ||
-          normalizeForSearch(entry.ipa).includes(compactQuery);
-
-        const enDefMatches = entry.definitions.some((d) =>
-          d.text.toLowerCase().includes(lowerQuery)
-        );
-
-        const thDefMatches = th
-          ? th.definitions.some((d) => d.text.toLowerCase().includes(lowerQuery))
-          : false;
-
-        const etymologyMatches =
-          (entry.etymology?.toLowerCase().includes(lowerQuery) ?? false) ||
-          (th?.etymology.toLowerCase().includes(lowerQuery) ?? false);
-
-        if (
-          !headwordMatches &&
-          !ipaMatches &&
-          !enDefMatches &&
-          !thDefMatches &&
-          !etymologyMatches
+          normalizeForSearch(entry.ipa).includes(compactQuery)
         ) {
-          return false;
+          score = 30;
+        } else if (
+          (entry.etymology?.toLowerCase().includes(lowerQuery) ?? false) ||
+          (entry.etymology_th?.toLowerCase().includes(lowerQuery) ?? false) ||
+          (th?.etymology.toLowerCase().includes(lowerQuery) ?? false)
+        ) {
+          score = 20;
         }
       }
 
-      return true;
-    });
-  }, [entries, query, selectedPos, selectedLetter]);
+      if (score > 0) {
+        scored.push({ entry, score });
+      }
+    }
+
+    if (trimmed.length > 0) {
+      scored.sort(
+        (a, b) =>
+          b.score - a.score ||
+          a.entry.headword.replace(/^-/, "").localeCompare(b.entry.headword.replace(/^-/, ""))
+      );
+    }
+
+    return scored.map((s) => s.entry);
+  }, [entries, deferredQuery, selectedPos, selectedLetter]);
+
+  const visibleEntries = useMemo(
+    () => filteredEntries.slice(0, visibleLimit),
+    [filteredEntries, visibleLimit]
+  );
 
   const activeEntry = activeSlug ? entryMap.get(activeSlug) ?? null : null;
 
@@ -216,7 +244,10 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
         <div className="relative border-b border-ink/15">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-vermilion" />
           <input
-            type="search"
+            type="text"
+            role="searchbox"
+            autoComplete="off"
+            spellCheck={false}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={copy.dictionary.searchPlaceholder}
@@ -340,15 +371,17 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
 
             {/* Rows */}
             <ul className="divide-y divide-ink/12">
-              {filteredEntries.map((entry) => {
+              {visibleEntries.map((entry) => {
                 const isSelected = activeSlug === entry.slug;
                 const th = lexiconTh[entry.slug];
-                const defs = locale === "th" && th ? th.definitions : entry.definitions;
-                const primaryDef = defs[0];
-                const extraCount = defs.length - 1;
+                const defs =
+                  locale === "th"
+                    ? entry.definitions_th ?? th?.definitions ?? entry.definitions
+                    : entry.definitions;
+                const combinedDefs = defs.map((d) => d.text).join("; ");
 
                 return (
-                  <li key={entry.id}>
+                  <li key={entry.slug}>
                     <button
                       type="button"
                       onClick={() => updateUrlSlug(entry.slug)}
@@ -370,11 +403,11 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
 
                       {/* Mekhia Script */}
                       <div className="text-ink md:col-span-2">
-                        <MekhiaScript text={entry.headword} size="sm" />
+                        <MekhiaScript text={entry.headword} ipa={entry.ipa} size="sm" />
                       </div>
 
                       {/* IPA */}
-                      <div className="font-mono text-xs text-brass md:col-span-2 md:text-sm">
+                      <div className="font-ipa text-xs tracking-wide text-brass md:col-span-2 md:text-sm">
                         {entry.ipa}
                       </div>
 
@@ -389,16 +422,8 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                       <div className="flex items-center justify-between gap-3 md:col-span-4">
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm text-ink-soft">
-                            {primaryDef?.text ?? "—"}
+                            {combinedDefs || "—"}
                           </p>
-                          {extraCount > 0 && (
-                            <span className="mt-0.5 inline-block font-mono text-[10px] uppercase tracking-[0.12em] text-vermilion">
-                              +{extraCount}{" "}
-                              {extraCount === 1
-                                ? copy.dictionary.moreSense
-                                : copy.dictionary.moreSenses}
-                            </span>
-                          )}
                         </div>
                         <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-vermilion" />
                       </div>
@@ -407,6 +432,20 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                 );
               })}
             </ul>
+
+            {filteredEntries.length > visibleLimit && (
+              <div className="border-t border-ink/15 bg-paper/50 p-4 text-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit((prev) => prev + 80)}
+                  className="border border-ink bg-bone px-5 py-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:bg-ink hover:text-bone"
+                >
+                  {locale === "th"
+                    ? `แสดงเพิ่มเติม (เหลืออีก ${filteredEntries.length - visibleLimit} คำ)`
+                    : `Load More (${filteredEntries.length - visibleLimit} remaining)`}
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "export-csv": "tsx scripts/export-sheets-csv.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

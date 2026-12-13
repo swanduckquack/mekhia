@@ -53,7 +53,7 @@ export function HomeSplash() {
                 className="mb-4 inline-flex items-center gap-3 border border-ink/20 bg-paper px-4 py-2 text-ink"
               >
                 <span className="h-2 w-2 bg-vermilion" aria-hidden="true" />
-                <MekhiaScript text="Ve Ray An" size="md" />
+                <MekhiaScript text="Ve Ray An" ipa="[vɛ.ɾeɪ.ɑn]" size="md" />
               </motion.div>
 
               <motion.h1
@@ -223,7 +223,7 @@ export function HomeSplash() {
                 </svg>
 
                 <div className="mt-5 text-bone">
-                  <MekhiaScript text="Law Serr" size="lg" />
+                  <MekhiaScript text="Law Serr" ipa="[lɔ.sɛ:r]" size="lg" />
                 </div>
                 <p className="mt-2 font-editorial text-xl italic tracking-wide text-bone/85">
                   Law Serr — Kingdom of Meres

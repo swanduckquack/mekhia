@@ -1,156 +1,107 @@
 "use client";
 
 import React, { useMemo } from "react";
+import { MARK_MAP } from "@/lib/mekhia/glyphs";
+import { transliterateToMekhia } from "@/lib/mekhia/transliterate";
 
 export type MekhiaSize = "sm" | "md" | "lg" | "hero";
 
 interface MekhiaScriptProps {
   text: string;
+  /**
+   * Optional authoritative IPA string (e.g. "[ɑ.zu:]", "[i:.rɑ]").
+   * Renders exact short ('lawh') vs. long ('im') vowel diacritics and exact phonemes.
+   */
+  ipa?: string;
   size?: MekhiaSize;
   className?: string;
-  /**
-   * When true, renders text directly using the CSS `--font-mekhia` @font-face
-   * (for use once `public/fonts/Mekhia.woff2` is installed).
-   * Defaults to false so the modular SVG geometric abugida preview renders cleanly.
-   */
   useFontFace?: boolean;
 }
 
 const SIZE_CONFIG: Record<
   MekhiaSize,
-  { glyphHeight: number; strokeWidth: number; gap: number; fontClass: string }
+  { emPx: number; wordGap: number; fontClass: string }
 > = {
-  sm: { glyphHeight: 22, strokeWidth: 1.75, gap: 6, fontClass: "text-lg" },
-  md: { glyphHeight: 30, strokeWidth: 1.85, gap: 8, fontClass: "text-2xl" },
-  lg: { glyphHeight: 46, strokeWidth: 2.0, gap: 12, fontClass: "text-4xl" },
-  hero: { glyphHeight: 62, strokeWidth: 2.1, gap: 16, fontClass: "text-5xl md:text-6xl" },
+  sm: { emPx: 38, wordGap: 10, fontClass: "text-xl" },
+  md: { emPx: 50, wordGap: 13, fontClass: "text-2xl" },
+  lg: { emPx: 74, wordGap: 18, fontClass: "text-4xl" },
+  hero: { emPx: 98, wordGap: 24, fontClass: "text-5xl md:text-6xl" },
 };
 
 /**
- * Modular SVG path primitives for Vreyan onset consonants in the geometric
- * Mekhia abugida preview (drawn on a 24x32 viewBox coordinate grid).
+ * Per-consonant typographic anchor offsets (OpenType GPOS-style)
+ * so upper/lower vowel diacritics never collide with ascenders or descenders.
  */
-const CONSONANT_GLYPHS: Record<string, string> = {
-  a: "M 12 6 L 19 22 M 12 6 L 5 22 M 8 16 L 16 16",
-  b: "M 7 6 L 7 24 M 7 6 L 17 11 L 7 16 L 18 21 L 7 24",
-  d: "M 7 6 L 7 24 M 7 6 C 19 6 19 24 7 24",
-  e: "M 17 7 L 7 7 L 7 23 L 17 23 M 7 15 L 15 15",
-  f: "M 8 24 L 8 6 L 18 6 M 8 14 L 15 14 M 15 10 L 18 6",
-  g: "M 17 9 C 11 4 5 10 6 17 C 7 24 17 24 18 16 L 12 16",
-  h: "M 7 6 L 7 24 M 17 6 L 17 24 M 7 15 L 17 15",
-  i: "M 12 6 L 12 24 M 8 6 L 16 6 M 9 24 L 15 24",
-  j: "M 15 6 L 15 20 C 15 24 9 25 7 21 M 10 6 L 19 6",
-  k: "M 7 6 L 7 24 M 18 6 L 8 15 L 18 24",
-  kh: "M 6 6 L 6 24 M 17 6 L 7 15 L 17 24 M 12 6 L 19 12",
-  l: "M 8 6 L 8 23 L 18 23 M 5 11 L 11 11",
-  m: "M 5 24 L 5 7 L 12 16 L 19 7 L 19 24",
-  n: "M 6 24 L 6 7 L 18 23 L 18 6",
-  o: "M 12 6 L 19 15 L 12 24 L 5 15 Z",
-  p: "M 7 24 L 7 6 L 16 6 C 19 6 19 15 16 15 L 7 15",
-  r: "M 7 24 L 7 6 L 16 9 L 7 15 L 17 24",
-  rr: "M 6 24 L 6 6 L 16 9 L 6 15 L 16 24 M 12 6 L 18 6",
-  s: "M 17 8 L 8 8 L 6 14 L 18 17 L 16 23 L 7 23",
-  sh: "M 6 8 L 12 16 L 18 8 M 12 16 L 12 24 M 7 24 L 17 24",
-  t: "M 5 7 L 19 7 M 12 7 L 12 24",
-  th: "M 5 8 L 19 8 M 12 8 L 12 24 M 8 16 L 16 16",
-  u: "M 6 7 L 6 19 C 6 24 18 24 18 19 L 18 7",
-  v: "M 5 7 L 12 24 L 19 7 M 9 7 L 15 7",
-  w: "M 4 7 L 8 23 L 12 13 L 16 23 L 20 7",
-  y: "M 6 7 L 12 15 L 18 7 M 12 15 L 12 24",
-  z: "M 6 7 L 18 7 L 6 23 L 18 23 M 9 15 L 15 15",
-};
-
-/**
- * Vowel diacritic strokes placed in the upper/celestial band of each abugida cell.
- */
-const VOWEL_MARKS: Record<string, string> = {
-  a: "M 10 2.5 L 12 0.8 L 14 2.5 L 12 4.2 Z", // diamond zenith
-  e: "M 8 2.5 L 16 2.5", // horizontal bar
-  i: "M 12 0.5 L 12 4.5", // vertical spire
-  o: "M 12 1 A 1.7 1.7 0 1 0 12 4.4 A 1.7 1.7 0 1 0 12 1", // ring
-  u: "M 9 1.5 Q 12 4.8 15 1.5", // crescent cup
-};
-
-interface ParsedSyllable {
-  raw: string;
-  basePath: string;
-  vowelPath: string | null;
-  hasFeBas: boolean; // Cluster connector mark
-  hasHolBas: boolean; // Terminal cadence mark
-  isPrefix: boolean;
-  isSuffix: boolean;
+interface GlyphAnchor {
+  hasAscender?: boolean;
+  hasDescender?: boolean;
+  topDx?: number;
+  topDy?: number;
+  bottomDx?: number;
+  bottomDy?: number;
+  rightDx?: number;
 }
 
-function parseSyllableToken(token: string): ParsedSyllable {
-  const isPrefix = token.endsWith("-");
-  const isSuffix = token.startsWith("-");
-  const clean = token.replace(/^-+|-+$/g, "").toLowerCase();
+const GLYPH_ANCHORS: Record<string, GlyphAnchor> = {
+  kh: { hasAscender: true, topDx: -12, topDy: -6 },
+  th: { hasAscender: true, topDx: -16, topDy: -6 },
+  h: { hasAscender: true, topDx: 2, topDy: -22 },
+  l: { hasAscender: true, topDx: 2, topDy: -18 },
+  w: { hasAscender: true, topDx: -10, topDy: -10 },
 
-  let onset = clean[0] ?? "a";
-  let hasFeBas = false;
+  b: { hasDescender: true, bottomDx: 0, bottomDy: 46 },
+  j: { hasDescender: true, bottomDx: 0, bottomDy: 44 },
+  ng: { hasDescender: true, bottomDx: 0, bottomDy: 46 },
+  z: { hasDescender: true, bottomDx: 0, bottomDy: 44 },
 
-  // Detect digraph/cluster onsets that trigger the Mekhia Fe Bas connector
-  const digraphs = ["kh", "rr", "th", "sh", "tr", "vr", "dr", "kr", "pr", "st"];
-  for (const dg of digraphs) {
-    if (clean.startsWith(dg)) {
-      onset = CONSONANT_GLYPHS[dg] ? dg : dg[0];
-      hasFeBas = true;
-      break;
-    }
+  p: { hasDescender: true, bottomDx: -10, bottomDy: 24 },
+  m: { hasDescender: true, bottomDx: -10, bottomDy: 24 },
+  n: { hasDescender: true, bottomDx: -10, bottomDy: 24 },
+  s: { hasDescender: true, bottomDx: -10, bottomDy: 24 },
+  sh: { hasDescender: true, bottomDx: -12, bottomDy: 34 },
+  rr: { hasDescender: true, bottomDx: -10, bottomDy: 24 },
+  r: { hasDescender: true, bottomDx: -12, bottomDy: 34 },
+  x: { hasDescender: true, bottomDx: -10, bottomDy: 24 },
+};
+
+/**
+ * Deterministic micro-variation per glyph (gives an organic hand-inked rhythm
+ * like intro_final without ever flickering or looking messy).
+ */
+function handwrittenJitter(seedStr: string, index: number) {
+  let h = 2166136261 ^ index;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
   }
-
-  // Detect vowel nucleus
-  const vowelMatch = clean.match(/[aeiou]/);
-  const vowelKey = vowelMatch ? vowelMatch[0] : null;
-
-  // Detect coda consonant -> triggers Hol Bas terminal mark
-  const lastChar = clean[clean.length - 1] ?? "";
-  const hasHolBas =
-    clean.length >= 2 &&
-    !"aeiou".includes(lastChar) &&
-    !isPrefix;
-
-  const basePath =
-    CONSONANT_GLYPHS[onset] ??
-    CONSONANT_GLYPHS[clean[0] ?? "a"] ??
-    CONSONANT_GLYPHS.a;
-
-  return {
-    raw: token,
-    basePath,
-    vowelPath: vowelKey ? VOWEL_MARKS[vowelKey] ?? null : null,
-    hasFeBas,
-    hasHolBas,
-    isPrefix,
-    isSuffix,
-  };
+  const n1 = ((h >>> 0) % 1000) / 1000; // 0..1
+  const n2 = (((h >>> 8) >>> 0) % 1000) / 1000; // 0..1
+  const dy = (n1 - 0.5) * 2.4; // -1.2 .. +1.2 em-units
+  const rot = (n2 - 0.5) * 2.2; // -1.1 .. +1.1 degrees
+  return { dy: Number(dy.toFixed(2)), rot: Number(rot.toFixed(2)) };
 }
+
+// Unified viewBox height with generous vertical headroom for ascenders + lower vowels
+const VB_MIN_Y = -28;
+const VB_HEIGHT = 216;
+// Consistent 11-degree forward calligraphic italic slant (matching intro_draft_1 / intro_final)
+const CALLIGRAPHIC_SLANT_DEG = -11;
 
 export function MekhiaScript({
   text,
+  ipa,
   size = "md",
   className = "",
   useFontFace = false,
 }: MekhiaScriptProps) {
   const config = SIZE_CONFIG[size];
-
-  const wordGroups = useMemo(() => {
-    const words = text.trim().split(/\s+/).filter(Boolean);
-    return words.map((word) => {
-      // Preserve leading/trailing hyphens for affixes (e.g., "I-", "-Eth")
-      // Split internal hyphens into connected syllable units
-      if (word.startsWith("-") || word.endsWith("-")) {
-        return [parseSyllableToken(word)];
-      }
-      const parts = word.split("-").filter(Boolean);
-      return parts.map(parseSyllableToken);
-    });
-  }, [text]);
+  const words = useMemo(() => transliterateToMekhia(text, ipa), [text, ipa]);
+  const feBasGlyph = MARK_MAP["fe"];
 
   if (useFontFace) {
     return (
       <span
-        className={`font-mekhia-face tracking-widest text-gold select-none ${config.fontClass} ${className}`}
+        className={`font-mekhia-face tracking-widest select-none ${config.fontClass} ${className}`}
         aria-label={`Mekhia script for ${text}`}
         title={`Mekhia script: ${text}`}
       >
@@ -162,123 +113,158 @@ export function MekhiaScript({
   return (
     <span
       className={`inline-flex flex-wrap items-center align-middle select-none ${className}`}
-      style={{ gap: `${config.gap}px` }}
+      style={{ gap: `${config.wordGap}px` }}
       role="img"
       aria-label={`Mekhia abugida rendering of ${text}`}
-      title={`Mekhia abugida: ${text}`}
+      title={ipa ? `Mekhia: ${text} ${ipa}` : `Mekhia: ${text}`}
     >
-      {wordGroups.map((syllables, wordIdx) => (
-        <span
-          key={`${wordIdx}-${syllables.map((s) => s.raw).join("-")}`}
-          className="inline-flex items-center"
-        >
-          {syllables.map((syl, sylIdx) => {
-            const cellWidth = Math.round(config.glyphHeight * 0.78);
-            return (
-              <svg
-                key={`${wordIdx}-${sylIdx}-${syl.raw}`}
-                width={cellWidth}
-                height={config.glyphHeight}
-                viewBox="0 0 24 32"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="overflow-visible"
-              >
-                {/* Suffix leading connector dot */}
-                {syl.isSuffix && (
-                  <line
-                    x1="-3"
-                    y1="15"
-                    x2="3"
-                    y2="15"
-                    stroke="currentColor"
-                    strokeOpacity="0.55"
-                    strokeWidth={config.strokeWidth}
-                    strokeDasharray="2 2"
-                  />
-                )}
+      {words.map((word, wordIdx) => {
+        const padX = 20;
+        const vbWidth = Math.max(76, word.totalWidth + padX * 2);
+        const svgHeight = config.emPx;
+        const svgWidth = Math.round((vbWidth / VB_HEIGHT) * svgHeight);
 
-                {/* Celestial vowel diacritic */}
-                {syl.vowelPath && (
-                  <path
-                    d={syl.vowelPath}
-                    stroke="currentColor"
-                    strokeWidth={config.strokeWidth * 0.85}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity="0.9"
-                  />
-                )}
+        let cursorX = padX;
 
-                {/* Primary consonant glyph */}
-                <path
-                  d={syl.basePath}
-                  stroke="currentColor"
-                  strokeWidth={config.strokeWidth}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+        return (
+          <svg
+            key={`${wordIdx}-${word.cells.length}`}
+            width={svgWidth}
+            height={svgHeight}
+            viewBox={`0 ${VB_MIN_Y} ${vbWidth} ${VB_HEIGHT}`}
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="overflow-visible"
+          >
+            {/* Consistent 11° calligraphic slant anchored around x-height midline (y=65) */}
+            <g transform={`translate(12, 65) skewX(${CALLIGRAPHIC_SLANT_DEG}) translate(-12, -65)`}>
+              {word.cells.map((cell, cellIdx) => {
+                const xOffset = cursorX;
+                cursorX += cell.advanceWidth + (cell.afterSyllableBreak ? 2 : 0);
 
-                {/* Fe Bas cluster connector (horizontal ligature bar + diamond node) */}
-                {syl.hasFeBas && (
-                  <g opacity="0.85">
-                    <line
-                      x1="4"
-                      y1="27.5"
-                      x2="20"
-                      y2="27.5"
-                      stroke="currentColor"
-                      strokeWidth={config.strokeWidth * 0.8}
-                      strokeLinecap="round"
-                    />
+                const anchor = GLYPH_ANCHORS[cell.baseKey] ?? {};
+                const nextCell = word.cells[cellIdx + 1];
+                const nextAnchor = nextCell
+                  ? GLYPH_ANCHORS[nextCell.baseKey] ?? {}
+                  : {};
+
+                const { dy, rot } = handwrittenJitter(
+                  `${text}-${cell.baseKey}`,
+                  wordIdx * 31 + cellIdx
+                );
+
+                // Collision-free vowel placement
+                let vowelTransform: string | undefined;
+                if (cell.vowel) {
+                  if (cell.vowel.position === "right") {
+                    const vx = cell.baseWidth - 3 + (anchor.rightDx ?? 0);
+                    vowelTransform = `translate(${vx}, 0)`;
+                  } else if (cell.vowel.position === "above") {
+                    const vx = cell.baseWidth / 2 + (anchor.topDx ?? 0);
+                    const vy = anchor.topDy ?? 0;
+                    vowelTransform = `translate(${vx}, ${vy})`;
+                  } else {
+                    const vx = cell.baseWidth / 2 + (anchor.bottomDx ?? 0);
+                    const vy = anchor.bottomDy ?? 0;
+                    vowelTransform = `translate(${vx}, ${vy})`;
+                  }
+                }
+
+                // Collision-free Fe Bas arch placement
+                const upperBusy =
+                  Boolean(anchor.hasAscender || nextAnchor.hasAscender) ||
+                  cell.vowel?.position === "above" ||
+                  nextCell?.vowel?.position === "above";
+                const lowerBusy =
+                  Boolean(anchor.hasDescender || nextAnchor.hasDescender) ||
+                  cell.vowel?.position === "below" ||
+                  nextCell?.vowel?.position === "below";
+
+                const feBasBelow = Boolean(
+                  cell.connectNext && upperBusy && !lowerBusy
+                );
+                const feBasLiftY = upperBusy && lowerBusy ? -22 : -4;
+
+                return (
+                  <g
+                    key={cellIdx}
+                    transform={`translate(${xOffset}, ${dy}) rotate(${rot}, ${cell.baseWidth / 2}, 65)`}
+                  >
+                    {/* Suffix leading indicator */}
+                    {cell.isSuffix && (
+                      <rect
+                        x="-9"
+                        y="63"
+                        width="9"
+                        height="3.2"
+                        fill="currentColor"
+                        opacity="0.45"
+                      />
+                    )}
+
+                    {/* Calligraphic filled base glyph with subtle broad-nib ink richness */}
                     <path
-                      d="M 12 25.7 L 13.8 27.5 L 12 29.3 L 10.2 27.5 Z"
+                      d={cell.basePath}
                       fill="currentColor"
+                      fillRule="evenodd"
+                      stroke="currentColor"
+                      strokeWidth="1.25"
+                      strokeLinejoin="round"
+                      paintOrder="stroke fill"
                     />
+
+                    {/* Calligraphic filled vowel diacritic */}
+                    {cell.vowel?.path && (
+                      <path
+                        d={cell.vowel.path}
+                        transform={vowelTransform}
+                        fill="currentColor"
+                        fillRule="evenodd"
+                        stroke="currentColor"
+                        strokeWidth="1.0"
+                        strokeLinejoin="round"
+                        paintOrder="stroke fill"
+                      />
+                    )}
+
+                    {/* Authentic traced Fe Bas arch bridging true consonant clusters */}
+                    {cell.connectNext && nextCell && feBasGlyph && (
+                      <g
+                        transform={
+                          feBasBelow
+                            ? `translate(${cell.baseWidth - feBasGlyph.width / 2}, 140) scale(1, -1)`
+                            : `translate(${cell.baseWidth - feBasGlyph.width / 2}, ${feBasLiftY})`
+                        }
+                      >
+                        <path
+                          d={feBasGlyph.path}
+                          fill="currentColor"
+                          fillRule="evenodd"
+                          stroke="currentColor"
+                          strokeWidth="0.9"
+                          strokeLinejoin="round"
+                        />
+                      </g>
+                    )}
+
+                    {/* Prefix trailing indicator */}
+                    {cell.isPrefix && (
+                      <rect
+                        x={cell.advanceWidth - 2}
+                        y="63"
+                        width="9"
+                        height="3.2"
+                        fill="currentColor"
+                        opacity="0.45"
+                      />
+                    )}
                   </g>
-                )}
-
-                {/* Hol Bas terminal cadence mark */}
-                {syl.hasHolBas && (
-                  <path
-                    d="M 21 20 L 21 26 L 18.5 28.5"
-                    stroke="currentColor"
-                    strokeWidth={config.strokeWidth * 0.8}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity="0.7"
-                  />
-                )}
-
-                {/* Prefix trailing connector */}
-                {syl.isPrefix && (
-                  <line
-                    x1="21"
-                    y1="15"
-                    x2="27"
-                    y2="15"
-                    stroke="currentColor"
-                    strokeOpacity="0.55"
-                    strokeWidth={config.strokeWidth}
-                    strokeDasharray="2 2"
-                  />
-                )}
-              </svg>
-            );
-          })}
-          {/* Subtle inter-word diamond divider */}
-          {wordIdx < wordGroups.length - 1 && (
-            <span
-              className="mx-1 inline-block rotate-45 bg-current opacity-35"
-              style={{
-                width: size === "sm" ? 3 : size === "md" ? 4 : 5,
-                height: size === "sm" ? 3 : size === "md" ? 4 : 5,
-              }}
-              aria-hidden="true"
-            />
-          )}
-        </span>
-      ))}
+                );
+              })}
+            </g>
+          </svg>
+        );
+      })}
     </span>
   );
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" width="552" height="600" fill="none">
+  <g transform="translate(14, 65) skewX(-11) translate(-14, -65)">
+    <path d="M7.1 101Q11 99 13.5 99.6Q16 100.3 17.4 102.1Q18.8 104 18.8 106Q18.8 108 17.4 110.8Q16 113.5 14 115.1Q12 116.8 8 118.3Q4 119.8 0.6 120.4Q-2.8 121 -5.9 120.3Q-9 119.5 -8.5 118.4Q-8 117.3 -6.5 116.8Q-5 116.3 -0.5 116.5Q4 116.8 7.5 114.3Q11 111.8 8 111.8Q5 111.8 4 111.1Q3 110.5 2.5 109.3Q2 108 2.6 105.5Q3.3 103 7.1 101ZM10.4 104.9Q9.8 104 9.4 105.1Q9 106.3 9.9 107.1Q10.8 108 10.9 107.6Q11 107.3 11 106.5Q11 105.8 10.4 104.9Z" transform="translate(60, 0)" fill="#0E0E0E" fill-rule="evenodd" stroke="#0E0E0E" stroke-width="1.0" stroke-linejoin="round" />
+  </g>
+</svg>

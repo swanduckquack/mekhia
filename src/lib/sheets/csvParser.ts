@@ -1,0 +1,245 @@
+import type {
+  Character,
+  LexiconDefinition,
+  LexiconEntry,
+  PartOfSpeech,
+} from "@/types/database";
+
+const VALID_POS = new Set<string>([
+  "n.",
+  "prop.n.",
+  "v.",
+  "adv.",
+  "adj.",
+  "conj.",
+  "postp.",
+  "num.",
+  "interj.",
+  "clf.",
+  "pref.",
+  "suff.",
+  "hon.",
+  "part.",
+  "dem.pron.",
+  "interrog.pron.",
+  "interrog.adv.",
+  "pron.",
+]);
+
+/**
+ * RFC 4180 compliant CSV parser (handles quoted cells, embedded commas,
+ * escaped quotes "", and CRLF/LF newlines).
+ */
+export function parseCsvRows(csvText: string): string[][] {
+  const clean = csvText.replace(/^\uFEFF/, ""); // strip UTF-8 BOM
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    const next = clean[i + 1];
+
+    if (inQuotes) {
+      if (ch === "\"" && next === "\"") {
+        cell += "\"";
+        i += 1;
+      } else if (ch === "\"") {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+
+    if (ch === "\"") {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\r" && next === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+      i += 1;
+    } else if (ch === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+
+  return rows.filter((r) => r.some((c) => c.trim().length > 0));
+}
+
+export function slugifyVreyan(headword: string): string {
+  const trimmed = headword.trim().toLowerCase();
+  if (trimmed.startsWith("-")) {
+    return (
+      "-" +
+      trimmed
+        .slice(1)
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+    );
+  }
+  if (trimmed.endsWith("-")) {
+    return (
+      trimmed
+        .slice(0, -1)
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") + "-"
+    );
+  }
+  return trimmed.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function splitPipeDefinitions(
+  raw: string,
+  register?: string
+): LexiconDefinition[] {
+  const parts = raw
+    .split("|")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  return parts.map((text, idx) => ({
+    num: idx + 1,
+    text,
+    ...(register ? { register } : {}),
+  }));
+}
+
+export function parseLexiconCsv(csvText: string): LexiconEntry[] {
+  const rows = parseCsvRows(csvText);
+  if (rows.length < 2) return [];
+
+  const headers = rows[0].map((h) => h.trim().toLowerCase());
+  const colIndex = (name: string) => headers.indexOf(name);
+
+  const getCell = (row: string[], name: string): string => {
+    const idx = colIndex(name);
+    if (idx < 0 || idx >= row.length) return "";
+    return row[idx].trim();
+  };
+
+  const entries: LexiconEntry[] = [];
+
+  for (let r = 1; r < rows.length; r++) {
+    const row = rows[r];
+    const headword = getCell(row, "headword");
+    const definitionEn = getCell(row, "definition_en");
+    if (!headword || !definitionEn) continue;
+
+    const rawSlug = getCell(row, "slug");
+    const slug = rawSlug ? slugifyVreyan(rawSlug) : slugifyVreyan(headword);
+    const ipa = getCell(row, "ipa") || "[]";
+    const rawPos = getCell(row, "pos").toLowerCase();
+    const pos = (VALID_POS.has(rawPos) ? rawPos : "n.") as PartOfSpeech;
+    const register = getCell(row, "register") || undefined;
+
+    const definitions = splitPipeDefinitions(definitionEn, register);
+    const definitionTh = getCell(row, "definition_th");
+    const definitions_th = definitionTh
+      ? splitPipeDefinitions(definitionTh, register)
+      : undefined;
+
+    const etymology = getCell(row, "etymology_en") || null;
+    const etymology_th = getCell(row, "etymology_th") || null;
+
+    const exVreyan = getCell(row, "example_vreyan");
+    const exGloss = getCell(row, "example_gloss");
+    const exEn = getCell(row, "example_en");
+    const exTh = getCell(row, "example_th") || null;
+
+    const example =
+      exVreyan && exEn
+        ? { vreyan: exVreyan, gloss: exGloss, en: exEn }
+        : null;
+
+    const seeAlsoRaw = getCell(row, "see_also");
+    const see_also = seeAlsoRaw
+      ? seeAlsoRaw
+          .split(",")
+          .map((s) => slugifyVreyan(s))
+          .filter((s) => s.length > 0 && s !== slug)
+      : [];
+
+    const audio_url = getCell(row, "audio_url") || null;
+
+    entries.push({
+      id: `sheet-${slug}`,
+      slug,
+      headword,
+      ipa,
+      pos,
+      definitions,
+      ...(definitions_th ? { definitions_th } : {}),
+      etymology,
+      ...(etymology_th ? { etymology_th } : {}),
+      example,
+      ...(exTh ? { example_th: exTh } : {}),
+      see_also,
+      audio_url,
+    });
+  }
+
+  return entries.sort((a, b) =>
+    a.headword.replace(/^-/, "").localeCompare(b.headword.replace(/^-/, ""))
+  );
+}
+
+export function parseCharactersCsv(csvText: string): Character[] {
+  const rows = parseCsvRows(csvText);
+  if (rows.length < 2) return [];
+
+  const headers = rows[0].map((h) => h.trim().toLowerCase());
+  const getCell = (row: string[], name: string): string => {
+    const idx = headers.indexOf(name);
+    if (idx < 0 || idx >= row.length) return "";
+    return row[idx].trim();
+  };
+
+  const characters: Character[] = [];
+
+  for (let r = 1; r < rows.length; r++) {
+    const row = rows[r];
+    const name = getCell(row, "name");
+    if (!name) continue;
+
+    const rawSlug = getCell(row, "slug");
+    const slug = rawSlug ? slugifyVreyan(rawSlug) : slugifyVreyan(name);
+    const ipa = getCell(row, "ipa");
+    const title = getCell(row, "title");
+    const faction = getCell(row, "faction") || "Kingdom of Meres";
+    const region = getCell(row, "region") || "Vofraynia";
+    const summary = getCell(row, "summary") || `${name} — ${title}`;
+    const portrait_url = getCell(row, "portrait_url") || null;
+    const accent_color = getCell(row, "accent_color") || "#B83227";
+
+    characters.push({
+      id: `sheet-char-${slug}`,
+      slug,
+      name,
+      vreyan_name: ipa ? `${name} ${ipa}` : name,
+      title,
+      faction,
+      region,
+      summary,
+      portrait_url,
+      accent_color,
+    });
+  }
+
+  return characters;
+}

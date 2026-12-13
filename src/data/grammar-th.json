@@ -475,44 +475,45 @@
       }
     ],
     "postpositions": [
-      { "form": "En", "ipa": "[ɛn]", "meaning": "ใน, ภายใน", "usage": "Law Serr En ('ในโลซีเอร์')" },
-      { "form": "Vraw", "ipa": "[vɾɔ]", "meaning": "บน, เหนือ", "usage": "Stol Vraw ('บนโต๊ะ')" },
-      { "form": "Thawrr", "ipa": "[ðɔr]", "meaning": "ใต้, ข้างล่าง", "usage": "I Rra Thawrr ('ภายใต้แสงสว่าง')" },
-      { "form": "Dra Ka", "ipa": "[dɾɑ.kɑ]", "meaning": "ด้านหลัง, พ้นไป", "usage": "Mer Dra Ka ('หลังปราการ')" },
-      { "form": "Lin E", "ipa": "[lin.ɛ]", "meaning": "ข้างๆ, เคียงข้าง", "usage": "O In Lin E ('เคียงข้างผู้ทรงเกียรติ')" },
-      { "form": "Ri A", "ipa": "[ɾi.ɑ]", "meaning": "ไปยัง, มุ่งสู่", "usage": "Law Serr Ri A ('มุ่งสู่โลซีเอร์')" },
-      { "form": "We A", "ipa": "[wɛ.ɑ]", "meaning": "จาก, ออกจาก", "usage": "Meres We A ('จากเมเรส')" },
-      { "form": "Brel", "ipa": "[bɾɛl]", "meaning": "ผ่าน, ข้าม", "usage": "Afrana Brel ('ข้ามอาฟรานา')" }
+      { "form": "En", "ipa": "[ɛn]", "meaning": "ใน, ภายใน", "usage": "Fyaw Ya En ('ในป่า')" },
+      { "form": "Vraw", "ipa": "[vɾɔ]", "meaning": "นอก, ข้างนอก", "usage": "Xna Vraw ('นอกปราสาท')" },
+      { "form": "Thawrr", "ipa": "[ðɔr]", "meaning": "บน, เหนือ", "usage": "Lay Thawrr ('เหนือฟากฟ้า')" },
+      { "form": "Dra Ka", "ipa": "[dɾɑ:.kɑ]", "meaning": "ล่าง, ใต้", "usage": "Vil Kaw Dra Ka ('ลงไปตามแม่น้ำ')" },
+      { "form": "Lin E", "ipa": "[li:n.ɛ]", "meaning": "ซ้าย", "usage": "The O Lin E ('ทางซ้ายของถนน')" },
+      { "form": "Ri A", "ipa": "[ɾi.ɑ]", "meaning": "ขวา", "usage": "The O Ri A ('ทางขวาของถนน')" },
+      { "form": "We A", "ipa": "[wɛ.ɑ]", "meaning": "ด้านหลัง", "usage": "Xna We A ('หลังปราสาท')" },
+      { "form": "Brel", "ipa": "[bɾɛl]", "meaning": "ระหว่าง", "usage": "Law Serr Brel ('ระหว่างดินแดน')" }
     ],
     "interrogatives": [
-      { "form": "Lu", "ipa": "[lu]", "meaning": "อะไร", "example": "Ju Lo-Bikh Lu?", "en": "คุณกำลังให้อะไร?" },
-      { "form": "Lar", "ipa": "[lɑɾ]", "meaning": "ใคร", "example": "Lar I-Sha?", "en": "ใครไป?" },
-      { "form": "Len", "ipa": "[lɛn]", "meaning": "ที่ไหน", "example": "Bir Lo-Sha Len?", "en": "เขากำลังไปที่ไหน?" },
-      { "form": "Lit", "ipa": "[lit]", "meaning": "เมื่อไร", "example": "Ju Ve-El Lit?", "en": "คุณจะมาถึงเมื่อไร?" },
-      { "form": "Lokh", "ipa": "[loʊχ]", "meaning": "ทำไม / อย่างไร", "example": "Ju I-Bikh Lokh?", "en": "ทำไมคุณจึงให้สิ่งนั้น?" }
+      { "form": "Lu", "ipa": "[lu]", "meaning": "ใคร", "example": "Lu Way Hel?", "en": "ใครดื่มเลือด?" },
+      { "form": "Lar", "ipa": "[lɑɾ]", "meaning": "อะไร", "example": "Bir Way Lar?", "en": "เขาดื่มอะไร?" },
+      { "form": "Len", "ipa": "[lɛn]", "meaning": "ที่ไหน", "example": "Bir Kus Len?", "en": "เขาวิ่งไปที่ไหน?" },
+      { "form": "Lit", "ipa": "[lit]", "meaning": "เมื่อไร", "example": "Ju Ve-La Ge Lit?", "en": "คุณจะมาเมื่อไร?" },
+      { "form": "Lokh", "ipa": "[loʊχ]", "meaning": "ทำไม", "example": "Bir I-Noth Lokh?", "en": "ทำไมเขาจึงตาย?" }
     ],
     "numerals": {
       "digits": [
         { "value": "0", "form": "Zil", "ipa": "[zil]", "kind": "digit" },
         { "value": "1", "form": "Ix", "ipa": "[iks]", "kind": "digit" },
-        { "value": "2", "form": "Du", "ipa": "[du]", "kind": "digit" },
-        { "value": "3", "form": "Tre", "ipa": "[tɾɛ]", "kind": "digit" },
-        { "value": "4", "form": "Kva", "ipa": "[kvɑ]", "kind": "digit" },
-        { "value": "5", "form": "Pim", "ipa": "[pim]", "kind": "digit" },
-        { "value": "6", "form": "Ses", "ipa": "[sɛs]", "kind": "digit" },
-        { "value": "7", "form": "Sep", "ipa": "[sɛp]", "kind": "digit" },
+        { "value": "2", "form": "Ku", "ipa": "[ku]", "kind": "digit" },
+        { "value": "3", "form": "Pas", "ipa": "[pɑs]", "kind": "digit" },
+        { "value": "4", "form": "Gol", "ipa": "[goʊl]", "kind": "digit" },
+        { "value": "5", "form": "Ip", "ipa": "[ip]", "kind": "digit" },
+        { "value": "6", "form": "Vi", "ipa": "[vi]", "kind": "digit" },
+        { "value": "7", "form": "Je", "ipa": "[ʒɛ]", "kind": "digit" },
         { "value": "8", "form": "Tay", "ipa": "[teɪ]", "kind": "digit" },
         { "value": "9", "form": "Li", "ipa": "[li]", "kind": "digit" }
       ],
       "multipliers": [
         { "value": "10", "form": "Ut", "ipa": "[ut]", "kind": "multiplier" },
-        { "value": "100", "form": "Ken", "ipa": "[kɛn]", "kind": "multiplier" },
-        { "value": "1,000", "form": "Mil", "ipa": "[mil]", "kind": "multiplier" },
-        { "value": "10,000", "form": "Mir", "ipa": "[miɾ]", "kind": "multiplier" },
-        { "value": "1,000,000", "form": "Ron Dil", "ipa": "[ɾɔn.dil]", "kind": "multiplier" }
+        { "value": "100", "form": "Dir", "ipa": "[diɾ]", "kind": "multiplier" },
+        { "value": "1,000", "form": "Las", "ipa": "[lɑs]", "kind": "multiplier" },
+        { "value": "10,000", "form": "Ra Go", "ipa": "[ɾɑ.goʊ]", "kind": "multiplier" },
+        { "value": "100,000", "form": "Thran", "ipa": "[ðɾɑn]", "kind": "multiplier" },
+        { "value": "1,000,000", "form": "Ron Dil", "ipa": "[ɾoʊn.dil]", "kind": "multiplier" }
       ],
       "ordinalSuffix": "-ay",
-      "ordinalExample": "Ix-ay ('ที่หนึ่ง'), Du-ay ('ที่สอง'), Tay-ay ('ที่แปด')"
+      "ordinalExample": "Ix Ay ('ที่หนึ่ง'), Ku Ay ('ที่สอง'), Ku Las Ip Dir Vi Ut Li (2,569)"
     }
   }
 }

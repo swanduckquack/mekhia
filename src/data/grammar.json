@@ -475,44 +475,45 @@
       }
     ],
     "postpositions": [
-      { "form": "En", "ipa": "[ɛn]", "meaning": "in, inside, within", "usage": "Law Serr En ('in Lausier')" },
-      { "form": "Vraw", "ipa": "[vɾɔ]", "meaning": "on, upon, atop", "usage": "Stol Vraw ('on the table')" },
-      { "form": "Thawrr", "ipa": "[ðɔr]", "meaning": "under, beneath", "usage": "I Rra Thawrr ('beneath the light')" },
-      { "form": "Dra Ka", "ipa": "[dɾɑ.kɑ]", "meaning": "behind, beyond", "usage": "Mer Dra Ka ('behind the citadel')" },
-      { "form": "Lin E", "ipa": "[lin.ɛ]", "meaning": "beside, next to", "usage": "O In Lin E ('beside the honored one')" },
-      { "form": "Ri A", "ipa": "[ɾi.ɑ]", "meaning": "toward, to", "usage": "Law Serr Ri A ('toward Lausier')" },
-      { "form": "We A", "ipa": "[wɛ.ɑ]", "meaning": "from, out of", "usage": "Meres We A ('from Meres')" },
-      { "form": "Brel", "ipa": "[bɾɛl]", "meaning": "through, across", "usage": "Afrana Brel ('across Afrana')" }
+      { "form": "En", "ipa": "[ɛn]", "meaning": "in, inside", "usage": "Fyaw Ya En ('in the forest')" },
+      { "form": "Vraw", "ipa": "[vɾɔ]", "meaning": "out, outside", "usage": "Xna Vraw ('outside the castle')" },
+      { "form": "Thawrr", "ipa": "[ðɔr]", "meaning": "up, above", "usage": "Lay Thawrr ('up in the sky')" },
+      { "form": "Dra Ka", "ipa": "[dɾɑ:.kɑ]", "meaning": "down, below", "usage": "Vil Kaw Dra Ka ('down the river')" },
+      { "form": "Lin E", "ipa": "[li:n.ɛ]", "meaning": "left", "usage": "The O Lin E ('left of the road')" },
+      { "form": "Ri A", "ipa": "[ɾi.ɑ]", "meaning": "right", "usage": "The O Ri A ('right of the road')" },
+      { "form": "We A", "ipa": "[wɛ.ɑ]", "meaning": "behind, back", "usage": "Xna We A ('behind the castle')" },
+      { "form": "Brel", "ipa": "[bɾɛl]", "meaning": "between", "usage": "Law Serr Brel ('between realms')" }
     ],
     "interrogatives": [
-      { "form": "Lu", "ipa": "[lu]", "meaning": "what", "example": "Ju Lo-Bikh Lu?", "en": "What are you giving?" },
-      { "form": "Lar", "ipa": "[lɑɾ]", "meaning": "who", "example": "Lar I-Sha?", "en": "Who went?" },
-      { "form": "Len", "ipa": "[lɛn]", "meaning": "where", "example": "Bir Lo-Sha Len?", "en": "Where are they going?" },
-      { "form": "Lit", "ipa": "[lit]", "meaning": "when", "example": "Ju Ve-El Lit?", "en": "When will you arrive?" },
-      { "form": "Lokh", "ipa": "[loʊχ]", "meaning": "why / how", "example": "Ju I-Bikh Lokh?", "en": "Why did you give it?" }
+      { "form": "Lu", "ipa": "[lu]", "meaning": "who", "example": "Lu Way Hel?", "en": "Who drinks blood?" },
+      { "form": "Lar", "ipa": "[lɑɾ]", "meaning": "what", "example": "Bir Way Lar?", "en": "What does he drink?" },
+      { "form": "Len", "ipa": "[lɛn]", "meaning": "where", "example": "Bir Kus Len?", "en": "Where does he run?" },
+      { "form": "Lit", "ipa": "[lit]", "meaning": "when", "example": "Ju Ve-La Ge Lit?", "en": "When will you come?" },
+      { "form": "Lokh", "ipa": "[loʊχ]", "meaning": "why", "example": "Bir I-Noth Lokh?", "en": "Why did he die?" }
     ],
     "numerals": {
       "digits": [
         { "value": "0", "form": "Zil", "ipa": "[zil]", "kind": "digit" },
         { "value": "1", "form": "Ix", "ipa": "[iks]", "kind": "digit" },
-        { "value": "2", "form": "Du", "ipa": "[du]", "kind": "digit" },
-        { "value": "3", "form": "Tre", "ipa": "[tɾɛ]", "kind": "digit" },
-        { "value": "4", "form": "Kva", "ipa": "[kvɑ]", "kind": "digit" },
-        { "value": "5", "form": "Pim", "ipa": "[pim]", "kind": "digit" },
-        { "value": "6", "form": "Ses", "ipa": "[sɛs]", "kind": "digit" },
-        { "value": "7", "form": "Sep", "ipa": "[sɛp]", "kind": "digit" },
+        { "value": "2", "form": "Ku", "ipa": "[ku]", "kind": "digit" },
+        { "value": "3", "form": "Pas", "ipa": "[pɑs]", "kind": "digit" },
+        { "value": "4", "form": "Gol", "ipa": "[goʊl]", "kind": "digit" },
+        { "value": "5", "form": "Ip", "ipa": "[ip]", "kind": "digit" },
+        { "value": "6", "form": "Vi", "ipa": "[vi]", "kind": "digit" },
+        { "value": "7", "form": "Je", "ipa": "[ʒɛ]", "kind": "digit" },
         { "value": "8", "form": "Tay", "ipa": "[teɪ]", "kind": "digit" },
         { "value": "9", "form": "Li", "ipa": "[li]", "kind": "digit" }
       ],
       "multipliers": [
         { "value": "10", "form": "Ut", "ipa": "[ut]", "kind": "multiplier" },
-        { "value": "100", "form": "Ken", "ipa": "[kɛn]", "kind": "multiplier" },
-        { "value": "1,000", "form": "Mil", "ipa": "[mil]", "kind": "multiplier" },
-        { "value": "10,000", "form": "Mir", "ipa": "[miɾ]", "kind": "multiplier" },
-        { "value": "1,000,000", "form": "Ron Dil", "ipa": "[ɾɔn.dil]", "kind": "multiplier" }
+        { "value": "100", "form": "Dir", "ipa": "[diɾ]", "kind": "multiplier" },
+        { "value": "1,000", "form": "Las", "ipa": "[lɑs]", "kind": "multiplier" },
+        { "value": "10,000", "form": "Ra Go", "ipa": "[ɾɑ.goʊ]", "kind": "multiplier" },
+        { "value": "100,000", "form": "Thran", "ipa": "[ðɾɑn]", "kind": "multiplier" },
+        { "value": "1,000,000", "form": "Ron Dil", "ipa": "[ɾoʊn.dil]", "kind": "multiplier" }
       ],
       "ordinalSuffix": "-ay",
-      "ordinalExample": "Ix-ay ('first'), Du-ay ('second'), Tay-ay ('eighth')"
+      "ordinalExample": "Ix Ay ('first'), Ku Ay ('second'), Ku Las Ip Dir Vi Ut Li (2,569)"
     }
   }
 }

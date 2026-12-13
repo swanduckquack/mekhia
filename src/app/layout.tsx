@@ -3,6 +3,7 @@ import {
   Cormorant_Garamond,
   IBM_Plex_Sans_Thai,
   JetBrains_Mono,
+  Noto_Sans,
   Space_Grotesk,
 } from "next/font/google";
 import { LocaleProvider } from "@/lib/i18n/LocaleContext";
@@ -35,6 +36,12 @@ const jetbrains = JetBrains_Mono({
   weight: ["400", "500", "600"],
 });
 
+const notoIpa = Noto_Sans({
+  subsets: ["latin", "latin-ext", "greek"],
+  variable: "--font-ipa",
+  weight: ["400", "500", "600"],
+});
+
 export const metadata: Metadata = {
   title: "Vreyan & the Continent of Lausier",
   description:
@@ -49,7 +56,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${grotesk.variable} ${thaiFont.variable} ${jetbrains.variable}`}
+      className={`${cormorant.variable} ${grotesk.variable} ${thaiFont.variable} ${jetbrains.variable} ${notoIpa.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-bone text-ink antialiased selection:bg-vermilion selection:text-bone paper-grain">
         <LocaleProvider>

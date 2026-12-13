@@ -63,11 +63,17 @@ export function LexiconDrawer({
 
   const thOverride = entry ? lexiconTh[entry.slug] : undefined;
   const definitions =
-    locale === "th" && thOverride ? thOverride.definitions : entry?.definitions ?? [];
+    locale === "th"
+      ? entry?.definitions_th ?? thOverride?.definitions ?? entry?.definitions ?? []
+      : entry?.definitions ?? [];
   const etymology =
-    locale === "th" && thOverride ? thOverride.etymology : entry?.etymology ?? null;
+    locale === "th"
+      ? entry?.etymology_th ?? thOverride?.etymology ?? entry?.etymology ?? null
+      : entry?.etymology ?? null;
   const exampleTranslation =
-    locale === "th" && thOverride ? thOverride.exampleEn : entry?.example?.en ?? "";
+    locale === "th"
+      ? entry?.example_th ?? thOverride?.exampleEn ?? entry?.example?.en ?? ""
+      : entry?.example?.en ?? "";
 
   return (
     <AnimatePresence>
@@ -145,7 +151,7 @@ export function LexiconDrawer({
                 {/* 1. Headword Plate */}
                 <div className="border border-ink/25 bg-paper/55 p-6">
                   <div className="text-ink">
-                    <MekhiaScript text={entry.headword} size="lg" />
+                    <MekhiaScript text={entry.headword} ipa={entry.ipa} size="lg" />
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-baseline gap-3">
@@ -162,7 +168,7 @@ export function LexiconDrawer({
 
                   {/* 2. IPA + Audio Stub */}
                   <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-ink/15 pt-4">
-                    <span className="font-mono text-base font-medium text-ink">
+                    <span className="font-ipa text-base font-medium tracking-wide text-ink">
                       {entry.ipa}
                     </span>
                     <AudioPronunciationButton

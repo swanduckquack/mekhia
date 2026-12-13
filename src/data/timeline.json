@@ -1,28 +1,80 @@
 [
   {
     "id": "40000000-0000-4000-8000-000000000001",
-    "slug": "kudul-antiquity",
-    "title": "The Kudul Antiquity",
-    "vreyan_title": "Ku Dul I Rra",
-    "date_range": "c. 5000 – 1200 BP",
+    "slug": "discovery-of-lausier",
+    "title": "Discovery of Lausier",
+    "vreyan_title": "Law Serr Ptir",
+    "date_range": "2,000 BP",
     "sort_order": 1,
-    "summary": "Early liturgical traditions of the Order of Veritea and the emergence of Proto-Kudul dialects across southern Lausier.",
+    "summary": "An uninhabited land, now known as the Continent of Lausier, is first discovered. The earliest archaic roots of the Kudul language family begin to plant here.",
     "key_events": [
-      "Founding of the Issian sanctuaries",
-      "Early rock-cut inscriptions predating the Mekhia script"
+      "First landing on the uninhabited southern continent of Lausier",
+      "Earliest Kudul settlements and linguistic roots established"
     ]
   },
   {
     "id": "40000000-0000-4000-8000-000000000002",
-    "slug": "standardization-of-mekhia",
-    "title": "Standardization of the Mekhia Abugida",
-    "vreyan_title": "Me Khi A Gi Na Fu",
-    "date_range": "c. 420 BP – The Great Partition",
+    "slug": "the-unrecorded-gap",
+    "title": "The Unrecorded Divergence",
+    "vreyan_title": "I Kha Brakh",
+    "date_range": "1,500 BP – 0 AP",
     "sort_order": 2,
-    "summary": "Royal grammarians of Meres codify Vreyan orthography with the Fe Bas cluster connector and Hol Bas terminal marks prior to the Great Partition.",
+    "summary": "A gap where historical records are entirely lost, though linguistic divergence from Old Merr into Merr continued in isolation prior to the Great Partition.",
     "key_events": [
-      "Codification of the Meresian Court Protocols",
-      "Compilation of the First Royal Lexicon"
+      "Evolution from Kudul to Old Merr and Merr",
+      "Standardization of the Mekhia abugida prior to the Great Partition"
+    ]
+  },
+  {
+    "id": "40000000-0000-4000-8000-000000000003",
+    "slug": "the-nine-factions",
+    "title": "The Nine Factions & Rise of Meres",
+    "vreyan_title": "Me Rres Kha Lo",
+    "date_range": "0 – 325 AP",
+    "sort_order": 3,
+    "summary": "Following the Great Partition, the population splits into 9 regional factions. The Kingdom of Meres establishes itself as the dominant leading power while Merr branches into Helayan, Odain, Lekan, and Azuvian.",
+    "key_events": [
+      "Reign of Leye Meres, First King of Lausier",
+      "Emergence of Helayan, Odain, Lekan (later extinct), and Azuvian"
+    ]
+  },
+  {
+    "id": "40000000-0000-4000-8000-000000000004",
+    "slug": "western-industrialization",
+    "title": "Western Industrial Revolution",
+    "vreyan_title": "Dia Ange Pres",
+    "date_range": "325 – 526 AP",
+    "sort_order": 4,
+    "summary": "Technological advancements arrive from the west (including Deshan under King Shetal in 325 AP), sparking a massive industrial revolution and severe inter-territorial tensions.",
+    "key_events": [
+      "Western industrial technology transforms Vofraynia",
+      "Helayan evolves into Old Vreyan; Odain evolves into Old Tijan"
+    ]
+  },
+  {
+    "id": "40000000-0000-4000-8000-000000000005",
+    "slug": "twenty-year-war",
+    "title": "The Twenty-Year War",
+    "vreyan_title": "Dray Ku Ut Lim",
+    "date_range": "526 – 546 AP",
+    "sort_order": 5,
+    "summary": "A devastating twenty-year period of war reshapes the continent of Lausier into its current geopolitical layout of three sovereign territories: Vofraynia, Afrana, and Chestien.",
+    "key_events": [
+      "Continental conflict redraws the political map",
+      "Formation of the three sovereign territories of Lausier"
+    ]
+  },
+  {
+    "id": "40000000-0000-4000-8000-000000000006",
+    "slug": "modern-stabilization",
+    "title": "Modern Borders & Living Vreyan",
+    "vreyan_title": "Ve Ray An Erm",
+    "date_range": "546 – 634 AP",
+    "sort_order": 6,
+    "summary": "A period marked by the stabilization of borders and the isolated development of localized languages and regional dialects, culminating in Modern Vreyan, Tijan, and Sazarian.",
+    "key_events": [
+      "Stabilization of Vofraynia under King Sicia Meres",
+      "Modern Vreyan, Tijan, and Sazarian reach their contemporary forms"
     ]
   }
 ]

@@ -15,6 +15,7 @@ export type PartOfSpeech =
   | "part."
   | "dem.pron."
   | "interrog.pron."
+  | "interrog.adv."
   | "pron.";
 
 export interface LexiconDefinition {
@@ -36,8 +37,11 @@ export interface LexiconEntry {
   ipa: string;
   pos: PartOfSpeech;
   definitions: LexiconDefinition[];
+  definitions_th?: LexiconDefinition[];
   etymology: string | null;
+  etymology_th?: string | null;
   example: LexiconExample | null;
+  example_th?: string | null;
   see_also: string[];
   audio_url: string | null;
 }

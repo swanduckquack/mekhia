@@ -3,6 +3,7 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
+import { MekhiaScriptChart } from "@/components/grammar/MekhiaScriptChartSection";
 import type { Locale } from "@/lib/i18n/LocaleContext";
 import type { GrammarReferenceData } from "@/types/grammar";
 
@@ -30,6 +31,9 @@ export function OrthographySection({ data, locale }: OrthographySectionProps) {
           {isTh ? "กลไกอักษรเมเคียและเครื่องหมายวรรคตอน" : "Script Mechanics, Hol Bas & Specialized Marks"}
         </h2>
       </div>
+
+      {/* Complete Mekhia Glyph Chart & Live Sandbox */}
+      <MekhiaScriptChart locale={locale} />
 
       {/* Syllable Templates */}
       <div className="grid grid-cols-2 divide-x divide-y divide-ink/15 border border-ink/20 bg-paper/50 sm:grid-cols-4 sm:divide-y-0">
