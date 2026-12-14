@@ -251,43 +251,80 @@ export function LexiconDrawer({
                   </section>
                 )}
 
-                {/* 5. See Also */}
-                {entry.see_also && entry.see_also.length > 0 && (
-                  <section aria-labelledby="section-see-also">
-                    <h3
-                      id="section-see-also"
-                      className="border-b border-ink/15 pb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-vermilion"
-                    >
-                      04 / {copy.dictionary.seeAlso}
-                    </h3>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {entry.see_also.map((targetSlug) => {
-                        const linked = entryMap.get(targetSlug);
-                        return (
-                          <button
-                            key={targetSlug}
-                            type="button"
-                            disabled={!linked}
-                            onClick={() => linked && onSelectSlug(targetSlug)}
-                            className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs transition-colors ${
-                              linked
-                                ? "border-ink/30 bg-bone text-ink hover:bg-ink hover:text-bone"
-                                : "cursor-default border-ink/10 text-ink-muted"
-                            }`}
-                          >
-                            <span className="font-medium">
-                              {linked ? linked.headword : targetSlug}
-                            </span>
-                            {linked && (
-                              <span className="font-mono text-[10px] opacity-65">
-                                {linked.pos}
-                              </span>
-                            )}
-                            {linked && <ArrowUpRight className="h-3 w-3 text-vermilion" />}
-                          </button>
-                        );
-                      })}
-                    </div>
+                {/* 5. See Also & Auto-Linked Compounds/Roots */}
+                {((entry.see_also && entry.see_also.length > 0) ||
+                  (entry.auto_related && entry.auto_related.length > 0)) && (
+                  <section aria-labelledby="section-see-also" className="space-y-4">
+                    {entry.see_also && entry.see_also.length > 0 && (
+                      <div>
+                        <h3
+                          id="section-see-also"
+                          className="border-b border-ink/15 pb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-vermilion"
+                        >
+                          04 / {copy.dictionary.seeAlso}
+                        </h3>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {entry.see_also.map((targetSlug) => {
+                            const linked = entryMap.get(targetSlug);
+                            return (
+                              <button
+                                key={targetSlug}
+                                type="button"
+                                disabled={!linked}
+                                onClick={() => linked && onSelectSlug(targetSlug)}
+                                className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs transition-colors ${
+                                  linked
+                                    ? "border-ink/30 bg-bone text-ink hover:bg-forest hover:text-bone"
+                                    : "cursor-default border-ink/10 text-ink-muted"
+                                }`}
+                              >
+                                <span className="font-medium">
+                                  {linked ? linked.headword : targetSlug}
+                                </span>
+                                {linked && (
+                                  <span className="font-mono text-[10px] opacity-65">
+                                    {linked.pos}
+                                  </span>
+                                )}
+                                {linked && (
+                                  <ArrowUpRight className="h-3 w-3 text-vermilion" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {entry.auto_related && entry.auto_related.length > 0 && (
+                      <div>
+                        <h4 className="border-b border-ink/12 pb-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-brass">
+                          {locale === "th"
+                            ? "คำประสมและรากศัพท์ที่เชื่อมโยง"
+                            : "Related Roots & Compounds"}
+                        </h4>
+                        <div className="mt-2.5 flex flex-wrap gap-2">
+                          {entry.auto_related.map((targetSlug) => {
+                            const linked = entryMap.get(targetSlug);
+                            if (!linked) return null;
+                            return (
+                              <button
+                                key={targetSlug}
+                                type="button"
+                                onClick={() => onSelectSlug(targetSlug)}
+                                className="inline-flex items-center gap-1.5 border border-ink/20 bg-paper/60 px-3 py-1.5 text-xs text-ink-soft transition-colors hover:border-forest hover:bg-forest hover:text-bone"
+                              >
+                                <span className="font-medium">{linked.headword}</span>
+                                <span className="font-mono text-[10px] opacity-65">
+                                  {linked.pos}
+                                </span>
+                                <ArrowUpRight className="h-3 w-3 text-vermilion" />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </section>
                 )}
               </motion.div>

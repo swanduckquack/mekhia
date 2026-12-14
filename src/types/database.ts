@@ -43,6 +43,7 @@ export interface LexiconEntry {
   example: LexiconExample | null;
   example_th?: string | null;
   see_also: string[];
+  auto_related?: string[];
   audio_url: string | null;
 }
 
