@@ -120,13 +120,13 @@ export function PronounsAndNpSection({
             <div className="flex items-center justify-between border border-ink/15 bg-bone p-3.5">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-                  1SG / 1PL
+                  {isTh ? "ฉัน / พวกเรา (บุรุษที่ ๑)" : "I / We (1st Person)"}
                 </p>
                 <div className="mt-1 flex items-baseline gap-2">
                   <span className="font-editorial text-2xl font-bold text-ink">
                     {activeAxis.firstSingular.form}
                   </span>
-                  <span className="font-mono text-xs text-brass">
+                  <span className="font-ipa text-xs text-brass">
                     {activeAxis.firstSingular.ipa}
                   </span>
                   <span className="font-mono text-xs text-ink-muted">
@@ -134,19 +134,19 @@ export function PronounsAndNpSection({
                   </span>
                 </div>
               </div>
-              <MekhiaScript text={activeAxis.firstSingular.form} size="sm" />
+              <MekhiaScript text={activeAxis.firstSingular.form} ipa={activeAxis.firstSingular.ipa} size="sm" />
             </div>
 
             <div className="flex items-center justify-between border border-ink/15 bg-bone p-3.5">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-                  2SG / 2PL
+                  {isTh ? "คุณ / พวกคุณ (บุรุษที่ ๒)" : "You / You All (2nd Person)"}
                 </p>
                 <div className="mt-1 flex items-baseline gap-2">
                   <span className="font-editorial text-2xl font-bold text-ink">
                     {activeAxis.secondSingular.form}
                   </span>
-                  <span className="font-mono text-xs text-brass">
+                  <span className="font-ipa text-xs text-brass">
                     {activeAxis.secondSingular.ipa}
                   </span>
                   <span className="font-mono text-xs text-ink-muted">
@@ -154,7 +154,7 @@ export function PronounsAndNpSection({
                   </span>
                 </div>
               </div>
-              <MekhiaScript text={activeAxis.secondSingular.form} size="sm" />
+              <MekhiaScript text={activeAxis.secondSingular.form} ipa={activeAxis.secondSingular.ipa} size="sm" />
             </div>
           </div>
         </div>
@@ -165,10 +165,10 @@ export function PronounsAndNpSection({
             <thead>
               <tr className="border-b border-ink/20 bg-ink font-mono text-[10px] uppercase tracking-[0.14em] text-bone">
                 <th className="px-4 py-3">{isTh ? "แกนสังคม" : "Social Axis"}</th>
-                <th className="px-4 py-3">1SG</th>
-                <th className="px-4 py-3">2SG</th>
-                <th className="px-4 py-3">1PL (Si-)</th>
-                <th className="px-4 py-3">2PL (Si-)</th>
+                <th className="px-4 py-3">{isTh ? "ฉัน (เอกพจน์)" : "I (Singular)"}</th>
+                <th className="px-4 py-3">{isTh ? "คุณ (เอกพจน์)" : "You (Singular)"}</th>
+                <th className="px-4 py-3">{isTh ? "พวกเรา (Si-)" : "We (Si-)"}</th>
+                <th className="px-4 py-3">{isTh ? "พวกคุณ (Si-)" : "You All (Si-)"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/12">
@@ -248,7 +248,7 @@ export function PronounsAndNpSection({
 
           <div className="flex flex-col justify-center bg-ink p-4 text-bone lg:col-span-4">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-vermilion">
-              {isTh ? "กฎห้ามละประธาน (Non-Pro-Drop)" : "MANDATORY NON-PRO-DROP"}
+              {isTh ? "กฎห้ามละสรรพนาม (Mandatory Pronouns)" : "MANDATORY PRONOUNS (NO DROPPED SUBJECTS)"}
             </p>
             <p className="mt-2 text-xs leading-relaxed text-bone/80">
               {data.nonProDropRule}

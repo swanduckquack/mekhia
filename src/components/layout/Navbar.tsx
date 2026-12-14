@@ -3,13 +3,13 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Feather, Menu, PenTool, Type, X } from "lucide-react";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { getUiCopy } from "@/lib/i18n/ui";
 
 export function Navbar() {
   const pathname = usePathname();
-  const { locale, setLocale } = useLocale();
+  const { locale, setLocale, scriptStyle, cycleScriptStyle } = useLocale();
   const copy = getUiCopy(locale);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -59,7 +59,7 @@ export function Navbar() {
                 href={href}
                 className={`relative flex items-center gap-2 px-5 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
                   isActive
-                    ? "bg-ink text-bone"
+                    ? "bg-forest text-bone"
                     : "text-ink-soft hover:bg-paper hover:text-ink"
                 }`}
               >
@@ -79,8 +79,37 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right Controls: EN / TH Toggle + Mobile Trigger */}
+        {/* Right Controls: Mekhia Style Toggle + EN / TH Toggle + Mobile Trigger */}
         <div className="flex items-stretch border-l border-ink/15">
+          {/* 1-click 3-mode Mekhia Script Style Toggle: Handwritten Italic -> Handwritten -> Modern Crisp */}
+          <button
+            type="button"
+            onClick={cycleScriptStyle}
+            title={
+              scriptStyle === "handwritten-italic"
+                ? locale === "th"
+                  ? "อักษรเมเคีย: ลายมือเอียง (คลิกเพื่อสลับ)"
+                  : "Mekhia: Handwritten Italic (click to cycle)"
+                : scriptStyle === "handwritten"
+                ? locale === "th"
+                  ? "อักษรเมเคีย: ลายมือตรง (คลิกเพื่อสลับ)"
+                  : "Mekhia: Handwritten Upright (click to cycle)"
+                : locale === "th"
+                ? "อักษรเมเคีย: ทรงโมเดิร์นคมชัด (คลิกเพื่อสลับ)"
+                : "Mekhia: Modern Crisp Vector (click to cycle)"
+            }
+            aria-label={`Mekhia script style: ${scriptStyle}. Click to switch.`}
+            className="flex items-center justify-center border-r border-ink/15 px-3.5 text-ink transition-colors hover:bg-paper hover:text-vermilion"
+          >
+            {scriptStyle === "handwritten-italic" ? (
+              <Feather className="h-4 w-4" />
+            ) : scriptStyle === "handwritten" ? (
+              <PenTool className="h-4 w-4" />
+            ) : (
+              <Type className="h-4 w-4" />
+            )}
+          </button>
+
           <div
             className="flex items-stretch divide-x divide-ink/15 font-mono text-[11px] font-semibold"
             role="group"

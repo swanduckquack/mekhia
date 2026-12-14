@@ -10,7 +10,7 @@ export function Footer() {
   const copy = getUiCopy(locale);
 
   return (
-    <footer className="border-t border-ink bg-ink text-bone">
+    <footer className="border-t border-ink bg-forest-deep text-bone">
       <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8">
         <div className="flex flex-col justify-between gap-6 border-b border-bone/15 pb-8 md:flex-row md:items-end">
           <div>

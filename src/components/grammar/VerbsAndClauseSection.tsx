@@ -167,7 +167,7 @@ export function VerbsAndClauseSection({
       <div className="border border-ink/20 bg-bone p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-4">
           <h3 className="font-editorial text-2xl font-bold text-ink">
-            {isTh ? "ปรบท คำถาม และเลขฐานสิบ" : "Postpositions, Wh-In-Situ & Base-10 Numerals"}
+            {isTh ? "ปรบท คำถาม และเลขฐานสิบ" : "Postpositions, Question Words & Base-10 Numerals"}
           </h3>
 
           <div
@@ -183,7 +183,7 @@ export function VerbsAndClauseSection({
                 },
                 {
                   id: "interrogatives",
-                  label: isTh ? "คำถาม Wh-In-Situ" : "Wh-In-Situ",
+                  label: isTh ? "คำถาม (วางตรงตำแหน่งคำตอบ)" : "Question Words (In-Situ)",
                 },
                 {
                   id: "numerals",

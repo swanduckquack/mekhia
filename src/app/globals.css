@@ -13,18 +13,22 @@
 }
 
 @theme inline {
-  --color-bone: #f4f1ea;
-  --color-paper: #eae5d9;
-  --color-paper-deep: #dfd8c8;
-  --color-ink: #0e0e0e;
-  --color-ink-soft: #262421;
-  --color-ink-muted: #5c5850;
-  --color-rule: rgba(14, 14, 14, 0.16);
-  --color-rule-strong: rgba(14, 14, 14, 0.35);
-  --color-vermilion: #b83227;
-  --color-vermilion-deep: #8f231a;
-  --color-brass: #8c6d2e;
-  --color-brass-soft: #b3924c;
+  /* Vintage Archival Herbarium Palette: Beige, Espresso Brown, Forest Green, Wax-Seal Red */
+  --color-bone: #efe8d8;
+  --color-paper: #e4dac4;
+  --color-paper-deep: #d4c6ac;
+  --color-ink: #261b14;
+  --color-ink-soft: #413025;
+  --color-ink-muted: #6e5a4b;
+  --color-rule: rgba(38, 27, 20, 0.18);
+  --color-rule-strong: rgba(38, 27, 20, 0.36);
+  --color-forest: #234232;
+  --color-forest-deep: #183024;
+  --color-forest-soft: #3a634d;
+  --color-vermilion: #9e2b25;
+  --color-vermilion-deep: #7d1e19;
+  --color-brass: #7c532b;
+  --color-brass-soft: #a67848;
 
   --font-serif: var(--font-cormorant), var(--font-thai), Georgia, serif;
   --font-sans: var(--font-grotesk), var(--font-thai), system-ui, sans-serif;
@@ -39,21 +43,21 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #f4f1ea;
-  color: #0e0e0e;
+  background-color: #efe8d8;
+  color: #261b14;
 }
 
 body {
-  background-color: #f4f1ea;
-  color: #0e0e0e;
+  background-color: #efe8d8;
+  color: #261b14;
   font-family: var(--font-grotesk), var(--font-thai), system-ui, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle archival paper grain overlay (tactile Reverse: 1999 feel, zero glow) */
+/* Subtle archival paper grain overlay */
 .paper-grain {
-  background-image: radial-gradient(rgba(14, 14, 14, 0.045) 0.5px, transparent 0.5px);
+  background-image: radial-gradient(rgba(38, 27, 20, 0.05) 0.5px, transparent 0.5px);
   background-size: 4px 4px;
 }
 
