@@ -8,6 +8,7 @@ import {
   type MekhiaSymbolGlyph,
   type MekhiaVowelGlyph,
 } from "@/lib/mekhia/glyphs";
+import { resolveVreyanToIpa } from "@/lib/mekhia/ipaLookup";
 
 export interface MekhiaCell {
   kind: "syllable" | "symbol";
@@ -19,8 +20,8 @@ export interface MekhiaCell {
   symbol?: MekhiaSymbolGlyph;
   /** True ONLY when this consonant clusters with the NEXT consonant in the SAME syllable */
   connectNext?: boolean;
-  /** Subtle extra gap after a syllable boundary */
-  afterSyllableBreak?: boolean;
+  /** True when followed by a clause pause (e.g. after Hol Bas punctuation) */
+  afterPunctuation?: boolean;
   isPrefix?: boolean;
   isSuffix?: boolean;
 }
@@ -35,208 +36,169 @@ interface PhonemeToken {
   key: string;
 }
 
-function tokenizeIpa(ipa: string): PhonemeToken[][] {
+/**
+ * Tokenize authoritative IPA (including optional Hol Bas punctuation and digits).
+ * Syllable dots '.' between phonemes become BREAK tokens (preventing false Fe Bas clusters);
+ * a trailing '.' (or '.' before whitespace/end) becomes the Un Bas period symbol.
+ */
+function tokenizeIpa(ipa: string): PhonemeToken[] {
   const cleaned = ipa.replace(/[\[\]\/]/g, "").trim();
-  const rawWords = cleaned.split(/\s+/).filter(Boolean);
-  const words: PhonemeToken[][] = [];
+  const tokens: PhonemeToken[] = [];
+  let i = 0;
 
-  for (const rawWord of rawWords) {
-    const tokens: PhonemeToken[] = [];
-    let i = 0;
+  while (i < cleaned.length) {
+    const ch = cleaned[i];
+    const nextCh = cleaned[i + 1];
 
-    while (i < rawWord.length) {
-      const ch = rawWord[i];
-      if (ch === "." || ch === "-") {
-        tokens.push({ kind: "BREAK", key: ch });
-        i += 1;
-        continue;
-      }
-
-      const pair = rawWord.slice(i, i + 2);
-      const hasColonAfterPair = rawWord[i + 2] === ":";
-
-      if (pair === "eɪ") {
-        tokens.push({ kind: "V", key: hasColonAfterPair ? "ey:" : "ey" });
-        i += hasColonAfterPair ? 3 : 2;
-        continue;
-      }
-      if (pair === "oʊ") {
-        tokens.push({ kind: "V", key: hasColonAfterPair ? "o:" : "o" });
-        i += hasColonAfterPair ? 3 : 2;
-        continue;
-      }
-      if (pair === "ks") {
-        tokens.push({ kind: "C", key: "x" });
-        i += 2;
-        continue;
-      }
-
-      const isLong = rawWord[i + 1] === ":";
-      const vowelLookup: Record<string, string> = {
-        ɑ: "a",
-        a: "a",
-        ɛ: "e",
-        e: "e",
-        i: "i",
-        u: "u",
-        ɔ: "aw",
-        o: "o",
-      };
-
-      if (vowelLookup[ch]) {
-        const baseV = vowelLookup[ch];
-        tokens.push({ kind: "V", key: isLong ? `${baseV}:` : baseV });
-        i += isLong ? 2 : 1;
-        continue;
-      }
-
-      const consonantLookup: Record<string, string> = {
-        g: "g",
-        χ: "kh",
-        k: "k",
-        b: "b",
-        p: "p",
-        d: "d",
-        t: "t",
-        ð: "th",
-        f: "f",
-        v: "v",
-        m: "m",
-        n: "n",
-        s: "s",
-        ʃ: "sh",
-        z: "z",
-        h: "h",
-        ʒ: "j",
-        y: "j",
-        l: "l",
-        r: "rr",
-        ɾ: "r",
-        w: "w",
-        j: "y",
-        ŋ: "ng",
-      };
-
-      if (consonantLookup[ch]) {
-        tokens.push({ kind: "C", key: consonantLookup[ch] });
-        i += 1;
-        continue;
-      }
-
+    // Whitespace inside continuous script becomes a syllable break (NO visual word space)
+    if (/\s/.test(ch)) {
+      tokens.push({ kind: "BREAK", key: " " });
       i += 1;
+      continue;
     }
 
-    if (tokens.some((t) => t.kind !== "BREAK")) {
-      words.push(tokens);
+    // Period: Un Bas if at very end or followed by whitespace/quote; otherwise syllable separator
+    if (ch === ".") {
+      const isSentenceEnd =
+        !nextCh || /\s/.test(nextCh) || nextCh === "\"" || nextCh === "»";
+      if (isSentenceEnd) {
+        tokens.push({ kind: "SYM", key: "." });
+      } else {
+        tokens.push({ kind: "BREAK", key: "." });
+      }
+      i += 1;
+      continue;
     }
+
+    if (ch === "-") {
+      tokens.push({ kind: "BREAK", key: "-" });
+      i += 1;
+      continue;
+    }
+
+    // Other Hol Bas punctuation
+    if (ch === "!" || ch === "?" || ch === "\"" || ch === "«" || ch === "»") {
+      tokens.push({
+        kind: "SYM",
+        key: ch === "«" || ch === "»" ? "\"" : ch,
+      });
+      i += 1;
+      continue;
+    }
+
+    // Digits 0-9
+    if (NUMERAL_MAP[ch]) {
+      tokens.push({ kind: "SYM", key: ch });
+      i += 1;
+      continue;
+    }
+
+    // 2-char IPA diphthongs & /ks/
+    const pair = cleaned.slice(i, i + 2);
+    const hasColonAfterPair = cleaned[i + 2] === ":";
+
+    if (pair === "eɪ") {
+      tokens.push({ kind: "V", key: hasColonAfterPair ? "ey:" : "ey" });
+      i += hasColonAfterPair ? 3 : 2;
+      continue;
+    }
+    if (pair === "oʊ") {
+      tokens.push({ kind: "V", key: hasColonAfterPair ? "o:" : "o" });
+      i += hasColonAfterPair ? 3 : 2;
+      continue;
+    }
+    if (pair === "ks") {
+      tokens.push({ kind: "C", key: "x" });
+      i += 2;
+      continue;
+    }
+
+    // Single-char IPA vowels (with optional ':')
+    const isLong = nextCh === ":";
+    const vowelLookup: Record<string, string> = {
+      ɑ: "a",
+      a: "a",
+      ɛ: "e",
+      e: "e",
+      i: "i",
+      u: "u",
+      ɔ: "aw",
+      o: "o",
+    };
+
+    if (vowelLookup[ch]) {
+      const baseV = vowelLookup[ch];
+      tokens.push({ kind: "V", key: isLong ? `${baseV}:` : baseV });
+      i += isLong ? 2 : 1;
+      continue;
+    }
+
+    // Single-char IPA consonants
+    const consonantLookup: Record<string, string> = {
+      g: "g",
+      χ: "kh",
+      k: "k",
+      b: "b",
+      p: "p",
+      d: "d",
+      t: "t",
+      ð: "th",
+      f: "f",
+      v: "v",
+      m: "m",
+      n: "n",
+      s: "s",
+      ʃ: "sh",
+      z: "z",
+      h: "h",
+      ʒ: "j",
+      y: "j",
+      l: "l",
+      r: "rr",
+      ɾ: "r",
+      w: "w",
+      j: "y",
+      ŋ: "ng",
+    };
+
+    if (consonantLookup[ch]) {
+      tokens.push({ kind: "C", key: consonantLookup[ch] });
+      i += 1;
+      continue;
+    }
+
+    i += 1;
   }
 
-  return words;
+  return tokens;
 }
 
-function tokenizeRoman(text: string): PhonemeToken[][] {
-  const rawWords = text.trim().split(/\s+/).filter(Boolean);
-  const words: PhonemeToken[][] = [];
-
-  for (const rawWord of rawWords) {
-    const lower = rawWord.toLowerCase();
-    const tokens: PhonemeToken[] = [];
-    let i = 0;
-
-    while (i < lower.length) {
-      const ch = lower[i];
-
-      if (
-        ch === "." ||
-        ch === "!" ||
-        ch === "?" ||
-        ch === "\"" ||
-        ch === "«" ||
-        ch === "»"
-      ) {
-        tokens.push({
-          kind: "SYM",
-          key: ch === "«" || ch === "»" ? "\"" : ch,
-        });
-        i += 1;
-        continue;
-      }
-
-      if (NUMERAL_MAP[ch]) {
-        tokens.push({ kind: "SYM", key: ch });
-        i += 1;
-        continue;
-      }
-
-      if (ch === "-") {
-        tokens.push({ kind: "BREAK", key: "-" });
-        i += 1;
-        continue;
-      }
-
-      if (ch === "," || ch === "'") {
-        i += 1;
-        continue;
-      }
-
-      const two = lower.slice(i, i + 2);
-      const isLongAfterTwo = lower[i + 2] === ":";
-      const isLongAfterOne = lower[i + 1] === ":";
-
-      if (two === "ay" || two === "ey") {
-        tokens.push({ kind: "V", key: isLongAfterTwo ? "ey:" : "ey" });
-        i += isLongAfterTwo ? 3 : 2;
-        continue;
-      }
-      if (two === "aw") {
-        tokens.push({ kind: "V", key: isLongAfterTwo ? "aw:" : "aw" });
-        i += isLongAfterTwo ? 3 : 2;
-        continue;
-      }
-
-      if (
-        two === "kh" ||
-        two === "th" ||
-        two === "sh" ||
-        two === "rr" ||
-        two === "ng"
-      ) {
-        tokens.push({ kind: "C", key: two });
-        i += 2;
-        continue;
-      }
-
-      if (ch === "a" || ch === "e" || ch === "i" || ch === "o" || ch === "u") {
-        tokens.push({ kind: "V", key: isLongAfterOne ? `${ch}:` : ch });
-        i += isLongAfterOne ? 2 : 1;
-        continue;
-      }
-
-      if (CONSONANT_MAP[ch]) {
-        tokens.push({ kind: "C", key: ch });
-        i += 1;
-        continue;
-      }
-
-      i += 1;
-    }
-
-    if (tokens.some((t) => t.kind !== "BREAK")) {
-      words.push(tokens);
-    }
-  }
-
-  return words;
-}
-
-const CELL_SIDEBEARING = 3;
+const CELL_SIDEBEARING = 2;
 const CLUSTER_SIDEBEARING = 0;
 
-function buildCellsFromTokens(
+/**
+ * Curved-right consonants where right-side 'a' tucks closely along the diagonal slant.
+ */
+const TUCKED_RIGHT_A_KEYS = new Set(["g", "kh", "k", "d", "t", "th", "f", "v"]);
+
+function computeExtraVowelWidth(baseKey: string, vowel?: MekhiaVowelGlyph): number {
+  if (!vowel || vowel.position !== "right") return 0;
+  // On 'y' (ya yakh), 'a' / 'a:' sits horizontally ON TOP -> zero extra right width!
+  if (baseKey === "y" && (vowel.key === "a" || vowel.key === "a:")) {
+    return 0;
+  }
+  // Tucked closer on curved-right consonants
+  if (TUCKED_RIGHT_A_KEYS.has(baseKey) && (vowel.key === "a" || vowel.key === "a:")) {
+    return Math.max(8, vowel.extraWidth - 8);
+  }
+  return Math.max(10, vowel.extraWidth - 4);
+}
+
+function buildContinuousStream(
   tokens: PhonemeToken[],
   isPrefixWord: boolean,
   isSuffixWord: boolean
-): MekhiaWord {
+): MekhiaWord[] {
   const cells: MekhiaCell[] = [];
   let i = 0;
 
@@ -244,9 +206,6 @@ function buildCellsFromTokens(
     const tok = tokens[i];
 
     if (tok.kind === "BREAK") {
-      if (cells.length > 0) {
-        cells[cells.length - 1].afterSyllableBreak = true;
-      }
       i += 1;
       continue;
     }
@@ -254,13 +213,15 @@ function buildCellsFromTokens(
     if (tok.kind === "SYM") {
       const symbol = NUMERAL_MAP[tok.key] ?? MARK_MAP[tok.key];
       if (symbol) {
+        const isTerminalPunct = tok.key === "." || tok.key === "!" || tok.key === "?";
         cells.push({
           kind: "symbol",
           baseKey: tok.key,
           basePath: symbol.path,
           baseWidth: symbol.width,
-          advanceWidth: symbol.width + CELL_SIDEBEARING,
+          advanceWidth: symbol.width + (isTerminalPunct ? 10 : CELL_SIDEBEARING),
           symbol,
+          afterPunctuation: isTerminalPunct,
         });
       }
       i += 1;
@@ -273,7 +234,7 @@ function buildCellsFromTokens(
 
       if (next && next.kind === "V") {
         const vowel = VOWEL_MAP[next.key];
-        const extra = vowel?.extraWidth ?? 0;
+        const extra = computeExtraVowelWidth(glyph.key, vowel);
         cells.push({
           kind: "syllable",
           baseKey: glyph.key,
@@ -303,7 +264,7 @@ function buildCellsFromTokens(
 
     if (tok.kind === "V") {
       const vowel = VOWEL_MAP[tok.key];
-      const extra = vowel?.extraWidth ?? 0;
+      const extra = computeExtraVowelWidth("empty", vowel);
       cells.push({
         kind: "syllable",
         baseKey: "empty",
@@ -324,26 +285,46 @@ function buildCellsFromTokens(
     if (isSuffixWord) cells[0].isSuffix = true;
   }
 
-  const totalWidth = cells.reduce(
-    (sum, c) => sum + c.advanceWidth + (c.afterSyllableBreak ? 2 : 0),
-    0
-  );
-  return { cells, totalWidth };
+  if (cells.length === 0) return [];
+
+  // Continuous scriptio continua: no spaces between words!
+  // Only split into chunks at terminal Hol Bas punctuation so long multi-sentence paragraphs can wrap cleanly.
+  const chunks: MekhiaWord[] = [];
+  let currentChunk: MekhiaCell[] = [];
+
+  for (const cell of cells) {
+    currentChunk.push(cell);
+    if (cell.afterPunctuation) {
+      chunks.push({
+        cells: currentChunk,
+        totalWidth: currentChunk.reduce((s, c) => s + c.advanceWidth, 0),
+      });
+      currentChunk = [];
+    }
+  }
+
+  if (currentChunk.length > 0) {
+    chunks.push({
+      cells: currentChunk,
+      totalWidth: currentChunk.reduce((s, c) => s + c.advanceWidth, 0),
+    });
+  }
+
+  return chunks;
 }
 
+/**
+ * Always resolves Vreyan text to authoritative IPA first (via explicit `ipa` prop
+ * or the 612-word lexicon lookup), then renders continuous no-space Mekhia script.
+ */
 export function transliterateToMekhia(text: string, ipa?: string): MekhiaWord[] {
   const trimmed = text.trim();
   const isPrefixWord = trimmed.endsWith("-");
   const isSuffixWord = trimmed.startsWith("-");
 
-  const tokenWords =
-    ipa && ipa.trim().length > 0 ? tokenizeIpa(ipa) : tokenizeRoman(trimmed);
+  const authoritativeIpa =
+    ipa && ipa.trim().length > 0 ? ipa : resolveVreyanToIpa(trimmed);
 
-  return tokenWords.map((tokens, idx) =>
-    buildCellsFromTokens(
-      tokens,
-      isPrefixWord && idx === tokenWords.length - 1,
-      isSuffixWord && idx === 0
-    )
-  );
+  const tokens = tokenizeIpa(authoritativeIpa);
+  return buildContinuousStream(tokens, isPrefixWord, isSuffixWord);
 }

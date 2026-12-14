@@ -211,14 +211,20 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
               {copy.dictionary.kicker}
             </p>
             <div className="mt-3 text-ink">
-              <MekhiaScript text="Ve Ray An Gi Na Fu" size="md" />
+              <MekhiaScript
+                text="Vi Rre Ya Gi Na Fu"
+                ipa="[vi.rɛ:.jɑ gi:.nɑ.fu:]"
+                size="md"
+              />
             </div>
             <h1 className="font-editorial mt-2 text-4xl font-bold tracking-tight text-ink sm:text-5xl">
               {copy.dictionary.title}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
-              {copy.dictionary.subtitle}
-            </p>
+            {copy.dictionary.subtitle && (
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
+                {copy.dictionary.subtitle}
+              </p>
+            )}
           </div>
 
           <div className="flex shrink-0 items-baseline gap-2 border border-ink/25 bg-paper px-5 py-3">
@@ -280,8 +286,8 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                 onClick={() => setSelectedPos(group.id)}
                 className={`border px-3 py-1 text-xs font-medium transition-colors ${
                   isSelected
-                    ? "border-ink bg-ink text-bone"
-                    : "border-ink/15 bg-bone text-ink-soft hover:border-ink"
+                    ? "border-forest bg-forest text-bone"
+                    : "border-ink/15 bg-bone text-ink-soft hover:border-forest"
                 }`}
               >
                 {copy.dictionary.posFilters[group.id] ?? group.id}
@@ -361,7 +367,7 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
         ) : (
           <div className="border border-ink/25 bg-bone">
             {/* Desktop Header */}
-            <div className="hidden grid-cols-12 gap-4 border-b border-ink/25 bg-ink px-6 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-bone md:grid">
+            <div className="hidden grid-cols-12 gap-4 border-b border-ink/25 bg-forest px-6 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-bone md:grid">
               <div className="col-span-3">{copy.dictionary.colHeadword}</div>
               <div className="col-span-2">{copy.dictionary.colScript}</div>
               <div className="col-span-2">{copy.dictionary.colIpa}</div>

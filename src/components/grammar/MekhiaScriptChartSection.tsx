@@ -39,16 +39,14 @@ export function MekhiaScriptChart({ locale }: MekhiaScriptChartProps) {
   return (
     <div className="space-y-6">
       {/* Live Vreyan -> Mekhia Transliterator Sandbox */}
-      <div className="border border-ink bg-ink p-6 text-bone">
+      <div className="border border-ink bg-forest-deep p-6 text-bone">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-bone/15 pb-3">
           <div>
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-vermilion">
-              {isTh ? "เครื่องมือทดลองเขียนอักษรเมเคีย" : "LIVE MEKHIA TRANSLITERATOR SANDBOX"}
+              {isTh ? "ทดลองเขียนอักษรเมเคีย" : "MEKHIA SANDBOX"}
             </p>
             <h3 className="font-editorial mt-1 text-2xl font-bold text-bone">
-              {isTh
-                ? "พิมพ์คำภาษาเวยันหรือ IPA เพื่อแสดงผลด้วยอักษรเมเคียจริง"
-                : "Type Vreyan or IPA to preview in authentic calligraphic Mekhia"}
+              {isTh ? "พิมพ์ภาษาเวยันหรือ IPA" : "Type Vreyan or IPA"}
             </h3>
           </div>
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-bone/55">

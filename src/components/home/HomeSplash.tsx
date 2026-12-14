@@ -53,7 +53,7 @@ export function HomeSplash() {
                 className="mb-4 inline-flex items-center gap-3 border border-ink/20 bg-paper px-4 py-2 text-ink"
               >
                 <span className="h-2 w-2 bg-vermilion" aria-hidden="true" />
-                <MekhiaScript text="Ve Ray An" ipa="[vɛ.ɾeɪ.ɑn]" size="md" />
+                <MekhiaScript text="Vi Rre Ya" ipa="[vi.rɛ:.jɑ]" size="md" />
               </motion.div>
 
               <motion.h1
@@ -95,7 +95,7 @@ export function HomeSplash() {
               >
                 <Link
                   href="/dictionary"
-                  className="group inline-flex items-center gap-3 bg-ink px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-bone transition-colors hover:bg-vermilion"
+                  className="group inline-flex items-center gap-3 bg-forest px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-bone transition-colors hover:bg-vermilion"
                 >
                   <span>{copy.home.ctaLexicon}</span>
                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -149,7 +149,7 @@ export function HomeSplash() {
             </div>
 
             {/* Framed Key Visual Canvas */}
-            <div className="relative my-6 flex min-h-[380px] flex-1 flex-col items-center justify-between overflow-hidden border border-ink/30 bg-ink p-8 text-bone sm:min-h-[460px]">
+            <div className="relative my-6 flex min-h-[380px] flex-1 flex-col items-center justify-between overflow-hidden border border-ink/30 bg-forest-deep p-8 text-bone sm:min-h-[460px]">
               {/* Corner Registration Crop Marks */}
               <span className="pointer-events-none absolute left-3 top-3 h-4 w-4 border-l border-t border-bone/45" />
               <span className="pointer-events-none absolute right-3 top-3 h-4 w-4 border-r border-t border-bone/45" />
@@ -237,9 +237,11 @@ export function HomeSplash() {
               </div>
             </div>
 
-            <p className="font-mono text-[11px] leading-relaxed text-ink-muted">
-              {copy.home.plateHint}
-            </p>
+            {copy.home.plateHint && (
+              <p className="font-mono text-[11px] leading-relaxed text-ink-muted">
+                {copy.home.plateHint}
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -280,9 +282,11 @@ export function HomeSplash() {
               {copy.home.indexHeading}
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-ink-muted">
-            {copy.home.indexSub}
-          </p>
+          {copy.home.indexSub && (
+            <p className="max-w-md text-sm leading-relaxed text-ink-muted">
+              {copy.home.indexSub}
+            </p>
+          )}
         </div>
 
         <div className="mt-0 grid grid-cols-1 divide-y divide-ink/15 border-x border-b border-ink/15 md:grid-cols-2 md:divide-y-0 lg:grid-cols-4 lg:divide-x">
@@ -290,7 +294,7 @@ export function HomeSplash() {
             <Link
               key={portal.href}
               href={portal.href}
-              className="group flex flex-col justify-between bg-bone p-6 transition-colors duration-200 hover:bg-ink hover:text-bone sm:p-7"
+              className="group flex flex-col justify-between bg-bone p-6 transition-colors duration-200 hover:bg-forest hover:text-bone sm:p-7"
             >
               <div>
                 <div className="flex items-center justify-between">

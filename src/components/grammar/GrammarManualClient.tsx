@@ -74,19 +74,25 @@ export function GrammarManualClient({
               {copy.grammar.kicker}
             </p>
             <div className="mt-3 text-ink">
-              <MekhiaScript text="Gi Na Fu Me Khi A" size="md" />
+              <MekhiaScript
+                text="Gi Na Fu Me Khi A"
+                ipa="[gi:.nɑ.fu: mɛ.χi.jɑ]"
+                size="md"
+              />
             </div>
             <h1 className="font-editorial mt-2 text-4xl font-bold tracking-tight text-ink sm:text-5xl">
               {copy.grammar.title}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
-              {copy.grammar.subtitle}
-            </p>
+            {copy.grammar.subtitle && (
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
+                {copy.grammar.subtitle}
+              </p>
+            )}
           </div>
 
           <Link
             href="/dictionary"
-            className="inline-flex shrink-0 items-center gap-2 self-start bg-ink px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-bone transition-colors hover:bg-vermilion md:self-end"
+            className="inline-flex shrink-0 items-center gap-2 self-start bg-forest px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-bone transition-colors hover:bg-vermilion md:self-end"
           >
             <span>{copy.grammar.openLexicon}</span>
             <ArrowUpRight className="h-4 w-4" />
@@ -165,7 +171,7 @@ export function GrammarManualClient({
               aria-label="Grammar table of contents"
               className="border border-ink/20 bg-paper/55"
             >
-              <div className="border-b border-ink/15 bg-ink px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-bone">
+              <div className="border-b border-ink/15 bg-forest px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-bone">
                 {copy.grammar.contents}
               </div>
               <ul className="divide-y divide-ink/10">
@@ -196,15 +202,6 @@ export function GrammarManualClient({
                 })}
               </ul>
             </nav>
-
-            <div className="border border-ink/15 bg-bone p-4">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-vermilion">
-                {copy.grammar.crossRefTitle}
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                {copy.grammar.crossRefBody}
-              </p>
-            </div>
           </div>
         </aside>
 
