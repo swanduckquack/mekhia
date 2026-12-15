@@ -380,11 +380,13 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
               {visibleEntries.map((entry) => {
                 const isSelected = activeSlug === entry.slug;
                 const th = lexiconTh[entry.slug];
-                const defs =
-                  locale === "th"
-                    ? entry.definitions_th ?? th?.definitions ?? entry.definitions
-                    : entry.definitions;
-                const combinedDefs = defs.map((d) => d.text).join("; ");
+                const defsEn = entry.definitions;
+                const defsTh = entry.definitions_th ?? th?.definitions ?? [];
+                const textEn = defsEn.map((d) => d.text).join("; ");
+                const textTh = defsTh.map((d) => d.text).join("; ");
+                const primaryText = locale === "th" && textTh ? textTh : textEn;
+                const secondaryText =
+                  locale === "th" ? (textTh ? textEn : "") : textTh;
 
                 return (
                   <li key={entry.slug}>
@@ -424,12 +426,17 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                         </span>
                       </div>
 
-                      {/* Primary Definition */}
+                      {/* Bilingual Definition (always shows EN + TH when available) */}
                       <div className="flex items-center justify-between gap-3 md:col-span-4">
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 space-y-0.5">
                           <p className="truncate text-sm text-ink-soft">
-                            {combinedDefs || "—"}
+                            {primaryText || "—"}
                           </p>
+                          {secondaryText && (
+                            <p className="truncate text-xs text-ink-muted">
+                              {secondaryText}
+                            </p>
+                          )}
                         </div>
                         <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-vermilion" />
                       </div>

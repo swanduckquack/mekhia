@@ -62,18 +62,12 @@ export function LexiconDrawer({
   };
 
   const thOverride = entry ? lexiconTh[entry.slug] : undefined;
-  const definitions =
-    locale === "th"
-      ? entry?.definitions_th ?? thOverride?.definitions ?? entry?.definitions ?? []
-      : entry?.definitions ?? [];
-  const etymology =
-    locale === "th"
-      ? entry?.etymology_th ?? thOverride?.etymology ?? entry?.etymology ?? null
-      : entry?.etymology ?? null;
-  const exampleTranslation =
-    locale === "th"
-      ? entry?.example_th ?? thOverride?.exampleEn ?? entry?.example?.en ?? ""
-      : entry?.example?.en ?? "";
+  const definitionsEn = entry?.definitions ?? [];
+  const definitionsTh = entry?.definitions_th ?? thOverride?.definitions ?? [];
+  const etymologyEn = entry?.etymology ?? null;
+  const etymologyTh = entry?.etymology_th ?? thOverride?.etymology ?? null;
+  const exampleEn = entry?.example?.en ?? null;
+  const exampleTh = entry?.example_th ?? thOverride?.exampleEn ?? null;
 
   return (
     <AnimatePresence>
@@ -178,7 +172,7 @@ export function LexiconDrawer({
                   </div>
                 </div>
 
-                {/* 3. Definitions */}
+                {/* 3. Definitions (Bilingual EN + TH) */}
                 <section aria-labelledby="section-definitions">
                   <h3
                     id="section-definitions"
@@ -187,31 +181,52 @@ export function LexiconDrawer({
                     01 / {copy.dictionary.definitions}
                   </h3>
                   <ol className="mt-4 space-y-3">
-                    {definitions.map((def) => (
-                      <li
-                        key={def.num}
-                        className="flex items-start gap-3 border-b border-ink/10 pb-3 last:border-b-0"
-                      >
-                        <span className="font-mono text-xs font-bold text-vermilion">
-                          0{def.num}
-                        </span>
-                        <div className="flex-1 space-y-1">
-                          {def.register && (
-                            <span className="inline-block border border-ink/25 bg-paper px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft">
-                              {def.register}
-                            </span>
-                          )}
-                          <p className="text-sm leading-relaxed text-ink sm:text-[15px]">
-                            {def.text}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
+                    {definitionsEn.map((defEn, idx) => {
+                      const defTh = definitionsTh[idx];
+                      const primaryDef = locale === "th" && defTh ? defTh : defEn;
+                      const secondaryDef =
+                        locale === "th" ? (defTh ? defEn : null) : defTh ?? null;
+                      return (
+                        <li
+                          key={defEn.num}
+                          className="flex items-start gap-3 border-b border-ink/10 pb-3 last:border-b-0"
+                        >
+                          <span className="font-mono text-xs font-bold text-vermilion">
+                            0{defEn.num}
+                          </span>
+                          <div className="flex-1 space-y-1">
+                            {(defEn.register || defTh?.register) && (
+                              <div className="flex flex-wrap gap-1.5">
+                                {defEn.register && (
+                                  <span className="inline-block border border-ink/25 bg-paper px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft">
+                                    {defEn.register}
+                                  </span>
+                                )}
+                                {defTh?.register &&
+                                  defTh.register !== defEn.register && (
+                                    <span className="inline-block border border-ink/15 bg-paper/60 px-2 py-0.5 text-[10px] text-ink-muted">
+                                      {defTh.register}
+                                    </span>
+                                  )}
+                              </div>
+                            )}
+                            <p className="text-sm leading-relaxed text-ink sm:text-[15px]">
+                              {primaryDef.text}
+                            </p>
+                            {secondaryDef && (
+                              <p className="text-sm leading-relaxed text-ink-muted">
+                                {secondaryDef.text}
+                              </p>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ol>
                 </section>
 
-                {/* 4a. Etymology */}
-                {etymology && (
+                {/* 4a. Etymology (Bilingual EN + TH) */}
+                {(etymologyEn || etymologyTh) && (
                   <section aria-labelledby="section-etymology">
                     <h3
                       id="section-etymology"
@@ -219,13 +234,39 @@ export function LexiconDrawer({
                     >
                       02 / {copy.dictionary.etymology}
                     </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-                      {etymology}
-                    </p>
+                    <div className="mt-3 space-y-2">
+                      {locale === "th" ? (
+                        <>
+                          {etymologyTh && (
+                            <p className="text-sm leading-relaxed text-ink-soft">
+                              {etymologyTh}
+                            </p>
+                          )}
+                          {etymologyEn && (
+                            <p className="text-sm leading-relaxed text-ink-muted">
+                              {etymologyEn}
+                            </p>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          {etymologyEn && (
+                            <p className="text-sm leading-relaxed text-ink-soft">
+                              {etymologyEn}
+                            </p>
+                          )}
+                          {etymologyTh && (
+                            <p className="text-sm leading-relaxed text-ink-muted">
+                              {etymologyTh}
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </section>
                 )}
 
-                {/* 4b. Usage Example */}
+                {/* 4b. Usage Example (Bilingual EN + TH) */}
                 {entry.example && (
                   <section aria-labelledby="section-example">
                     <h3
@@ -244,9 +285,35 @@ export function LexiconDrawer({
                       <p className="font-mono text-[11px] tracking-wide text-brass">
                         {entry.example.gloss}
                       </p>
-                      <p className="border-t border-ink/12 pt-2 text-sm italic text-ink-soft">
-                        &ldquo;{exampleTranslation}&rdquo;
-                      </p>
+                      <div className="space-y-1 border-t border-ink/12 pt-2">
+                        {locale === "th" ? (
+                          <>
+                            {exampleTh && (
+                              <p className="text-sm text-ink-soft">
+                                &ldquo;{exampleTh}&rdquo;
+                              </p>
+                            )}
+                            {exampleEn && (
+                              <p className="text-sm italic text-ink-muted">
+                                &ldquo;{exampleEn}&rdquo;
+                              </p>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            {exampleEn && (
+                              <p className="text-sm italic text-ink-soft">
+                                &ldquo;{exampleEn}&rdquo;
+                              </p>
+                            )}
+                            {exampleTh && (
+                              <p className="text-sm text-ink-muted">
+                                &ldquo;{exampleTh}&rdquo;
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </div>
                     </div>
                   </section>
                 )}
