@@ -17,7 +17,7 @@ interface HomeSplashProps {
 const TICKER_ITEMS = [
   { word: "A ZU", ipa: "[ɑ.zu:]", en: "HEART", th: "หัวใจ" },
   { word: "I RRA", ipa: "[i:.rɑ]", en: "LIGHT", th: "แสงสว่าง" },
-  { word: "LAW SERR", ipa: "[lɔ.sɛ:r]", en: "LAUSIER", th: "ทวีปโลซีเอร์" },
+  { word: "LAW SERR", ipa: "[lɔ.sɛ:r]", en: "LAUSIER", th: "ทวีปโลซิเอร์" },
   { word: "TAY VAS TRRA", ipa: "[teɪ.vɑs.trɑ]", en: "ORDER OF VERITEA", th: "ภาคีเวริเทีย" },
   { word: "KHRRA MI", ipa: "[χrɑ:.mi]", en: "YOUR GRACE", th: "ท่านดยุก" },
   { word: "A ZU BIKH", ipa: "[ɑ.zu.bi:χ]", en: "THANK YOU", th: "ขอบคุณ (ทางการ)" },
@@ -72,7 +72,7 @@ export function HomeSplash({ entries }: HomeSplashProps) {
                   <>
                     สารานุกรม
                     <span className="block font-normal italic text-vermilion text-4xl sm:text-5xl xl:text-6xl mt-2 tracking-normal">
-                      แห่งโลซีเอร์
+                      แห่งโลซิเอร์
                     </span>
                   </>
                 ) : (
@@ -152,7 +152,7 @@ export function HomeSplash({ entries }: HomeSplashProps) {
           {/* Right Column: Interactive Compass Rose of Lausier */}
           <div className="flex flex-col justify-between bg-paper/70 p-6 sm:p-10 lg:col-span-5">
             <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted">
-              <span>{locale === "th" ? "เข็มทิศแห่งโลซีเอร์" : "COMPASS OF LAUSIER"}</span>
+              <span>{locale === "th" ? "เข็มทิศแห่งโลซิเอร์" : "COMPASS OF LAUSIER"}</span>
               <span>34&deg;S / MERES</span>
             </div>
 

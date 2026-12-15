@@ -1,22 +1,82 @@
 [
   {
-    "id": "30000000-0000-4000-8000-000000000001",
+    "id": "30000000-0000-4000-8000-000000000000",
     "slug": "lausier",
     "name": "Lausier",
-    "vreyan_name": "Law Serr",
-    "region": "Southern Hemisphere",
+    "vreyan_name": "Law Serr [lɔ.sɛ:r]",
+    "region": "Southern Continent",
     "category": "Continent",
-    "description": "The southern continent comprising Vofraynia, Afrana, and Chestien, bound by ancient Kudul trade routes and Mekhia scholarship.",
-    "coordinates": { "x": 50, "y": 50 }
+    "description": "The unified southern continent under the Crown of Meres (L.E. 0–526), prior to the Tri-Crown Chaos and the Lausiron Peace Treaty.",
+    "coordinates": { "x": 54, "y": 53 }
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000001",
+    "slug": "vofraynia",
+    "name": "Vofraynia",
+    "vreyan_name": "Vo Frrayn Ya [voʊ.fɾeɪ:n.jɑ]",
+    "region": "Western Lausier",
+    "category": "Nation",
+    "description": "Western kingdom under the Meres Dynasty bordering the Deshan Strait and controlling Lausier's primary maritime trade routes.",
+    "coordinates": { "x": 38, "y": 56 }
   },
   {
     "id": "30000000-0000-4000-8000-000000000002",
-    "slug": "kingdom-of-meres",
-    "name": "Kingdom of Meres",
-    "vreyan_name": "Me Res",
-    "region": "Vofraynia",
-    "category": "Kingdom",
-    "description": "Heartland of Classical Vreyan and custodian of the standardized Mekhia abugida.",
-    "coordinates": { "x": 42, "y": 38 }
+    "slug": "afrana",
+    "name": "Afrana",
+    "vreyan_name": "A Frra Na [ɑ.frɑ:.nɑ]",
+    "region": "Eastern & Central Lausier",
+    "category": "Nation",
+    "description": "Agricultural heartland of vast river plains and inheritor of the old Meres Empire's central domain, governed by the Free Voice System.",
+    "coordinates": { "x": 69, "y": 60 }
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000003",
+    "slug": "chestien",
+    "name": "Chestein",
+    "vreyan_name": "Jays Ta In [yɛs.tɑ.i:n]",
+    "region": "Northern Lausier",
+    "category": "Nation",
+    "description": "Mountainous northern realm ruled by the Quenil dynasty; a natural fortress and Lausier's center of science and invention.",
+    "coordinates": { "x": 57, "y": 30 }
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000004",
+    "slug": "deshan",
+    "name": "Deshan",
+    "vreyan_name": "De Jan [dɛ.yɑn]",
+    "region": "Across the Deshan Strait",
+    "category": "Island",
+    "description": "Maritime superpower west of Lausier whose L.E. 325 trade alliance ignited the continent's Industrial Revolution.",
+    "coordinates": { "x": 13, "y": 52 }
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000005",
+    "slug": "lebbrel",
+    "name": "Lebbrel",
+    "vreyan_name": "Li Brayl [li.bɾeɪ:l]",
+    "region": "Northern Continent",
+    "category": "Continent",
+    "description": "The northern continent beyond Lausier's northern mountain frontier.",
+    "coordinates": { "x": 50, "y": 10 }
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000006",
+    "slug": "brelzon",
+    "name": "Brelzon Mountains",
+    "vreyan_name": "Brel Zon [bɾɛl.zoʊn]",
+    "region": "Northern Highlands",
+    "category": "Landmark",
+    "description": "Steep mountain range spanning the northern highlands of Lausier.",
+    "coordinates": { "x": 46, "y": 39 }
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000014",
+    "slug": "alnarian-sea",
+    "name": "Alnarian Sea",
+    "vreyan_name": "Awl Narr Ya [ɔl.nɑ:r.jɑ]",
+    "region": "Southern Waters",
+    "category": "Sea",
+    "description": "Broad southern waters from which the first Lausiron migrants sailed two millennia before the Lausier Era.",
+    "coordinates": { "x": 49, "y": 85 }
   }
 ]

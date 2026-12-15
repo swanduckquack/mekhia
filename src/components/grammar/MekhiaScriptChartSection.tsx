@@ -46,7 +46,7 @@ export function MekhiaScriptChart({ locale }: MekhiaScriptChartProps) {
               {isTh ? "ทดลองเขียนอักษรเมเคีย" : "MEKHIA SANDBOX"}
             </p>
             <h3 className="font-editorial mt-1 text-2xl font-bold text-bone">
-              {isTh ? "พิมพ์ภาษาเวยันหรือ IPA" : "Type Vreyan or IPA"}
+              {isTh ? "พิมพ์ภาษาวิเรยาหรือ IPA" : "Type Vreyan or IPA"}
             </h3>
           </div>
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-bone/55">
@@ -78,7 +78,7 @@ export function MekhiaScriptChart({ locale }: MekhiaScriptChartProps) {
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-bone/65">
-              {isTh ? "คำภาษาเวยัน (อักษรโรมัน)" : "Vreyan Romanization"}
+              {isTh ? "คำภาษาวิเรยา (อักษรโรมัน)" : "Vreyan Romanization"}
             </label>
             <input
               type="text"

@@ -54,7 +54,7 @@ export const UI_COPY = {
           vreyan: "Law Serr",
           subtitle: "Geography",
           description: "Vofraynia, Afrana, and Chestien.",
-          live: false,
+          live: true,
         },
         {
           num: "03",
@@ -149,13 +149,13 @@ export const UI_COPY = {
       history: "พงศาวดาร",
     },
     footer: {
-      title: "สารานุกรมแห่งโลซีเอร์",
+      title: "สารานุกรมแห่งโลซิเอร์",
       subtitle: "ราชอาณาจักรเมเรส • ปี 634 AP",
       edition: "เล่ม ๑",
     },
     home: {
       issueTag: "เล่ม ๑ • 634 AP • ราชอาณาจักรเมเรส",
-      subtitle: "ภาษาเวยัน • อักษรเมเคีย • โวเฟรย์เนีย",
+      subtitle: "ภาษาวิเรยา • อักษรเมเคีย • โวเฟรย์เนีย",
       loreHook: "",
       ctaLexicon: "เปิดพจนานุกรม",
       ctaPortals: "สารบัญ",
@@ -163,7 +163,7 @@ export const UI_COPY = {
       plateCaption: "ดึงจากพจนานุกรมเมเรส",
       plateHint: "",
       metaLineage: "ภาษา",
-      metaLineageVal: "เวยัน (สายคูดุล)",
+      metaLineageVal: "วิเรยา (สายคูดุล)",
       metaScript: "อักษร",
       metaScriptVal: "อาบูกีดาเมเคีย",
       metaRealm: "ยุคสมัย",
@@ -181,7 +181,7 @@ export const UI_COPY = {
           title: "ตัวละคร",
           vreyan: "Zan Zen",
           subtitle: "ตระกูลและบุคคล",
-          description: "บุคคลสำคัญแห่งเมเรสและโลซีเอร์",
+          description: "บุคคลสำคัญแห่งเมเรสและโลซิเอร์",
           live: false,
         },
         {
@@ -190,8 +190,8 @@ export const UI_COPY = {
           title: "แผนที่โลก",
           vreyan: "Law Serr",
           subtitle: "ภูมิศาสตร์",
-          description: "โวเฟรย์เนีย อาฟรานา และเชสเทียน",
-          live: false,
+          description: "โวเฟรย์เนีย อาฟรานา และเชสไตน์",
+          live: true,
         },
         {
           num: "03",
@@ -215,7 +215,7 @@ export const UI_COPY = {
     },
     dictionary: {
       kicker: "01 • พจนานุกรมเมเรส",
-      title: "พจนานุกรมเวยัน",
+      title: "พจนานุกรมวิเรยา",
       subtitle: "",
       indexedLabel: "คำศัพท์",
       searchPlaceholder: "ค้นหาคำศัพท์ ความหมาย (ไทย/อังกฤษ) หรือ IPA...",
@@ -254,7 +254,7 @@ export const UI_COPY = {
     },
     grammar: {
       kicker: "02 • ไวยากรณ์และอักษร",
-      title: "ไวยากรณ์เวยัน",
+      title: "ไวยากรณ์วิเรยา",
       subtitle: "",
       openLexicon: "พจนานุกรม",
       contents: "สารบัญ",

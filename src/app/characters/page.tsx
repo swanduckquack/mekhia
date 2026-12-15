@@ -11,9 +11,9 @@ export default function CharactersPage() {
       titleTh="ทำเนียบตัวละคร"
       vreyanTitle="Zan Zen"
       subtitle="Sovereigns, Scholars & Envoys of Lausier"
-      subtitleTh="กษัตริย์ นักปราชญ์ และราชทูตแห่งโลซีเอร์"
+      subtitleTh="กษัตริย์ นักปราชญ์ และราชทูตแห่งโลซิเอร์"
       description="An editorial character archive pairing full-bleed portraits with Vreyan honorifics, noble allegiances, and recorded dialogue."
-      descriptionTh="แฟ้มประวัติตัวละครที่ผสานภาพประกอบเต็มกรอบเข้ากับคำยกย่องภาษาเวยัน ราชตระกูล และบทสนทนาประจำตัว"
+      descriptionTh="แฟ้มประวัติตัวละครที่ผสานภาพประกอบเต็มกรอบเข้ากับคำยกย่องภาษาวิเรยา ราชตระกูล และบทสนทนาประจำตัว"
       plannedHighlights={[
         "Interactive character dossiers backed by Supabase charactersRepo",
         "Faction filters across Vofraynia, Afrana, Chestien, and the Kingdom of Meres",
@@ -21,7 +21,7 @@ export default function CharactersPage() {
       ]}
       plannedHighlightsTh={[
         "แฟ้มประวัติตัวละครเชื่อมฐานข้อมูล Supabase charactersRepo",
-        "ตัวกรองฝ่ายและดินแดนทั่วโวเฟรย์เนีย อาฟรานา เชสเทียน และราชอาณาจักรเมเรส",
+        "ตัวกรองฝ่ายและดินแดนทั่วโวเฟรย์เนีย อาฟรานา เชสไตน์ และราชอาณาจักรเมเรส",
         "ป้ายนามสองอักษรที่แสดงผลด้วยอักษรอาบูกีดาเมเคีย",
       ]}
     />

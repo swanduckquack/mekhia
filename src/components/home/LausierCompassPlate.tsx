@@ -24,7 +24,7 @@ const CARDINALS: Record<CardinalId, CardinalPoint> = {
     vreyan: "Law Serr",
     ipa: "[lɔ.sɛ:r]",
     labelEn: "Lausier",
-    labelTh: "ทวีปโลซีเอร์",
+    labelTh: "ทวีปโลซิเอร์",
     realmEn: "Kingdom of Meres • 34°S",
     realmTh: "ราชอาณาจักรเมเรส • 34°S",
   },
@@ -46,7 +46,7 @@ const CARDINALS: Record<CardinalId, CardinalPoint> = {
     labelEn: "East",
     labelTh: "ทิศตะวันออก",
     realmEn: "Afrana & Chestien",
-    realmTh: "อาฟรานาและเชสเทียน",
+    realmTh: "อาฟรานาและเชสไตน์",
   },
   S: {
     id: "S",
