@@ -1,10 +1,22 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  ChevronDown,
+  ScrollText,
+} from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
+import {
+  BrassCornerBrackets,
+  RibbonBookmark,
+  WaxSealMark,
+} from "@/components/common/VintageCraft";
 import { TypologySection } from "@/components/grammar/TypologySection";
 import { PhonologySection } from "@/components/grammar/PhonologySection";
 import { OrthographySection } from "@/components/grammar/OrthographySection";
@@ -19,20 +31,42 @@ interface GrammarManualClientProps {
   dataTh: GrammarReferenceData;
 }
 
+const ROMAN_NUMERALS = ["I", "II", "III", "IV", "V"];
+const THAI_NUMERALS = ["๑", "๒", "๓", "๔", "๕"];
+
 export function GrammarManualClient({
   dataEn,
   dataTh,
 }: GrammarManualClientProps) {
   const { locale } = useLocale();
+  const isTh = locale === "th";
   const copy = getUiCopy(locale);
-  const data = locale === "th" ? dataTh : dataEn;
+  const data = isTh ? dataTh : dataEn;
+  const prefersReducedMotion = useReducedMotion();
 
   const sections = copy.grammar.sections;
+  const [viewMode, setViewMode] = useState<"folio" | "all">("folio");
   const [activeId, setActiveId] = useState<string>(sections[0].id);
+  const [turnDirection, setTurnDirection] = useState<1 | -1>(1);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const folioTopRef = useRef<HTMLDivElement | null>(null);
 
+  const activeIndex = Math.max(
+    0,
+    sections.findIndex((s) => s.id === activeId)
+  );
+  const activeSection = sections[activeIndex] ?? sections[0];
+
+  // Track active section via IntersectionObserver only in "View All" mode
   useEffect(() => {
-    const ids = ["typology", "phonology", "orthography", "pronouns-np", "verbs-clause"];
+    if (viewMode !== "all") return;
+    const ids = [
+      "typology",
+      "phonology",
+      "orthography",
+      "pronouns-np",
+      "verbs-clause",
+    ];
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
@@ -52,17 +86,69 @@ export function GrammarManualClient({
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [viewMode]);
 
-  const handleJump = (id: string) => {
-    setActiveId(id);
-    setMobileMenuOpen(false);
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  const handleJump = useCallback(
+    (id: string) => {
+      const nextIdx = sections.findIndex((s) => s.id === id);
+      if (nextIdx !== -1 && nextIdx !== activeIndex) {
+        setTurnDirection(nextIdx > activeIndex ? 1 : -1);
+      }
+      setActiveId(id);
+      setMobileMenuOpen(false);
+
+      if (viewMode === "all") {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (folioTopRef.current) {
+        const rect = folioTopRef.current.getBoundingClientRect();
+        if (rect.top < 72 || rect.top > window.innerHeight * 0.45) {
+          folioTopRef.current.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }
+      }
+    },
+    [sections, activeIndex, viewMode]
+  );
+
+  // Subtle keyboard arrow turning in Folio mode (ignores inputs/textareas)
+  useEffect(() => {
+    if (viewMode !== "folio") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowRight" && activeIndex < sections.length - 1) {
+        handleJump(sections[activeIndex + 1].id);
+      } else if (e.key === "ArrowLeft" && activeIndex > 0) {
+        handleJump(sections[activeIndex - 1].id);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [viewMode, activeIndex, sections, handleJump]);
+
+  const renderChapter = (id: string) => {
+    switch (id) {
+      case "typology":
+        return <TypologySection data={data.typology} locale={locale} />;
+      case "phonology":
+        return <PhonologySection data={data.phonology} locale={locale} />;
+      case "orthography":
+        return <OrthographySection data={data.orthography} locale={locale} />;
+      case "pronouns-np":
+        return <PronounsAndNpSection data={data.pronounsAndNp} locale={locale} />;
+      case "verbs-clause":
+        return <VerbsAndClauseSection data={data.verbsAndClause} locale={locale} />;
+      default:
+        return null;
+    }
   };
 
-  const activeSection =
-    sections.find((s) => s.id === activeId) ?? sections[0];
+  const prevSection = activeIndex > 0 ? sections[activeIndex - 1] : null;
+  const nextSection =
+    activeIndex < sections.length - 1 ? sections[activeIndex + 1] : null;
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-10">
@@ -90,13 +176,43 @@ export function GrammarManualClient({
             )}
           </div>
 
-          <Link
-            href="/dictionary"
-            className="inline-flex shrink-0 items-center gap-2 self-start bg-forest px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-bone transition-colors hover:bg-vermilion md:self-end"
-          >
-            <span>{copy.grammar.openLexicon}</span>
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-end">
+            {/* Folio Pages vs View All Toggle */}
+            <div className="inline-flex border border-ink/25 bg-paper">
+              <button
+                type="button"
+                onClick={() => setViewMode("folio")}
+                className={`inline-flex items-center gap-1.5 px-3 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                  viewMode === "folio"
+                    ? "bg-forest text-bone"
+                    : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>{isTh ? "ทีละบท" : "Folio"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("all")}
+                className={`inline-flex items-center gap-1.5 border-l border-ink/20 px-3 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                  viewMode === "all"
+                    ? "bg-forest text-bone"
+                    : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                <ScrollText className="h-3.5 w-3.5" />
+                <span>{isTh ? "ทั้งหมด" : "View All"}</span>
+              </button>
+            </div>
+
+            <Link
+              href="/dictionary"
+              className="inline-flex shrink-0 items-center gap-2 bg-forest px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-bone transition-colors hover:bg-vermilion"
+            >
+              <span>{copy.grammar.openLexicon}</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -140,7 +256,7 @@ export function GrammarManualClient({
                     key={id}
                     type="button"
                     onClick={() => handleJump(id)}
-                    className={`flex w-full items-center gap-3 border-t border-ink/10 px-4 py-2.5 text-left text-xs ${
+                    className={`flex w-full items-center gap-3 border-t border-ink/10 px-4 py-3 text-left text-xs ${
                       isActive
                         ? "bg-ink text-bone"
                         : "text-ink-soft hover:bg-paper"
@@ -163,7 +279,10 @@ export function GrammarManualClient({
       </div>
 
       {/* Main Two-Column Monograph Layout */}
-      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <div
+        ref={folioTopRef}
+        className="mt-6 sm:mt-8 grid grid-cols-1 gap-8 lg:gap-10 lg:grid-cols-12 scroll-mt-20"
+      >
         {/* Desktop Sticky Index Rail */}
         <aside className="hidden lg:col-span-3 lg:block">
           <div className="sticky top-20 space-y-6">
@@ -171,8 +290,15 @@ export function GrammarManualClient({
               aria-label="Grammar table of contents"
               className="border border-ink/20 bg-paper/55"
             >
-              <div className="border-b border-ink/15 bg-forest px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-bone">
-                {copy.grammar.contents}
+              <div className="flex items-center justify-between border-b border-ink/15 bg-forest px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-bone">
+                <span>{copy.grammar.contents}</span>
+                {viewMode === "folio" && (
+                  <span className="text-bone/70">
+                    {isTh
+                      ? `${THAI_NUMERALS[activeIndex]}/${THAI_NUMERALS[sections.length - 1]}`
+                      : `${ROMAN_NUMERALS[activeIndex]} / ${ROMAN_NUMERALS[sections.length - 1]}`}
+                  </span>
+                )}
               </div>
               <ul className="divide-y divide-ink/10">
                 {sections.map(({ id, num, label }) => {
@@ -182,7 +308,7 @@ export function GrammarManualClient({
                       <button
                         type="button"
                         onClick={() => handleJump(id)}
-                        className={`flex w-full items-center gap-3 px-4 py-3 text-left text-xs transition-colors ${
+                        className={`flex w-full items-center gap-3 px-4 py-3 text-left text-xs transition-colors cursor-pointer ${
                           isActive
                             ? "border-l-4 border-l-vermilion bg-bone font-semibold text-ink"
                             : "text-ink-muted hover:bg-bone/60 hover:text-ink"
@@ -190,7 +316,9 @@ export function GrammarManualClient({
                       >
                         <span
                           className={`font-mono text-[10px] ${
-                            isActive ? "text-vermilion font-bold" : "text-ink-muted"
+                            isActive
+                              ? "text-vermilion font-bold"
+                              : "text-ink-muted"
                           }`}
                         >
                           {num}
@@ -205,13 +333,130 @@ export function GrammarManualClient({
           </div>
         </aside>
 
-        {/* Five Reference Sections */}
-        <div className="space-y-16 lg:col-span-9">
-          <TypologySection data={data.typology} locale={locale} />
-          <PhonologySection data={data.phonology} locale={locale} />
-          <OrthographySection data={data.orthography} locale={locale} />
-          <PronounsAndNpSection data={data.pronounsAndNp} locale={locale} />
-          <VerbsAndClauseSection data={data.verbsAndClause} locale={locale} />
+        {/* Reference Content: Folio Page-Turn Mode OR Full Manuscript Mode */}
+        <div className="lg:col-span-9">
+          {viewMode === "folio" ? (
+            <div
+              className="relative border border-ink/25 bg-bone overflow-hidden"
+              style={{ perspective: "1400px" }}
+            >
+              {/* Subtle Left Book-Spine Binding Shadow */}
+              <div
+                aria-hidden="true"
+                className="folio-left-binding pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-7 lg:block"
+              />
+              <BrassCornerBrackets size="sm" />
+              <RibbonBookmark
+                height={30}
+                className="absolute right-6 top-0 z-10 hidden sm:block opacity-90"
+              />
+
+              {/* Top Folio Running Head */}
+              <div className="flex items-center justify-between border-b border-ink/15 bg-paper/55 px-5 py-2.5 sm:px-8 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+                <span>
+                  {isTh
+                    ? `หน้า ${THAI_NUMERALS[activeIndex]} จาก ${THAI_NUMERALS[sections.length - 1]}`
+                    : `FOLIO ${ROMAN_NUMERALS[activeIndex]} OF ${ROMAN_NUMERALS[sections.length - 1]}`}
+                </span>
+                <span className="pr-8 sm:pr-10 text-brass">
+                  {activeSection.num} · {activeSection.label}
+                </span>
+              </div>
+
+              {/* Smooth Directional Paper-Turn Stage */}
+              <div className="px-4 py-6 sm:px-8 sm:py-8 lg:pl-10">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={activeSection.id}
+                    initial={
+                      prefersReducedMotion
+                        ? { opacity: 0 }
+                        : {
+                            opacity: 0,
+                            x: turnDirection * 22,
+                            rotateY: turnDirection * -3.5,
+                          }
+                    }
+                    animate={{ opacity: 1, x: 0, rotateY: 0 }}
+                    exit={
+                      prefersReducedMotion
+                        ? { opacity: 0 }
+                        : {
+                            opacity: 0,
+                            x: turnDirection * -22,
+                            rotateY: turnDirection * 3.5,
+                          }
+                    }
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ transformOrigin: "left center" }}
+                  >
+                    {renderChapter(activeSection.id)}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Bottom Folio Page-Turn Bar */}
+              <div className="flex items-center justify-between gap-3 border-t border-ink/20 bg-paper/65 px-4 py-3.5 sm:px-8">
+                {prevSection ? (
+                  <button
+                    type="button"
+                    onClick={() => handleJump(prevSection.id)}
+                    className="group inline-flex min-h-[40px] items-center gap-2 border border-ink/25 bg-bone px-3.5 py-2 text-left transition-colors hover:border-ink hover:bg-forest hover:text-bone cursor-pointer"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-vermilion transition-transform group-hover:-translate-x-0.5 group-hover:text-bone" />
+                    <span className="min-w-0">
+                      <span className="block font-mono text-[9px] uppercase tracking-[0.18em] opacity-65">
+                        {isTh ? "บทก่อนหน้า" : "Previous"}
+                      </span>
+                      <span className="block truncate text-xs font-semibold">
+                        {prevSection.num} {prevSection.label}
+                      </span>
+                    </span>
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <WaxSealMark size="sm" className="opacity-80" />
+                  </div>
+                )}
+
+                {nextSection ? (
+                  <button
+                    type="button"
+                    onClick={() => handleJump(nextSection.id)}
+                    className="group ml-auto inline-flex min-h-[40px] items-center gap-2 border border-ink/25 bg-bone px-3.5 py-2 text-right transition-colors hover:border-ink hover:bg-forest hover:text-bone cursor-pointer"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-mono text-[9px] uppercase tracking-[0.18em] opacity-65">
+                        {isTh ? "บทถัดไป" : "Next Folio"}
+                      </span>
+                      <span className="block truncate text-xs font-semibold">
+                        {nextSection.num} {nextSection.label}
+                      </span>
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-vermilion transition-transform group-hover:translate-x-0.5 group-hover:text-bone" />
+                  </button>
+                ) : (
+                  <div className="ml-auto flex items-center gap-2">
+                    <WaxSealMark size="sm" className="opacity-85" />
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-16">
+              <TypologySection data={data.typology} locale={locale} />
+              <PhonologySection data={data.phonology} locale={locale} />
+              <OrthographySection data={data.orthography} locale={locale} />
+              <PronounsAndNpSection
+                data={data.pronounsAndNp}
+                locale={locale}
+              />
+              <VerbsAndClauseSection
+                data={data.verbsAndClause}
+                locale={locale}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

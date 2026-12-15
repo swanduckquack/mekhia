@@ -6,12 +6,16 @@ import { motion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
 import { LausierCompassPlate } from "@/components/home/LausierCompassPlate";
+import {
+  BrassCornerBrackets,
+  RibbonBookmark,
+  WaxSealMark,
+} from "@/components/common/VintageCraft";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { getUiCopy } from "@/lib/i18n/ui";
-import type { LexiconEntry } from "@/types/database";
 
 interface HomeSplashProps {
-  entries: LexiconEntry[];
+  entryCount: number;
 }
 
 const TICKER_ITEMS = [
@@ -24,7 +28,7 @@ const TICKER_ITEMS = [
   { word: "RRE", ipa: "[rɛ]", en: "1ST ROYAL", th: "ข้าพเจ้า (ราชาศัพท์)" },
 ];
 
-export function HomeSplash({ entries }: HomeSplashProps) {
+export function HomeSplash({ entryCount }: HomeSplashProps) {
   const { locale } = useLocale();
   const copy = getUiCopy(locale);
 
@@ -35,18 +39,29 @@ export function HomeSplash({ entries }: HomeSplashProps) {
 
   return (
     <div className="bg-bone text-ink">
-      {/* Antique Editorial Cover */}
-      <section className="mx-auto max-w-[1440px] border-b border-ink/20">
+      {/* Antique Editorial Cover (Open Bound Compendium Spread) */}
+      <section className="relative mx-auto max-w-[1440px] border-b border-ink/20">
+        {/* Soft bound book-spine gutter down the center seam on desktop */}
+        <div
+          aria-hidden="true"
+          className="book-spine-gutter pointer-events-none absolute inset-y-0 left-[58.3333%] z-10 hidden w-12 -translate-x-1/2 lg:block"
+        />
+
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Column: Titleplate */}
-          <div className="flex flex-col justify-between border-b border-ink/20 p-5 sm:p-10 lg:col-span-7 lg:border-b-0 lg:border-r lg:p-14">
+          {/* Left Page: Titleplate */}
+          <div className="relative flex flex-col justify-between border-b border-ink/20 p-5 sm:p-10 lg:col-span-7 lg:border-b-0 lg:border-r lg:p-14">
+            {/* Subtle hanging crimson ribbon bookmark */}
+            <RibbonBookmark
+              height={34}
+              className="absolute right-8 top-0 hidden sm:block opacity-90"
+            />
             {/* Top Issue Strip */}
             <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-ink/15 pb-3.5 sm:pb-4">
               <span className="font-mono text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.16em] sm:tracking-[0.2em] text-vermilion">
                 {copy.home.issueTag}
               </span>
               <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-ink-muted">
-                {entries.length} {locale === "th" ? "คำศัพท์" : "ENTRIES"}
+                {entryCount} {locale === "th" ? "คำศัพท์" : "ENTRIES"}
               </span>
             </div>
 
@@ -120,32 +135,35 @@ export function HomeSplash({ entries }: HomeSplashProps) {
               </motion.div>
             </div>
 
-            {/* Bottom Metadata Ledger */}
-            <div className="grid grid-cols-3 gap-3 sm:gap-4 border-t border-ink/15 pt-4 sm:pt-5">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
-                  {copy.home.metaLineage}
-                </p>
-                <p className="mt-1 text-xs font-semibold text-ink">
-                  {copy.home.metaLineageVal}
-                </p>
+            {/* Bottom Metadata Ledger + Archival Wax Seal */}
+            <div className="flex items-end justify-between gap-4 border-t border-ink/15 pt-4 sm:pt-5">
+              <div className="grid flex-1 grid-cols-3 gap-3 sm:gap-4">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+                    {copy.home.metaLineage}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-ink">
+                    {copy.home.metaLineageVal}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+                    {copy.home.metaScript}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-ink">
+                    {copy.home.metaScriptVal}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+                    {copy.home.metaRealm}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-ink">
+                    {copy.home.metaRealmVal}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
-                  {copy.home.metaScript}
-                </p>
-                <p className="mt-1 text-xs font-semibold text-ink">
-                  {copy.home.metaScriptVal}
-                </p>
-              </div>
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
-                  {copy.home.metaRealm}
-                </p>
-                <p className="mt-1 text-xs font-semibold text-ink">
-                  {copy.home.metaRealmVal}
-                </p>
-              </div>
+              <WaxSealMark size="md" className="hidden sm:block opacity-90" />
             </div>
           </div>
 
@@ -204,8 +222,12 @@ export function HomeSplash({ entries }: HomeSplashProps) {
             <Link
               key={portal.href}
               href={portal.href}
-              className="group flex flex-col justify-between bg-bone p-6 transition-colors duration-200 hover:bg-forest hover:text-bone sm:p-7"
+              className="group relative flex flex-col justify-between bg-bone p-6 transition-colors duration-200 hover:bg-forest hover:text-bone sm:p-7"
             >
+              <BrassCornerBrackets
+                size="sm"
+                className="opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              />
               <div>
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold tracking-[0.18em] text-vermilion">

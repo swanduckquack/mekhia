@@ -106,7 +106,7 @@ const VB_MIN_Y = -52;
 const VB_HEIGHT = 236;
 const CALLIGRAPHIC_SLANT_DEG = -11;
 
-export function MekhiaScript({
+export const MekhiaScript = React.memo(function MekhiaScript({
   text,
   ipa,
   size = "md",
@@ -455,4 +455,4 @@ export function MekhiaScript({
       })}
     </span>
   );
-}
+});

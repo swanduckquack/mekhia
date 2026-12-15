@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   Compass,
@@ -12,6 +13,11 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
+import {
+  BrassCornerBrackets,
+  ScrollRoller,
+  WaxSealMark,
+} from "@/components/common/VintageCraft";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { Location } from "@/types/database";
 
@@ -147,6 +153,7 @@ function clampCamera(cam: CameraState): CameraState {
 export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
   const { locale } = useLocale();
   const isTh = locale === "th";
+  const prefersReducedMotion = useReducedMotion();
 
   const [selectedSlug, setSelectedSlug] = useState<string>(
     locations.find((l) => l.slug === "vofraynia")?.slug ??
@@ -668,9 +675,20 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
       {/* Main Split Cartographic Workspace */}
       <main className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8 py-4 lg:py-5">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_370px] gap-4 lg:gap-6 items-start">
-          {/* LEFT: Antique Copperplate Map Plate */}
-          <section className="border border-[#261B14]/25 bg-[#E4DAC4] p-1.5 sm:p-3">
-            <div className="relative border border-[#261B14]/45 bg-[#EAE1CD] overflow-hidden">
+          {/* LEFT: Antique Copperplate Map Scroll */}
+          <motion.section
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, clipPath: "inset(0% 10% 0% 10%)" }
+            }
+            animate={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
+            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-stretch"
+          >
+            <ScrollRoller side="left" />
+            <div className="flex-1 min-w-0 border border-[#261B14]/25 bg-[#E4DAC4] p-1.5 sm:p-3">
+              <div className="relative border border-[#261B14]/45 bg-[#EAE1CD] overflow-hidden">
               {/* Top plate strip */}
               <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#261B14]/20 bg-[#E4DAC4]/80 font-mono text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] text-[#261B14]/70">
                 <span className="truncate">
@@ -1301,21 +1319,27 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
                     : "MERES EMPIRE (L.E. 0–526)"}
                 </span>
               </div>
+              </div>
             </div>
-          </section>
+            <ScrollRoller side="right" />
+          </motion.section>
 
           {/* RIGHT: Archival Gazetteer Dossier + Index */}
-          <aside className="flex flex-col border border-[#261B14]/25 bg-[#EFE8D8]">
+          <aside className="relative flex flex-col border border-[#261B14]/25 bg-[#EFE8D8]">
             {selectedLocation && selectedParsed && (
-              <div className="p-5 border-b border-[#261B14]/20">
+              <div className="relative p-5 border-b border-[#261B14]/20">
+                <BrassCornerBrackets size="sm" />
                 <div className="flex items-center justify-between gap-2 mb-4">
-                  <span className="inline-block px-2 py-0.5 bg-[#234232] text-[#EFE8D8] font-mono text-[10px] uppercase tracking-[0.16em]">
-                    {isTh
-                      ? CATEGORY_LABELS[selectedLocation.category]?.th ??
-                        selectedLocation.category
-                      : CATEGORY_LABELS[selectedLocation.category]?.en ??
-                        selectedLocation.category}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <WaxSealMark size="sm" className="opacity-85" />
+                    <span className="inline-block px-2 py-0.5 bg-[#234232] text-[#EFE8D8] font-mono text-[10px] uppercase tracking-[0.16em]">
+                      {isTh
+                        ? CATEGORY_LABELS[selectedLocation.category]?.th ??
+                          selectedLocation.category
+                        : CATEGORY_LABELS[selectedLocation.category]?.en ??
+                          selectedLocation.category}
+                    </span>
+                  </div>
                   <span className="font-mono text-[10px] tracking-[0.12em] text-[#7C532B]">
                     {formatGeoCoord(selectedLocation.coordinates)}
                   </span>

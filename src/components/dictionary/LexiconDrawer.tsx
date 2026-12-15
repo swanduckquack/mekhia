@@ -1,10 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Check, Link2, X } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
 import { AudioPronunciationButton } from "@/components/dictionary/AudioPronunciationButton";
+import {
+  BrassCornerBrackets,
+  WaxSealMark,
+} from "@/components/common/VintageCraft";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { getUiCopy } from "@/lib/i18n/ui";
 import lexiconThData from "@/data/lexicon-th.json";
@@ -34,6 +38,7 @@ export function LexiconDrawer({
   const { locale } = useLocale();
   const copy = getUiCopy(locale);
   const [copied, setCopied] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (!entry) return;
@@ -98,8 +103,13 @@ export function LexiconDrawer({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 360, damping: 36 }}
-            className="fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-full max-w-xl flex-col border-l border-ink bg-bone text-ink"
+            className="fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-full max-w-xl flex-col border-l-2 border-ink bg-bone text-ink shadow-[-10px_0_28px_rgba(38,27,20,0.18)]"
           >
+            {/* Subtle bound folio left-edge shadow */}
+            <div
+              aria-hidden="true"
+              className="folio-left-binding pointer-events-none absolute inset-y-0 left-0 z-10 w-5"
+            />
             {/* Top Utility Strip */}
             <div className="flex items-center justify-between gap-2 border-b border-ink/20 bg-paper px-4 py-3 sm:px-6 sm:py-3.5">
               <div className="flex min-w-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
@@ -138,20 +148,39 @@ export function LexiconDrawer({
               </div>
             </div>
 
-            {/* Scrollable Dossier Body */}
-            <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-8 sm:py-7">
-              <motion.div
-                key={entry.slug}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.18 }}
-                className="space-y-8"
-              >
-                {/* 1. Headword Plate */}
-                <div className="border border-ink/25 bg-paper/55 p-6">
-                  <div className="text-ink">
-                    <MekhiaScript text={entry.headword} ipa={entry.ipa} size="lg" />
-                  </div>
+            {/* Scrollable Dossier Body (smooth folio flip when following See Also links) */}
+            <div
+              className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-8 sm:py-7"
+              style={{ perspective: "1200px" }}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={entry.slug}
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, x: 14, rotateY: -3 }
+                  }
+                  animate={{ opacity: 1, x: 0, rotateY: 0 }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, x: -12, rotateY: 3 }
+                  }
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformOrigin: "left center" }}
+                  className="space-y-8"
+                >
+                  {/* 1. Headword Plate */}
+                  <div className="relative border border-ink/25 bg-paper/55 p-6">
+                    <BrassCornerBrackets size="sm" />
+                    <WaxSealMark
+                      size="sm"
+                      className="absolute right-4 top-4 opacity-85"
+                    />
+                    <div className="pr-9 text-ink">
+                      <MekhiaScript text={entry.headword} ipa={entry.ipa} size="lg" />
+                    </div>
 
                   <div className="mt-4 flex flex-wrap items-baseline gap-3">
                     <h2
@@ -399,7 +428,8 @@ export function LexiconDrawer({
                     )}
                   </section>
                 )}
-              </motion.div>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </motion.aside>
         </>
