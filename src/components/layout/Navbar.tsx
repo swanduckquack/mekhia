@@ -14,7 +14,6 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
-    { num: "00", href: "/", label: copy.nav.home },
     { num: "01", href: "/dictionary", label: copy.nav.dictionary },
     { num: "02", href: "/grammar", label: copy.nav.grammar },
     { num: "03", href: "/characters", label: copy.nav.characters },
@@ -25,24 +24,22 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-ink/20 bg-bone">
       <div className="mx-auto flex h-14 max-w-[1440px] items-stretch justify-between">
-        {/* Brand Masthead */}
+        {/* Pure Typographic Masthead (clicking returns to Cover) */}
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
-          className="group flex items-center gap-3 border-r border-ink/15 px-4 sm:px-6 transition-colors hover:bg-paper"
+          className={`group flex items-center border-r border-ink/15 px-5 sm:px-6 transition-colors ${
+            pathname === "/" ? "bg-paper/80" : "hover:bg-paper"
+          }`}
         >
-          {/* Vermilion Wax Seal Square */}
-          <span className="flex h-6 w-6 items-center justify-center bg-vermilion font-mono text-[10px] font-bold tracking-tighter text-bone transition-transform group-hover:scale-95">
-            VR
-          </span>
-          <div className="flex flex-col leading-none">
-            <span className="font-editorial text-lg font-bold tracking-[0.16em] text-ink uppercase">
-              VREYAN
+          <span className="flex items-baseline gap-2 leading-none">
+            <span className="font-editorial text-xl font-bold tracking-[0.12em] text-ink uppercase">
+              LAUSIER
             </span>
-            <span className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-ink-muted">
+            <span className="font-editorial text-base italic text-vermilion">
               {copy.brandSubtitle}
             </span>
-          </div>
+          </span>
         </Link>
 
         {/* Desktop Numbered Index Links */}

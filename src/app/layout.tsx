@@ -43,9 +43,9 @@ const notoIpa = Noto_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Vreyan & the Continent of Lausier",
+  title: "The Lausier Compendium",
   description:
-    "Editorial linguistic archive, Mekhia scriptorium, and worldbuilding codex for Vreyan — Tongue of the Kingdom of Meres on the Continent of Lausier.",
+    "The Lausier Compendium — Vreyan lexicon, Mekhia abugida scriptorium, grammar, and archives of the Kingdom of Meres.",
 };
 
 export default function RootLayout({

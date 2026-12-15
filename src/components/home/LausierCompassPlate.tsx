@@ -1,0 +1,343 @@
+"use client";
+
+import React, { useRef, useState } from "react";
+import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
+import { useLocale } from "@/lib/i18n/LocaleContext";
+
+type CardinalId = "center" | "N" | "E" | "S" | "W";
+
+interface CardinalPoint {
+  id: CardinalId;
+  angle: number;
+  vreyan: string;
+  ipa: string;
+  labelEn: string;
+  labelTh: string;
+  realmEn: string;
+  realmTh: string;
+}
+
+const CARDINALS: Record<CardinalId, CardinalPoint> = {
+  center: {
+    id: "center",
+    angle: 0,
+    vreyan: "Law Serr",
+    ipa: "[lɔ.sɛ:r]",
+    labelEn: "Lausier",
+    labelTh: "ทวีปโลซีเอร์",
+    realmEn: "Kingdom of Meres • 34°S",
+    realmTh: "ราชอาณาจักรเมเรส • 34°S",
+  },
+  N: {
+    id: "N",
+    angle: 0,
+    vreyan: "Dayl No",
+    ipa: "[deɪ:l.noʊ]",
+    labelEn: "North",
+    labelTh: "ทิศเหนือ",
+    realmEn: "Brelzon Range & Lebbrel",
+    realmTh: "เทือกเขาเบรลซอนและเลบเบรล",
+  },
+  E: {
+    id: "E",
+    angle: 90,
+    vreyan: "Brin",
+    ipa: "[bɾin]",
+    labelEn: "East",
+    labelTh: "ทิศตะวันออก",
+    realmEn: "Afrana & Chestien",
+    realmTh: "อาฟรานาและเชสเทียน",
+  },
+  S: {
+    id: "S",
+    angle: 180,
+    vreyan: "Ra Iz",
+    ipa: "[ɾɑ.i:z]",
+    labelEn: "South",
+    labelTh: "ทิศใต้",
+    realmEn: "Alnarian Sea",
+    realmTh: "ทะเลอัลนาเรียน",
+  },
+  W: {
+    id: "W",
+    angle: 270,
+    vreyan: "Dia",
+    ipa: "[diɑ:]",
+    labelEn: "West",
+    labelTh: "ทิศตะวันตก",
+    realmEn: "Vofraynia & Deshan",
+    realmTh: "โวเฟรย์เนียและเดชาน",
+  },
+};
+
+function shortestAngle(current: number, target: number): number {
+  const diff = ((((target - current) % 360) + 540) % 360) - 180;
+  return current + diff;
+}
+
+export function LausierCompassPlate() {
+  const { locale } = useLocale();
+  const isTh = locale === "th";
+  const dialRef = useRef<HTMLDivElement | null>(null);
+
+  const [selected, setSelected] = useState<CardinalId>("center");
+  const [needleAngle, setNeedleAngle] = useState<number>(0);
+
+  const active = CARDINALS[selected];
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const dial = dialRef.current;
+    if (!dial) return;
+    const rect = dial.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const targetDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+    setNeedleAngle((prev) => shortestAngle(prev, targetDeg));
+  };
+
+  const handleMouseLeave = () => {
+    setNeedleAngle((prev) => shortestAngle(prev, active.angle));
+  };
+
+  const handleSelect = (id: CardinalId) => {
+    setSelected(id);
+    setNeedleAngle((prev) => shortestAngle(prev, CARDINALS[id].angle));
+  };
+
+  const displayBearing = Math.round(((needleAngle % 360) + 360) % 360);
+
+  return (
+    <div className="relative my-6 flex min-h-[380px] flex-1 flex-col items-center justify-between overflow-hidden border border-ink/30 bg-forest-deep p-7 text-bone sm:min-h-[450px] sm:p-8">
+      {/* Corner Registration Marks */}
+      <span className="pointer-events-none absolute left-3 top-3 h-4 w-4 border-l border-t border-bone/40" />
+      <span className="pointer-events-none absolute right-3 top-3 h-4 w-4 border-r border-t border-bone/40" />
+      <span className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b border-l border-bone/40" />
+      <span className="pointer-events-none absolute bottom-3 right-3 h-4 w-4 border-b border-r border-bone/40" />
+
+      {/* Top Bearing Strip */}
+      <div className="flex w-full items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-bone/60">
+        <span>{String(displayBearing).padStart(3, "0")}&deg;</span>
+        <span className="bg-vermilion px-2 py-0.5 text-bone">MERES</span>
+      </div>
+
+      {/* Interactive Compass Rose */}
+      <div className="relative my-6 flex items-center justify-center">
+        {/* Clickable Cardinal Buttons using distinct Mekhia abugida initial syllables (Day, Bi, Ra, Di) */}
+        <button
+          type="button"
+          onClick={() => handleSelect("N")}
+          className={`absolute -top-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center justify-center transition-all ${
+            selected === "N"
+              ? "scale-110 text-vermilion"
+              : "text-bone/65 hover:text-bone"
+          }`}
+          title="North — Dayl No"
+          aria-label="North — Dayl No"
+        >
+          <MekhiaScript text="Day" ipa="[deɪ:]" size="sm" />
+          <span
+            className={`mt-0.5 h-1.5 w-1.5 rotate-45 transition-opacity ${
+              selected === "N" ? "bg-vermilion opacity-100" : "opacity-0"
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSelect("E")}
+          className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-9 z-20 flex flex-col items-center justify-center transition-all ${
+            selected === "E"
+              ? "scale-110 text-vermilion"
+              : "text-bone/65 hover:text-bone"
+          }`}
+          title="East — Brin"
+          aria-label="East — Brin"
+        >
+          <MekhiaScript text="Bi" ipa="[bi]" size="sm" />
+          <span
+            className={`mt-0.5 h-1.5 w-1.5 rotate-45 transition-opacity ${
+              selected === "E" ? "bg-vermilion opacity-100" : "opacity-0"
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSelect("S")}
+          className={`absolute -bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center justify-center transition-all ${
+            selected === "S"
+              ? "scale-110 text-vermilion"
+              : "text-bone/65 hover:text-bone"
+          }`}
+          title="South — Ra Iz"
+          aria-label="South — Ra Iz"
+        >
+          <MekhiaScript text="Ra" ipa="[ɾɑ]" size="sm" />
+          <span
+            className={`mt-0.5 h-1.5 w-1.5 rotate-45 transition-opacity ${
+              selected === "S" ? "bg-vermilion opacity-100" : "opacity-0"
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSelect("W")}
+          className={`absolute left-0 top-1/2 -translate-y-1/2 -translate-x-9 z-20 flex flex-col items-center justify-center transition-all ${
+            selected === "W"
+              ? "scale-110 text-vermilion"
+              : "text-bone/65 hover:text-bone"
+          }`}
+          title="West — Dia"
+          aria-label="West — Dia"
+        >
+          <MekhiaScript text="Di" ipa="[di]" size="sm" />
+          <span
+            className={`mt-0.5 h-1.5 w-1.5 rotate-45 transition-opacity ${
+              selected === "W" ? "bg-vermilion opacity-100" : "opacity-0"
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+
+        {/* Compass Dial Container (exact square so CSS rotate pivots dead-center at 50% 50%) */}
+        <div
+          ref={dialRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          onClick={() => handleSelect("center")}
+          className="relative h-48 w-48 cursor-crosshair sm:h-56 sm:w-56"
+          role="img"
+          aria-label="Interactive compass of Lausier"
+        >
+          {/* Static Compass Rose SVG */}
+          <svg
+            viewBox="0 0 240 240"
+            className="h-full w-full text-bone"
+            fill="none"
+          >
+            <circle
+              cx="120"
+              cy="120"
+              r="102"
+              stroke="currentColor"
+              strokeOpacity="0.32"
+              strokeWidth="1"
+            />
+            <circle
+              cx="120"
+              cy="120"
+              r="78"
+              stroke="currentColor"
+              strokeOpacity="0.2"
+              strokeWidth="1"
+              strokeDasharray="3 4"
+            />
+            {Array.from({ length: 16 }).map((_, i) => {
+              const rad = (i * 22.5 * Math.PI) / 180;
+              const r1 = i % 4 === 0 ? 88 : 95;
+              const r2 = 102;
+              return (
+                <line
+                  key={i}
+                  x1={120 + Math.cos(rad) * r1}
+                  y1={120 + Math.sin(rad) * r1}
+                  x2={120 + Math.cos(rad) * r2}
+                  y2={120 + Math.sin(rad) * r2}
+                  stroke="currentColor"
+                  strokeOpacity={i % 4 === 0 ? "0.7" : "0.3"}
+                  strokeWidth={i % 4 === 0 ? "1.3" : "0.8"}
+                />
+              );
+            })}
+            <line
+              x1="18"
+              y1="120"
+              x2="222"
+              y2="120"
+              stroke="currentColor"
+              strokeOpacity="0.18"
+              strokeWidth="1"
+            />
+            <line
+              x1="120"
+              y1="18"
+              x2="120"
+              y2="222"
+              stroke="currentColor"
+              strokeOpacity="0.18"
+              strokeWidth="1"
+            />
+            <polygon
+              points="120,30 134,106 210,120 134,134 120,210 106,134 30,120 106,106"
+              stroke="#EFE8D8"
+              strokeOpacity="0.7"
+              strokeWidth="1.2"
+            />
+          </svg>
+
+          {/* Rotating Needle Layer — HTML element centered 50% 50% for guaranteed dead-center pivot */}
+          <div
+            className="pointer-events-none absolute inset-0 transition-transform duration-150 ease-out"
+            style={{
+              transform: `rotate(${needleAngle}deg)`,
+              transformOrigin: "50% 50%",
+            }}
+          >
+            <svg viewBox="0 0 240 240" className="h-full w-full" fill="none">
+              <polygon
+                points="120,34 128,120 120,108 112,120"
+                fill="#9E2B25"
+              />
+              <polygon
+                points="120,206 126,120 120,132 114,120"
+                fill="#EFE8D8"
+                fillOpacity="0.55"
+              />
+            </svg>
+          </div>
+
+          {/* Center Pivot Seal (always crisp on top of needle) */}
+          <svg
+            viewBox="0 0 240 240"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            fill="none"
+          >
+            <rect
+              x="108"
+              y="108"
+              width="24"
+              height="24"
+              transform="rotate(45 120 120)"
+              fill="#183024"
+              stroke="#EFE8D8"
+              strokeWidth="1.2"
+            />
+            <circle cx="120" cy="120" r="4" fill="#9E2B25" />
+          </svg>
+        </div>
+      </div>
+
+      {/* Active Direction / Realm Readout */}
+      <div className="flex w-full flex-col items-center border-t border-bone/15 pt-4 text-center">
+        <div className="text-bone">
+          <MekhiaScript text={active.vreyan} ipa={active.ipa} size="md" />
+        </div>
+        <p className="font-editorial mt-2 text-xl font-semibold text-bone">
+          {active.vreyan}{" "}
+          <span className="font-normal italic text-bone/75">
+            — {isTh ? active.labelTh : active.labelEn}
+          </span>
+        </p>
+        <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-brass-soft">
+          {isTh ? active.realmTh : active.realmEn}
+        </p>
+      </div>
+    </div>
+  );
+}

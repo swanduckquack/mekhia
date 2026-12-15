@@ -5,8 +5,14 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
+import { LausierCompassPlate } from "@/components/home/LausierCompassPlate";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { getUiCopy } from "@/lib/i18n/ui";
+import type { LexiconEntry } from "@/types/database";
+
+interface HomeSplashProps {
+  entries: LexiconEntry[];
+}
 
 const TICKER_ITEMS = [
   { word: "A ZU", ipa: "[ɑ.zu:]", en: "HEART", th: "หัวใจ" },
@@ -15,10 +21,10 @@ const TICKER_ITEMS = [
   { word: "TAY VAS TRRA", ipa: "[teɪ.vɑs.trɑ]", en: "ORDER OF VERITEA", th: "ภาคีเวริเทีย" },
   { word: "KHRRA MI", ipa: "[χrɑ:.mi]", en: "YOUR GRACE", th: "ท่านดยุก" },
   { word: "A ZU BIKH", ipa: "[ɑ.zu.bi:χ]", en: "THANK YOU", th: "ขอบคุณ (ทางการ)" },
-  { word: "RRE", ipa: "[rɛ]", en: "1SG ROYAL", th: "ข้าพเจ้า (ราชาศัพท์)" },
+  { word: "RRE", ipa: "[rɛ]", en: "1ST ROYAL", th: "ข้าพเจ้า (ราชาศัพท์)" },
 ];
 
-export function HomeSplash() {
+export function HomeSplash({ entries }: HomeSplashProps) {
   const { locale } = useLocale();
   const copy = getUiCopy(locale);
 
@@ -29,10 +35,10 @@ export function HomeSplash() {
 
   return (
     <div className="bg-bone text-ink">
-      {/* Asymmetric Editorial Magazine Cover / TBHX Poster Hero */}
+      {/* Antique Editorial Cover */}
       <section className="mx-auto max-w-[1440px] border-b border-ink/20">
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Column: Oversized Typographic Cover */}
+          {/* Left Column: Titleplate */}
           <div className="flex flex-col justify-between border-b border-ink/20 p-6 sm:p-10 lg:col-span-7 lg:border-b-0 lg:border-r lg:p-14">
             {/* Top Issue Strip */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/15 pb-4">
@@ -40,58 +46,60 @@ export function HomeSplash() {
                 {copy.home.issueTag}
               </span>
               <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
-                CAT. NO. 001 — MEKHIA
+                {entries.length} {locale === "th" ? "คำศัพท์" : "ENTRIES"}
               </span>
             </div>
 
             {/* Centerpiece Title Block */}
-            <div className="my-10 sm:my-14">
+            <div className="my-12 sm:my-16">
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45 }}
-                className="mb-4 inline-flex items-center gap-3 border border-ink/20 bg-paper px-4 py-2 text-ink"
+                transition={{ duration: 0.4 }}
+                className="mb-5 inline-flex items-center gap-3 border border-ink/20 bg-paper px-4 py-2 text-ink"
               >
                 <span className="h-2 w-2 bg-vermilion" aria-hidden="true" />
                 <MekhiaScript text="Vi Rre Ya" ipa="[vi.rɛ:.jɑ]" size="md" />
               </motion.div>
 
               <motion.h1
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.08 }}
-                className="font-editorial text-[4.25rem] font-bold leading-[0.88] tracking-[-0.02em] text-ink sm:text-[6.25rem] xl:text-[7.5rem]"
+                transition={{ duration: 0.5, delay: 0.06 }}
+                className="font-editorial text-[3.4rem] font-bold leading-[0.9] tracking-[-0.02em] text-ink sm:text-[5.25rem] xl:text-[6.25rem]"
               >
-                VREYAN
-                <span className="block font-normal italic text-vermilion text-3xl sm:text-5xl xl:text-6xl mt-2 tracking-normal">
-                  &amp; Lausier
-                </span>
+                {locale === "th" ? (
+                  <>
+                    สารานุกรม
+                    <span className="block font-normal italic text-vermilion text-4xl sm:text-5xl xl:text-6xl mt-2 tracking-normal">
+                      แห่งโลซีเอร์
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    THE LAUSIER
+                    <span className="block font-normal italic text-vermilion text-4xl sm:text-6xl xl:text-[4.5rem] mt-1 tracking-normal">
+                      Compendium
+                    </span>
+                  </>
+                )}
               </motion.h1>
 
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.5, delay: 0.18 }}
+                transition={{ duration: 0.45, delay: 0.14 }}
                 className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-brass"
               >
                 {copy.home.subtitle}
               </motion.p>
 
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.24 }}
-                className="mt-5 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base"
-              >
-                {copy.home.loreHook}
-              </motion.p>
-
               {/* Sharp Architectural CTAs */}
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.32 }}
-                className="mt-8 flex flex-wrap items-center gap-3"
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="mt-9 flex flex-wrap items-center gap-3"
               >
                 <Link
                   href="/dictionary"
@@ -141,112 +149,19 @@ export function HomeSplash() {
             </div>
           </div>
 
-          {/* Right Column: Editorial Key Visual Art Plate (Ready for Custom Illustration) */}
+          {/* Right Column: Interactive Compass Rose of Lausier */}
           <div className="flex flex-col justify-between bg-paper/70 p-6 sm:p-10 lg:col-span-5">
             <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted">
-              <span>{copy.home.plateLabel}</span>
-              <span>34&deg;S / LAUSIER</span>
+              <span>{locale === "th" ? "เข็มทิศแห่งโลซีเอร์" : "COMPASS OF LAUSIER"}</span>
+              <span>34&deg;S / MERES</span>
             </div>
 
-            {/* Framed Key Visual Canvas */}
-            <div className="relative my-6 flex min-h-[380px] flex-1 flex-col items-center justify-between overflow-hidden border border-ink/30 bg-forest-deep p-8 text-bone sm:min-h-[460px]">
-              {/* Corner Registration Crop Marks */}
-              <span className="pointer-events-none absolute left-3 top-3 h-4 w-4 border-l border-t border-bone/45" />
-              <span className="pointer-events-none absolute right-3 top-3 h-4 w-4 border-r border-t border-bone/45" />
-              <span className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b border-l border-bone/45" />
-              <span className="pointer-events-none absolute bottom-3 right-3 h-4 w-4 border-b border-r border-bone/45" />
-
-              <div className="flex w-full items-center justify-between font-mono text-[10px] uppercase tracking-[0.24em] text-bone/55">
-                <span>FIG. 01</span>
-                <span className="bg-vermilion px-2 py-0.5 text-bone">
-                  MERES
-                </span>
-              </div>
-
-              {/* Architectural Geometric Seal (flat ink-print style, zero glow) */}
-              <div className="my-6 flex flex-col items-center text-center">
-                <svg
-                  viewBox="0 0 220 220"
-                  className="h-44 w-44 text-bone sm:h-52 sm:w-52"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle
-                    cx="110"
-                    cy="110"
-                    r="96"
-                    stroke="currentColor"
-                    strokeOpacity="0.35"
-                    strokeWidth="1"
-                  />
-                  <circle
-                    cx="110"
-                    cy="110"
-                    r="72"
-                    stroke="currentColor"
-                    strokeOpacity="0.2"
-                    strokeWidth="1"
-                    strokeDasharray="3 4"
-                  />
-                  <line
-                    x1="14"
-                    y1="110"
-                    x2="206"
-                    y2="110"
-                    stroke="currentColor"
-                    strokeOpacity="0.22"
-                    strokeWidth="1"
-                  />
-                  <line
-                    x1="110"
-                    y1="14"
-                    x2="110"
-                    y2="206"
-                    stroke="currentColor"
-                    strokeOpacity="0.22"
-                    strokeWidth="1"
-                  />
-                  <polygon
-                    points="110,24 128,92 196,110 128,128 110,196 92,128 24,110 92,92"
-                    stroke="#F4F1EA"
-                    strokeWidth="1.25"
-                  />
-                  <rect
-                    x="94"
-                    y="94"
-                    width="32"
-                    height="32"
-                    transform="rotate(45 110 110)"
-                    fill="#B83227"
-                  />
-                  <circle cx="110" cy="110" r="4" fill="#F4F1EA" />
-                </svg>
-
-                <div className="mt-5 text-bone">
-                  <MekhiaScript text="Law Serr" ipa="[lɔ.sɛ:r]" size="lg" />
-                </div>
-                <p className="mt-2 font-editorial text-xl italic tracking-wide text-bone/85">
-                  Law Serr — Kingdom of Meres
-                </p>
-              </div>
-
-              <div className="w-full border-t border-bone/15 pt-3 text-center">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-bone/65">
-                  {copy.home.plateCaption}
-                </p>
-              </div>
-            </div>
-
-            {copy.home.plateHint && (
-              <p className="font-mono text-[11px] leading-relaxed text-ink-muted">
-                {copy.home.plateHint}
-              </p>
-            )}
+            <LausierCompassPlate />
           </div>
         </div>
       </section>
 
-      {/* TBHX-Style High-Contrast Kinetic Lexicon Ticker */}
+      {/* High-Contrast Kinetic Lexicon Ticker */}
       <div
         className="overflow-hidden border-b border-ink bg-ink py-3 text-bone"
         aria-label="Vreyan lexicon ticker"
@@ -259,7 +174,7 @@ export function HomeSplash() {
             >
               <span className="h-1.5 w-1.5 rotate-45 bg-vermilion" />
               <strong className="text-bone">{item.word}</strong>
-              <span className="text-bone/50">{item.ipa}</span>
+              <span className="font-ipa text-bone/55">{item.ipa}</span>
               <span className="text-brass-soft">
                 {locale === "th" ? item.th : item.en}
               </span>
@@ -282,11 +197,6 @@ export function HomeSplash() {
               {copy.home.indexHeading}
             </h2>
           </div>
-          {copy.home.indexSub && (
-            <p className="max-w-md text-sm leading-relaxed text-ink-muted">
-              {copy.home.indexSub}
-            </p>
-          )}
         </div>
 
         <div className="mt-0 grid grid-cols-1 divide-y divide-ink/15 border-x border-b border-ink/15 md:grid-cols-2 md:divide-y-0 lg:grid-cols-4 lg:divide-x">
