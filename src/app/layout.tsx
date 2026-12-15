@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import {
   Cormorant_Garamond,
-  IBM_Plex_Sans_Thai,
   JetBrains_Mono,
   Noto_Sans,
+  Noto_Serif_Thai,
+  Sarabun,
   Space_Grotesk,
 } from "next/font/google";
 import { LocaleProvider } from "@/lib/i18n/LocaleContext";
@@ -24,7 +25,13 @@ const grotesk = Space_Grotesk({
   weight: ["400", "500", "600", "700"],
 });
 
-const thaiFont = IBM_Plex_Sans_Thai({
+const thaiSerif = Noto_Serif_Thai({
+  subsets: ["thai", "latin"],
+  variable: "--font-thai-serif",
+  weight: ["400", "500", "600", "700"],
+});
+
+const thaiBody = Sarabun({
   subsets: ["thai", "latin"],
   variable: "--font-thai",
   weight: ["400", "500", "600", "700"],
@@ -56,7 +63,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${grotesk.variable} ${thaiFont.variable} ${jetbrains.variable} ${notoIpa.variable}`}
+      className={`${cormorant.variable} ${grotesk.variable} ${thaiSerif.variable} ${thaiBody.variable} ${jetbrains.variable} ${notoIpa.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-bone text-ink antialiased selection:bg-vermilion selection:text-bone paper-grain">
         <LocaleProvider>

@@ -30,9 +30,9 @@
   --color-brass: #7c532b;
   --color-brass-soft: #a67848;
 
-  --font-serif: var(--font-cormorant), var(--font-thai), Georgia, serif;
+  --font-serif: var(--font-cormorant), var(--font-thai-serif), Georgia, serif;
   --font-sans: var(--font-grotesk), var(--font-thai), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-mono: var(--font-jetbrains), var(--font-thai), ui-monospace, monospace;
   --font-mekhia: "Mekhia", serif;
 }
 
@@ -90,7 +90,16 @@ input[type="search"]::-webkit-search-results-decoration {
 }
 
 .font-editorial {
-  font-family: var(--font-cormorant), var(--font-thai), Georgia, serif;
+  font-family: var(--font-cormorant), var(--font-thai-serif), Georgia, serif;
+}
+
+/* Thai typographic polish: never apply wide Latin uppercase tracking to Thai script */
+html[lang="th"] * {
+  letter-spacing: 0 !important;
+}
+
+html[lang="th"] body {
+  line-height: 1.7;
 }
 
 .font-ipa {
