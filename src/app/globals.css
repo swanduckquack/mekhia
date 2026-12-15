@@ -39,6 +39,8 @@
 :root {
   color-scheme: light;
   --font-mekhia: "Mekhia", serif;
+  --font-thai-serif: "Noto Serif Thai";
+  --font-thai: "Sarabun";
 }
 
 html {

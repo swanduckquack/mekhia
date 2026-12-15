@@ -3,8 +3,6 @@ import {
   Cormorant_Garamond,
   JetBrains_Mono,
   Noto_Sans,
-  Noto_Serif_Thai,
-  Sarabun,
   Space_Grotesk,
 } from "next/font/google";
 import { LocaleProvider } from "@/lib/i18n/LocaleContext";
@@ -22,18 +20,6 @@ const cormorant = Cormorant_Garamond({
 const grotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-grotesk",
-  weight: ["400", "500", "600", "700"],
-});
-
-const thaiSerif = Noto_Serif_Thai({
-  subsets: ["thai", "latin"],
-  variable: "--font-thai-serif",
-  weight: ["400", "500", "600", "700"],
-});
-
-const thaiBody = Sarabun({
-  subsets: ["thai", "latin"],
-  variable: "--font-thai",
   weight: ["400", "500", "600", "700"],
 });
 
@@ -63,8 +49,20 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${grotesk.variable} ${thaiSerif.variable} ${thaiBody.variable} ${jetbrains.variable} ${notoIpa.variable}`}
+      className={`${cormorant.variable} ${grotesk.variable} ${jetbrains.variable} ${notoIpa.variable}`}
     >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap"
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-bone text-ink antialiased selection:bg-vermilion selection:text-bone paper-grain">
         <LocaleProvider>
           <Navbar />
