@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 
@@ -79,11 +79,72 @@ export function LausierCompassPlate() {
   const { locale } = useLocale();
   const isTh = locale === "th";
   const dialRef = useRef<HTMLDivElement | null>(null);
+  const needleLayerRef = useRef<HTMLDivElement | null>(null);
 
   const [selected, setSelected] = useState<CardinalId>("center");
-  const [needleAngle, setNeedleAngle] = useState<number>(0);
+  const [displayBearing, setDisplayBearing] = useState<number>(0);
+
+  // Underdamped magnetic spring physics state (real inertia, overshoot, and wavering)
+  const angleRef = useRef<number>(0);
+  const velocityRef = useRef<number>(0);
+  const targetRef = useRef<number>(0);
+  const lastDisplayedRef = useRef<number>(0);
 
   const active = CARDINALS[selected];
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    let frameId = 0;
+    let lastTime = performance.now();
+
+    // Tuned for a magnetic compass needle on a jewel bearing:
+    // gentle magnetic pull + low damping -> carries momentum & wavers 2-3 times before settling
+    const STIFFNESS = 26;
+    const DAMPING = 2.75;
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (reducedMotion) {
+        angleRef.current = targetRef.current;
+        velocityRef.current = 0;
+      } else {
+        const displacement = targetRef.current - angleRef.current;
+        const accel = STIFFNESS * displacement - DAMPING * velocityRef.current;
+        velocityRef.current += accel * dt;
+        angleRef.current += velocityRef.current * dt;
+      }
+
+      // Subtle living magnetic micro-shimmer when nearly settled
+      const shimmer = reducedMotion
+        ? 0
+        : Math.sin(now * 0.0022) * 0.4 + Math.sin(now * 0.0051) * 0.2;
+      const visualAngle = angleRef.current + shimmer;
+
+      if (needleLayerRef.current) {
+        needleLayerRef.current.style.transform = `rotate(${visualAngle.toFixed(2)}deg)`;
+      }
+
+      const rounded = Math.round(((angleRef.current % 360) + 360) % 360) % 360;
+      if (rounded !== lastDisplayedRef.current) {
+        lastDisplayedRef.current = rounded;
+        setDisplayBearing(rounded);
+      }
+
+      frameId = window.requestAnimationFrame(tick);
+    };
+
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
+  }, []);
+
+  const aimToward = (deg: number) => {
+    targetRef.current = shortestAngle(angleRef.current, deg);
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const dial = dialRef.current;
@@ -94,19 +155,18 @@ export function LausierCompassPlate() {
     const dx = e.clientX - cx;
     const dy = e.clientY - cy;
     const targetDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
-    setNeedleAngle((prev) => shortestAngle(prev, targetDeg));
+    aimToward(targetDeg);
   };
 
   const handleMouseLeave = () => {
-    setNeedleAngle((prev) => shortestAngle(prev, active.angle));
+    aimToward(active.angle);
   };
 
   const handleSelect = (id: CardinalId) => {
     setSelected(id);
-    setNeedleAngle((prev) => shortestAngle(prev, CARDINALS[id].angle));
+    // Give a tiny physical nudge when switching to the same or opposite bearing
+    aimToward(CARDINALS[id].angle);
   };
-
-  const displayBearing = Math.round(((needleAngle % 360) + 360) % 360);
 
   return (
     <div className="relative my-6 flex min-h-[380px] flex-1 flex-col items-center justify-between overflow-hidden border border-ink/30 bg-forest-deep p-7 text-bone sm:min-h-[450px] sm:p-8">
@@ -205,7 +265,7 @@ export function LausierCompassPlate() {
           />
         </button>
 
-        {/* Compass Dial Container (exact square so CSS rotate pivots dead-center at 50% 50%) */}
+        {/* Compass Dial Container */}
         <div
           ref={dialRef}
           onMouseMove={handleMouseMove}
@@ -281,13 +341,11 @@ export function LausierCompassPlate() {
             />
           </svg>
 
-          {/* Rotating Needle Layer — HTML element centered 50% 50% for guaranteed dead-center pivot */}
+          {/* Physics-Driven Magnetic Needle Layer */}
           <div
-            className="pointer-events-none absolute inset-0 transition-transform duration-150 ease-out"
-            style={{
-              transform: `rotate(${needleAngle}deg)`,
-              transformOrigin: "50% 50%",
-            }}
+            ref={needleLayerRef}
+            className="pointer-events-none absolute inset-0 will-change-transform"
+            style={{ transformOrigin: "50% 50%" }}
           >
             <svg viewBox="0 0 240 240" className="h-full w-full" fill="none">
               <polygon
@@ -302,7 +360,7 @@ export function LausierCompassPlate() {
             </svg>
           </div>
 
-          {/* Center Pivot Seal (always crisp on top of needle) */}
+          {/* Center Pivot Seal */}
           <svg
             viewBox="0 0 240 240"
             className="pointer-events-none absolute inset-0 h-full w-full"
