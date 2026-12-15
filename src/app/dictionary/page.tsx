@@ -2,6 +2,9 @@ import React, { Suspense } from "react";
 import { getAllLexiconEntries } from "@/lib/repositories/lexiconRepo";
 import { DictionaryClient } from "@/components/dictionary/DictionaryClient";
 
+// Revalidate live Google Sheet lexicon data every 60 seconds in production
+export const revalidate = 60;
+
 export const metadata = {
   title: "Vreyan Dictionary | Vreyan & Lausier",
   description:

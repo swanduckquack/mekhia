@@ -1,4 +1,5 @@
 import lexiconData from "@/data/lexicon.json";
+import { enrichLexiconLinks } from "@/lib/lexicon/enrichLinks";
 import { parseLexiconCsv } from "@/lib/sheets/csvParser";
 import { isMockDataMode } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -41,14 +42,15 @@ export async function getAllLexiconEntries(): Promise<LexiconEntry[]> {
   const sheetUrl = getLexiconSheetUrl();
   if (sheetUrl) {
     const sheetEntries = await fetchLexiconFromGoogleSheet(sheetUrl);
-    if (sheetEntries) return sheetEntries;
+    if (sheetEntries) return enrichLexiconLinks(sheetEntries);
   }
 
   // 2. Local JSON fallback mode
   if (isMockDataMode()) {
-    return [...mockEntries].sort((a, b) =>
+    const sorted = [...mockEntries].sort((a, b) =>
       a.headword.replace(/^-/, "").localeCompare(b.headword.replace(/^-/, ""))
     );
+    return enrichLexiconLinks(sorted);
   }
 
   // 3. Supabase database
@@ -62,7 +64,7 @@ export async function getAllLexiconEntries(): Promise<LexiconEntry[]> {
     throw new Error(`Failed to fetch lexicon_entries: ${error.message}`);
   }
 
-  return (data ?? []) as LexiconEntry[];
+  return enrichLexiconLinks((data ?? []) as LexiconEntry[]);
 }
 
 export async function getLexiconEntryBySlug(
