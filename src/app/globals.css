@@ -38,9 +38,13 @@
 
 :root {
   color-scheme: light;
-  --font-mekhia: "Mekhia", serif;
+  --font-cormorant: "Cormorant Garamond";
+  --font-grotesk: "Space Grotesk";
+  --font-jetbrains: "JetBrains Mono";
+  --font-ipa: "Noto Sans";
   --font-thai-serif: "Noto Serif Thai";
   --font-thai: "Sarabun";
+  --font-mekhia: "Mekhia", serif;
 }
 
 html {
