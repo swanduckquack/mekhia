@@ -65,22 +65,22 @@ export function GrammarManualClient({
     sections.find((s) => s.id === activeId) ?? sections[0];
 
   return (
-    <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-10">
       {/* Editorial Monograph Header */}
-      <header className="border-b border-ink/25 pb-8">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <header className="border-b border-ink/25 pb-5 sm:pb-8">
+        <div className="flex flex-col justify-between gap-4 sm:gap-6 md:flex-row md:items-end">
           <div>
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-vermilion">
               {copy.grammar.kicker}
             </p>
-            <div className="mt-3 text-ink">
+            <div className="mt-2 sm:mt-3 text-ink">
               <MekhiaScript
                 text="Gi Na Fu Me Khi A"
                 ipa="[gi:.nɑ.fu: mɛ.χi.jɑ]"
                 size="md"
               />
             </div>
-            <h1 className="font-editorial mt-2 text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+            <h1 className="font-editorial mt-1.5 sm:mt-2 text-3xl font-bold tracking-tight text-ink sm:text-5xl">
               {copy.grammar.title}
             </h1>
             {copy.grammar.subtitle && (
@@ -100,13 +100,13 @@ export function GrammarManualClient({
         </div>
       </header>
 
-      {/* Mobile Collapsible Index Bar */}
-      <div className="sticky top-[3.75rem] z-30 mt-6 lg:hidden">
+      {/* Mobile Collapsible Index Bar (flush under h-14 navbar) */}
+      <div className="sticky top-14 z-30 -mx-4 mt-4 border-y border-ink/25 bg-bone/95 backdrop-blur-xs px-4 py-2 sm:mx-0 sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0 lg:hidden">
         <button
           type="button"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-expanded={mobileMenuOpen}
-          className="flex w-full items-center justify-between border border-ink bg-bone px-4 py-2.5 text-left"
+          className="flex min-h-[42px] w-full items-center justify-between border border-ink bg-bone px-4 py-2.5 text-left"
         >
           <span className="flex items-center gap-2.5 text-xs font-semibold text-ink">
             <span className="bg-vermilion px-1.5 py-0.5 font-mono text-[10px] text-bone">

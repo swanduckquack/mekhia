@@ -37,11 +37,16 @@ export function LexiconDrawer({
 
   useEffect(() => {
     if (!entry) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [entry, onClose]);
 
   useEffect(() => {
@@ -93,22 +98,22 @@ export function LexiconDrawer({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 360, damping: 36 }}
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-ink bg-bone text-ink"
+            className="fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-full max-w-xl flex-col border-l border-ink bg-bone text-ink"
           >
             {/* Top Utility Strip */}
-            <div className="flex items-center justify-between border-b border-ink/20 bg-paper px-6 py-3.5">
-              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
-                <span className="bg-vermilion px-1.5 py-0.5 text-bone">
+            <div className="flex items-center justify-between gap-2 border-b border-ink/20 bg-paper px-4 py-3 sm:px-6 sm:py-3.5">
+              <div className="flex min-w-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
+                <span className="shrink-0 bg-vermilion px-1.5 py-0.5 text-bone">
                   {copy.dictionary.drawerEntry}
                 </span>
-                <span className="text-ink-muted">/{entry.slug}</span>
+                <span className="truncate text-ink-muted">/{entry.slug}</span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   onClick={handleCopyShareLink}
-                  className="inline-flex items-center gap-1.5 border border-ink/25 bg-bone px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-bone"
+                  className="inline-flex min-h-[36px] sm:min-h-0 items-center gap-1.5 border border-ink/25 bg-bone px-3 py-1.5 sm:px-2.5 sm:py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-bone"
                 >
                   {copied ? (
                     <>
@@ -125,7 +130,7 @@ export function LexiconDrawer({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="border border-ink/25 bg-bone p-1.5 text-ink transition-colors hover:bg-ink hover:text-bone"
+                  className="flex min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 items-center justify-center border border-ink/25 bg-bone p-2 sm:p-1.5 text-ink transition-colors hover:bg-ink hover:text-bone"
                   aria-label="Close entry dossier"
                 >
                   <X className="h-4 w-4" />
@@ -134,7 +139,7 @@ export function LexiconDrawer({
             </div>
 
             {/* Scrollable Dossier Body */}
-            <div className="flex-1 overflow-y-auto px-6 py-7 sm:px-8">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-8 sm:py-7">
               <motion.div
                 key={entry.slug}
                 initial={{ opacity: 0, y: 6 }}

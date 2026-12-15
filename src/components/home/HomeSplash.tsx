@@ -39,24 +39,24 @@ export function HomeSplash({ entries }: HomeSplashProps) {
       <section className="mx-auto max-w-[1440px] border-b border-ink/20">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Left Column: Titleplate */}
-          <div className="flex flex-col justify-between border-b border-ink/20 p-6 sm:p-10 lg:col-span-7 lg:border-b-0 lg:border-r lg:p-14">
+          <div className="flex flex-col justify-between border-b border-ink/20 p-5 sm:p-10 lg:col-span-7 lg:border-b-0 lg:border-r lg:p-14">
             {/* Top Issue Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/15 pb-4">
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-vermilion">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-ink/15 pb-3.5 sm:pb-4">
+              <span className="font-mono text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.16em] sm:tracking-[0.2em] text-vermilion">
                 {copy.home.issueTag}
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
+              <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-ink-muted">
                 {entries.length} {locale === "th" ? "คำศัพท์" : "ENTRIES"}
               </span>
             </div>
 
             {/* Centerpiece Title Block */}
-            <div className="my-12 sm:my-16">
+            <div className="my-8 sm:my-16">
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                className="mb-5 inline-flex items-center gap-3 border border-ink/20 bg-paper px-4 py-2 text-ink"
+                className="mb-4 sm:mb-5 inline-flex items-center gap-3 border border-ink/20 bg-paper px-3.5 py-1.5 sm:px-4 sm:py-2 text-ink"
               >
                 <span className="h-2 w-2 bg-vermilion" aria-hidden="true" />
                 <MekhiaScript text="Vi Rre Ya" ipa="[vi.rɛ:.jɑ]" size="md" />
@@ -66,19 +66,19 @@ export function HomeSplash({ entries }: HomeSplashProps) {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.06 }}
-                className="font-editorial text-[3.4rem] font-bold leading-[0.9] tracking-[-0.02em] text-ink sm:text-[5.25rem] xl:text-[6.25rem]"
+                className="font-editorial text-[2.65rem] font-bold leading-[0.94] sm:leading-[0.9] tracking-[-0.02em] text-ink sm:text-[5.25rem] xl:text-[6.25rem]"
               >
                 {locale === "th" ? (
                   <>
                     สารานุกรม
-                    <span className="block font-normal italic text-vermilion text-4xl sm:text-5xl xl:text-6xl mt-2 tracking-normal">
+                    <span className="block font-normal italic text-vermilion text-3xl sm:text-5xl xl:text-6xl mt-1.5 sm:mt-2 tracking-normal">
                       แห่งโลซิเอร์
                     </span>
                   </>
                 ) : (
                   <>
                     THE LAUSIER
-                    <span className="block font-normal italic text-vermilion text-4xl sm:text-6xl xl:text-[4.5rem] mt-1 tracking-normal">
+                    <span className="block font-normal italic text-vermilion text-[2.25rem] sm:text-6xl xl:text-[4.5rem] mt-1 tracking-normal">
                       Compendium
                     </span>
                   </>
@@ -89,7 +89,7 @@ export function HomeSplash({ entries }: HomeSplashProps) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.45, delay: 0.14 }}
-                className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-brass"
+                className="mt-4 sm:mt-6 font-mono text-[11px] sm:text-xs uppercase tracking-[0.16em] sm:tracking-[0.2em] text-brass"
               >
                 {copy.home.subtitle}
               </motion.p>
@@ -99,29 +99,29 @@ export function HomeSplash({ entries }: HomeSplashProps) {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="mt-9 flex flex-wrap items-center gap-3"
+                className="mt-6 sm:mt-9 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
               >
                 <Link
                   href="/dictionary"
-                  className="group inline-flex items-center gap-3 bg-forest px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-bone transition-colors hover:bg-vermilion"
+                  className="group inline-flex min-h-[46px] items-center justify-center sm:justify-start gap-2 sm:gap-3 bg-forest px-4 sm:px-6 py-3 sm:py-3.5 font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-bone transition-colors hover:bg-vermilion"
                 >
                   <span>{copy.home.ctaLexicon}</span>
-                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
 
                 <button
                   type="button"
                   onClick={scrollToPortals}
-                  className="group inline-flex items-center gap-3 border border-ink bg-bone px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink transition-colors hover:bg-paper"
+                  className="group inline-flex min-h-[46px] items-center justify-center sm:justify-start gap-2 sm:gap-3 border border-ink bg-bone px-4 sm:px-6 py-3 sm:py-3.5 font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-ink transition-colors hover:bg-paper"
                 >
                   <span>{copy.home.ctaPortals}</span>
-                  <ArrowDownRight className="h-4 w-4 text-vermilion transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                  <ArrowDownRight className="h-4 w-4 shrink-0 text-vermilion transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
                 </button>
               </motion.div>
             </div>
 
             {/* Bottom Metadata Ledger */}
-            <div className="grid grid-cols-1 gap-4 border-t border-ink/15 pt-5 sm:grid-cols-3">
+            <div className="grid grid-cols-3 gap-3 sm:gap-4 border-t border-ink/15 pt-4 sm:pt-5">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
                   {copy.home.metaLineage}
@@ -150,7 +150,7 @@ export function HomeSplash({ entries }: HomeSplashProps) {
           </div>
 
           {/* Right Column: Interactive Compass Rose of Lausier */}
-          <div className="flex flex-col justify-between bg-paper/70 p-6 sm:p-10 lg:col-span-5">
+          <div className="flex flex-col justify-between bg-paper/70 p-4 sm:p-10 lg:col-span-5">
             <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted">
               <span>{locale === "th" ? "เข็มทิศแห่งโลซิเอร์" : "COMPASS OF LAUSIER"}</span>
               <span>34&deg;S / MERES</span>
@@ -186,14 +186,14 @@ export function HomeSplash({ entries }: HomeSplashProps) {
       {/* 4-Column Architectural Archive Index Grid */}
       <section
         id="lausier-portals"
-        className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:py-24"
+        className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 sm:py-16 lg:py-24"
       >
-        <div className="flex flex-col justify-between gap-4 border-b border-ink/20 pb-8 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-ink/20 pb-5 sm:pb-8 md:flex-row md:items-end">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-vermilion">
               {copy.home.indexKicker}
             </p>
-            <h2 className="font-editorial mt-2 text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+            <h2 className="font-editorial mt-1.5 sm:mt-2 text-3xl font-bold tracking-tight text-ink sm:text-5xl">
               {copy.home.indexHeading}
             </h2>
           </div>

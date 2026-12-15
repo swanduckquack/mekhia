@@ -180,6 +180,16 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
     moved: boolean;
   } | null>(null);
 
+  // Multi-touch pinch-to-zoom state for mobile/tablet touchscreens
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(
+    new Map()
+  );
+  const pinchRef = useRef<{
+    lastDist: number;
+    lastMidX: number;
+    lastMidY: number;
+  } | null>(null);
+
   const eraLocations = useMemo(() => {
     if (era === "634ap") {
       return locations.filter((loc) => !PRE_PARTITION_ONLY_SLUGS.has(loc.slug));
@@ -395,31 +405,95 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
   );
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     if ((e.target as HTMLElement).closest("[data-map-control='true']")) return;
     if ((e.target as HTMLElement).closest("[data-map-pin='true']")) return;
 
-    velocityRef.current = { vx: 0, vy: 0 };
-    dragRef.current = {
-      pointerId: e.pointerId,
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      lastClientX: e.clientX,
-      lastClientY: e.clientY,
-      lastTime: performance.now(),
-      moved: false,
-    };
-    isDraggingRef.current = true;
-    setIsDragging(true);
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     e.currentTarget.setPointerCapture(e.pointerId);
+    velocityRef.current = { vx: 0, vy: 0 };
+
+    if (activePointersRef.current.size === 2) {
+      // Transition into 2-finger pinch-to-zoom
+      dragRef.current = null;
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      pinchRef.current = {
+        lastDist: Math.max(10, dist),
+        lastMidX: (pts[0].x + pts[1].x) / 2,
+        lastMidY: (pts[0].y + pts[1].y) / 2,
+      };
+      isDraggingRef.current = true;
+      setIsDragging(true);
+      return;
+    }
+
+    if (activePointersRef.current.size === 1) {
+      pinchRef.current = null;
+      dragRef.current = {
+        pointerId: e.pointerId,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        lastClientX: e.clientX,
+        lastClientY: e.clientY,
+        lastTime: performance.now(),
+        moved: false,
+      };
+      isDraggingRef.current = true;
+      setIsDragging(true);
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || !viewportRef.current) return;
+    if (!activePointersRef.current.has(e.pointerId) || !viewportRef.current)
+      return;
+
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     const rect = viewportRef.current.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
+
+    // 2-finger pinch-to-zoom + midpoint pan
+    if (activePointersRef.current.size === 2 && pinchRef.current) {
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.max(
+        10,
+        Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)
+      );
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+
+      const scaleFactor = dist / pinchRef.current.lastDist;
+      const prev = targetCamRef.current;
+      const nextZoom = Math.max(
+        MIN_ZOOM,
+        Math.min(MAX_ZOOM, prev.zoom * scaleFactor)
+      );
+      const zoomRatio = nextZoom / prev.zoom;
+
+      const midSvgX = ((midX - rect.left) / rect.width) * VIEW_W - VIEW_W / 2;
+      const midSvgY = ((midY - rect.top) / rect.height) * VIEW_H - VIEW_H / 2;
+      const panDxSvg =
+        ((midX - pinchRef.current.lastMidX) / rect.width) * VIEW_W;
+      const panDySvg =
+        ((midY - pinchRef.current.lastMidY) / rect.height) * VIEW_H;
+
+      const nextX = midSvgX - (midSvgX - prev.x) * zoomRatio + panDxSvg;
+      const nextY = midSvgY - (midSvgY - prev.y) * zoomRatio + panDySvg;
+
+      targetCamRef.current = clampCamera({
+        x: nextX,
+        y: nextY,
+        zoom: nextZoom,
+      });
+
+      pinchRef.current = { lastDist: dist, lastMidX: midX, lastMidY: midY };
+      ensureAnimationLoop();
+      return;
+    }
+
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
 
     const now = performance.now();
     const dt = Math.max(0.004, (now - drag.lastTime) / 1000);
@@ -443,7 +517,6 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
       zoom: targetCamRef.current.zoom,
     });
 
-    // Track smoothed velocity for gentle coasting release
     const instVx = dxSvg / dt;
     const instVy = dySvg / dt;
     velocityRef.current.vx = velocityRef.current.vx * 0.45 + instVx * 0.55;
@@ -457,29 +530,48 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current) return;
-    const elapsedSinceMove = performance.now() - dragRef.current.lastTime;
-    // If user paused before releasing, don't fling
-    if (elapsedSinceMove > 70) {
-      velocityRef.current = { vx: 0, vy: 0 };
-    } else {
-      // Cap maximum coast speed so it feels weighted, not slippery
-      const maxSpeed = 950;
-      const spd = Math.hypot(velocityRef.current.vx, velocityRef.current.vy);
-      if (spd > maxSpeed) {
-        velocityRef.current.vx = (velocityRef.current.vx / spd) * maxSpeed;
-        velocityRef.current.vy = (velocityRef.current.vy / spd) * maxSpeed;
-      }
-    }
-
-    dragRef.current = null;
-    isDraggingRef.current = false;
-    setIsDragging(false);
+    activePointersRef.current.delete(e.pointerId);
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
       // ignore if already released
     }
+
+    // If one finger remains after a pinch, hand off smoothly to 1-finger drag
+    if (activePointersRef.current.size === 1) {
+      pinchRef.current = null;
+      const [[remainingId, pt]] = Array.from(activePointersRef.current.entries());
+      dragRef.current = {
+        pointerId: remainingId,
+        startClientX: pt.x,
+        startClientY: pt.y,
+        lastClientX: pt.x,
+        lastClientY: pt.y,
+        lastTime: performance.now(),
+        moved: true,
+      };
+      velocityRef.current = { vx: 0, vy: 0 };
+      return;
+    }
+
+    pinchRef.current = null;
+    if (dragRef.current) {
+      const elapsedSinceMove = performance.now() - dragRef.current.lastTime;
+      if (elapsedSinceMove > 70) {
+        velocityRef.current = { vx: 0, vy: 0 };
+      } else {
+        const maxSpeed = 950;
+        const spd = Math.hypot(velocityRef.current.vx, velocityRef.current.vy);
+        if (spd > maxSpeed) {
+          velocityRef.current.vx = (velocityRef.current.vx / spd) * maxSpeed;
+          velocityRef.current.vy = (velocityRef.current.vy / spd) * maxSpeed;
+        }
+      }
+      dragRef.current = null;
+    }
+
+    isDraggingRef.current = false;
+    setIsDragging(false);
     ensureAnimationLoop();
   };
 
@@ -504,13 +596,13 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
     <div className="min-h-screen bg-[#EFE8D8] text-[#261B14]">
       {/* Top Editorial Header */}
       <header className="border-b border-[#261B14]/15 bg-[#EFE8D8]">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-5 lg:py-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-4 lg:py-6">
+          <div className="flex flex-col gap-3.5 lg:gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#9E2B25] mb-1.5">
+              <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#9E2B25] mb-1 sm:mb-1.5">
                 {isTh ? "04 • แผนที่ภูมิศาสตร์" : "04 • CARTOGRAPHIC SURVEY"}
               </p>
-              <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+              <div className="flex flex-wrap items-baseline gap-x-4 sm:gap-x-5 gap-y-1">
                 <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#261B14]">
                   {isTh ? "แผนที่แห่งโลซิเอร์" : "Atlas of Lausier"}
                 </h1>
@@ -520,13 +612,13 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
               </div>
             </div>
 
-            {/* Era Toggle & Filter Strip */}
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex border border-[#261B14]/25 bg-[#E4DAC4]">
+            {/* Era Toggle & Filter Strip (horizontal scroll on mobile, wrap on lg) */}
+            <div className="flex flex-col sm:flex-row sm:flex-wrap lg:items-center gap-2">
+              <div className="inline-flex w-fit border border-[#261B14]/25 bg-[#E4DAC4]">
                 <button
                   type="button"
                   onClick={() => setEra("634ap")}
-                  className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                  className={`px-3 py-2 lg:py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                     era === "634ap"
                       ? "bg-[#9E2B25] text-[#EFE8D8]"
                       : "text-[#261B14]/70 hover:text-[#261B14]"
@@ -537,7 +629,7 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
                 <button
                   type="button"
                   onClick={() => setEra("pre-partition")}
-                  className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] border-l border-[#261B14]/20 transition-colors cursor-pointer ${
+                  className={`px-3 py-2 lg:py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] border-l border-[#261B14]/20 transition-colors cursor-pointer ${
                     era === "pre-partition"
                       ? "bg-[#234232] text-[#EFE8D8]"
                       : "text-[#261B14]/70 hover:text-[#261B14]"
@@ -547,9 +639,9 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
                 </button>
               </div>
 
-              <span className="hidden sm:inline-block h-5 w-px bg-[#261B14]/20 mx-1" />
+              <span className="hidden lg:inline-block h-5 w-px bg-[#261B14]/20 mx-1" />
 
-              <div className="flex flex-wrap items-center gap-1">
+              <div className="flex flex-nowrap overflow-x-auto no-scrollbar lg:flex-wrap lg:overflow-visible items-center gap-1">
                 {filterButtons.map((btn) => {
                   const active = filter === btn.id;
                   return (
@@ -557,7 +649,7 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
                       key={btn.id}
                       type="button"
                       onClick={() => setFilter(btn.id)}
-                      className={`px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
+                      className={`shrink-0 px-2.5 py-2 lg:py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
                         active
                           ? "bg-[#234232] text-[#EFE8D8] border-[#234232]"
                           : "bg-transparent text-[#261B14]/75 border-[#261B14]/20 hover:border-[#261B14]/50 hover:text-[#261B14]"
@@ -574,22 +666,24 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
       </header>
 
       {/* Main Split Cartographic Workspace */}
-      <main className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-5">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_370px] gap-6 items-start">
+      <main className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8 py-4 lg:py-5">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_370px] gap-4 lg:gap-6 items-start">
           {/* LEFT: Antique Copperplate Map Plate */}
-          <section className="border border-[#261B14]/25 bg-[#E4DAC4] p-2 sm:p-3">
+          <section className="border border-[#261B14]/25 bg-[#E4DAC4] p-1.5 sm:p-3">
             <div className="relative border border-[#261B14]/45 bg-[#EAE1CD] overflow-hidden">
               {/* Top plate strip */}
-              <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#261B14]/20 bg-[#E4DAC4]/80 font-mono text-[10px] uppercase tracking-[0.18em] text-[#261B14]/70">
-                <span>
+              <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#261B14]/20 bg-[#E4DAC4]/80 font-mono text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] text-[#261B14]/70">
+                <span className="truncate">
                   {isTh
-                    ? "แผ่นที่ ๐๑ • ทวีปโลซิเอร์และเลบเบรล (ร่างภูมิศาสตร์)"
-                    : "PLATE I • LAUSIER & LEBBREL (PROVISIONAL SURVEY)"}
+                    ? "แผ่นที่ ๐๑ • โลซิเอร์และเลบเบรล"
+                    : "PLATE I • LAUSIER & LEBBREL"}
                 </span>
-                <span ref={zoomReadoutRef}>100%</span>
+                <span ref={zoomReadoutRef} className="shrink-0 ml-2">
+                  100%
+                </span>
               </div>
 
-              {/* Interactive SVG Canvas */}
+              {/* Interactive SVG Canvas (taller viewport on mobile, exact 10:7 on desktop) */}
               <div
                 ref={viewportRef}
                 onPointerDown={handlePointerDown}
@@ -597,38 +691,38 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
                 style={{ ["--pin-scale" as string]: "1" }}
-                className={`relative w-full aspect-[10/7] select-none touch-none overflow-hidden overscroll-contain ${
+                className={`relative w-full h-[52dvh] min-h-[330px] sm:h-[58dvh] lg:h-auto lg:aspect-[10/7] select-none touch-none overflow-hidden overscroll-contain ${
                   isDragging ? "cursor-grabbing" : "cursor-grab"
                 }`}
               >
-                {/* Floating Zoom Controls */}
+                {/* Floating Zoom Controls (larger tap targets on mobile) */}
                 <div
                   data-map-control="true"
-                  className="absolute top-3 right-3 z-20 flex flex-col border border-[#261B14]/30 bg-[#EFE8D8]/95"
+                  className="absolute top-2.5 right-2.5 lg:top-3 lg:right-3 z-20 flex flex-col border border-[#261B14]/30 bg-[#EFE8D8]/95"
                 >
                   <button
                     type="button"
                     onClick={() => handleZoomBy(1.28)}
                     aria-label="Zoom in"
-                    className="p-2 text-[#261B14] hover:bg-[#234232] hover:text-[#EFE8D8] transition-colors cursor-pointer"
+                    className="p-2.5 lg:p-2 text-[#261B14] hover:bg-[#234232] hover:text-[#EFE8D8] transition-colors cursor-pointer"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleZoomBy(1 / 1.28)}
                     aria-label="Zoom out"
-                    className="p-2 border-t border-[#261B14]/20 text-[#261B14] hover:bg-[#234232] hover:text-[#EFE8D8] transition-colors cursor-pointer"
+                    className="p-2.5 lg:p-2 border-t border-[#261B14]/20 text-[#261B14] hover:bg-[#234232] hover:text-[#EFE8D8] transition-colors cursor-pointer"
                   >
-                    <Minus className="h-3.5 w-3.5" />
+                    <Minus className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={handleResetView}
                     aria-label="Reset view"
-                    className="p-2 border-t border-[#261B14]/20 text-[#261B14] hover:bg-[#9E2B25] hover:text-[#EFE8D8] transition-colors cursor-pointer"
+                    className="p-2.5 lg:p-2 border-t border-[#261B14]/20 text-[#261B14] hover:bg-[#9E2B25] hover:text-[#EFE8D8] transition-colors cursor-pointer"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
+                    <RotateCcw className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
                   </button>
                 </div>
 
@@ -1158,6 +1252,28 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
                 </svg>
               </div>
 
+              {/* Mobile Quick-Jump Location Rail (one-thumb access right below map) */}
+              <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-1.5 px-2.5 py-2 border-t border-[#261B14]/20 bg-[#EFE8D8] lg:hidden">
+                {filteredLocations.map((loc) => {
+                  const active = loc.slug === selectedLocation?.slug;
+                  const thMeta = LOCATION_TH[loc.slug];
+                  return (
+                    <button
+                      key={`mob-${loc.slug}`}
+                      type="button"
+                      onClick={() => focusOnLocation(loc)}
+                      className={`shrink-0 px-3 py-1.5 font-serif text-sm border transition-colors ${
+                        active
+                          ? "bg-[#234232] text-[#EFE8D8] border-[#234232]"
+                          : "bg-[#E4DAC4]/70 text-[#261B14] border-[#261B14]/20"
+                      }`}
+                    >
+                      {isTh ? thMeta?.name ?? loc.name : loc.name}
+                    </button>
+                  );
+                })}
+              </div>
+
               {/* Bottom Legend Strip */}
               <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 border-t border-[#261B14]/20 bg-[#E4DAC4]/80 font-mono text-[10px] uppercase tracking-[0.14em] text-[#261B14]/75">
                 <div className="flex flex-wrap items-center gap-4">
@@ -1270,8 +1386,8 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
               </div>
             )}
 
-            {/* Gazetteer Directory List */}
-            <div className="bg-[#E4DAC4]/50">
+            {/* Gazetteer Directory List (Desktop sidebar; mobile uses quick-jump rail above) */}
+            <div className="hidden lg:block bg-[#E4DAC4]/50">
               <div className="flex items-center justify-between px-5 py-2.5 border-b border-[#261B14]/15">
                 <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#261B14]/70">
                   <Compass className="h-3 w-3 text-[#9E2B25]" />

@@ -28,15 +28,15 @@ export function Navbar() {
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
-          className={`group flex items-center border-r border-ink/15 px-5 sm:px-6 transition-colors ${
+          className={`group flex min-w-0 items-center border-r border-ink/15 px-3 sm:px-6 transition-colors ${
             pathname === "/" ? "bg-paper/80" : "hover:bg-paper"
           }`}
         >
-          <span className="flex items-baseline gap-2 leading-none">
-            <span className="font-editorial text-xl font-bold tracking-[0.12em] text-ink uppercase">
+          <span className="flex items-baseline gap-1.5 sm:gap-2 leading-none truncate">
+            <span className="font-editorial text-base sm:text-xl font-bold tracking-[0.1em] sm:tracking-[0.12em] text-ink uppercase">
               LAUSIER
             </span>
-            <span className="font-editorial text-base italic text-vermilion">
+            <span className="font-editorial text-sm sm:text-base italic text-vermilion truncate">
               {copy.brandSubtitle}
             </span>
           </span>
@@ -77,7 +77,7 @@ export function Navbar() {
         </nav>
 
         {/* Right Controls: Mekhia Style Toggle + EN / TH Toggle + Mobile Trigger */}
-        <div className="flex items-stretch border-l border-ink/15">
+        <div className="flex shrink-0 items-stretch border-l border-ink/15">
           {/* 1-click 3-mode Mekhia Script Style Toggle: Handwritten Italic -> Handwritten -> Modern Crisp */}
           <button
             type="button"
@@ -96,7 +96,7 @@ export function Navbar() {
                 : "Mekhia: Modern Crisp Vector (click to cycle)"
             }
             aria-label={`Mekhia script style: ${scriptStyle}. Click to switch.`}
-            className="flex items-center justify-center border-r border-ink/15 px-3.5 text-ink transition-colors hover:bg-paper hover:text-vermilion"
+            className="flex items-center justify-center border-r border-ink/15 px-2.5 sm:px-3.5 text-ink transition-colors hover:bg-paper hover:text-vermilion"
           >
             {scriptStyle === "handwritten-italic" ? (
               <Feather className="h-4 w-4" />
@@ -116,7 +116,7 @@ export function Navbar() {
               type="button"
               onClick={() => setLocale("en")}
               aria-pressed={locale === "en"}
-              className={`px-3.5 transition-colors ${
+              className={`px-2.5 sm:px-3.5 transition-colors ${
                 locale === "en"
                   ? "bg-vermilion text-bone"
                   : "bg-bone text-ink-muted hover:bg-paper hover:text-ink"
@@ -128,7 +128,7 @@ export function Navbar() {
               type="button"
               onClick={() => setLocale("th")}
               aria-pressed={locale === "th"}
-              className={`px-3.5 transition-colors ${
+              className={`px-2.5 sm:px-3.5 transition-colors ${
                 locale === "th"
                   ? "bg-vermilion text-bone"
                   : "bg-bone text-ink-muted hover:bg-paper hover:text-ink"
@@ -141,7 +141,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="flex items-center justify-center border-l border-ink/15 px-4 text-ink hover:bg-paper lg:hidden"
+            className="flex items-center justify-center border-l border-ink/15 px-3.5 sm:px-4 text-ink hover:bg-paper lg:hidden"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
           >
@@ -150,46 +150,53 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer + Tap-Outside Backdrop */}
       {mobileOpen && (
-        <nav
-          className="border-t border-ink/20 bg-bone lg:hidden"
-          aria-label="Mobile"
-        >
-          <ul className="divide-y divide-ink/12">
-            {navItems.map(({ num, href, label }) => {
-              const isActive =
-                href === "/" ? pathname === "/" : pathname.startsWith(href);
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center justify-between px-5 py-3.5 text-xs font-medium uppercase tracking-[0.16em] ${
-                      isActive
-                        ? "bg-ink text-bone"
-                        : "text-ink hover:bg-paper"
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <span
-                        className={`font-mono text-[11px] ${
-                          isActive ? "text-vermilion" : "text-ink-muted"
-                        }`}
-                      >
-                        {num}
+        <>
+          <div
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 top-14 z-30 bg-ink/40 lg:hidden"
+            aria-hidden="true"
+          />
+          <nav
+            className="relative z-40 border-t border-ink/20 bg-bone shadow-lg lg:hidden"
+            aria-label="Mobile"
+          >
+            <ul className="divide-y divide-ink/12">
+              {navItems.map(({ num, href, label }) => {
+                const isActive =
+                  href === "/" ? pathname === "/" : pathname.startsWith(href);
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex min-h-[48px] items-center justify-between px-5 py-3.5 text-xs font-medium uppercase tracking-[0.16em] active:bg-paper ${
+                        isActive
+                          ? "bg-forest text-bone"
+                          : "text-ink hover:bg-paper"
+                      }`}
+                    >
+                      <span className="flex items-center gap-3">
+                        <span
+                          className={`font-mono text-[11px] ${
+                            isActive ? "text-vermilion" : "text-ink-muted"
+                          }`}
+                        >
+                          {num}
+                        </span>
+                        <span>{label}</span>
                       </span>
-                      <span>{label}</span>
-                    </span>
-                    {isActive && (
-                      <span className="h-2 w-2 bg-vermilion" aria-hidden="true" />
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+                      {isActive && (
+                        <span className="h-2 w-2 bg-vermilion" aria-hidden="true" />
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </>
       )}
     </header>
   );

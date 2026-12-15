@@ -146,19 +146,23 @@ export function LausierCompassPlate() {
     targetRef.current = shortestAngle(angleRef.current, deg);
   };
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const aimFromClientPoint = (clientX: number, clientY: number) => {
     const dial = dialRef.current;
     if (!dial) return;
     const rect = dial.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const dx = e.clientX - cx;
-    const dy = e.clientY - cy;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
     const targetDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
     aimToward(targetDeg);
   };
 
-  const handleMouseLeave = () => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    aimFromClientPoint(e.clientX, e.clientY);
+  };
+
+  const handlePointerLeave = () => {
     aimToward(active.angle);
   };
 
@@ -169,7 +173,7 @@ export function LausierCompassPlate() {
   };
 
   return (
-    <div className="relative my-6 flex min-h-[380px] flex-1 flex-col items-center justify-between overflow-hidden border border-ink/30 bg-forest-deep p-7 text-bone sm:min-h-[450px] sm:p-8">
+    <div className="relative my-4 sm:my-6 flex min-h-[340px] flex-1 flex-col items-center justify-between overflow-hidden border border-ink/30 bg-forest-deep p-5 text-bone sm:min-h-[450px] sm:p-8">
       {/* Corner Registration Marks */}
       <span className="pointer-events-none absolute left-3 top-3 h-4 w-4 border-l border-t border-bone/40" />
       <span className="pointer-events-none absolute right-3 top-3 h-4 w-4 border-r border-t border-bone/40" />
@@ -188,7 +192,7 @@ export function LausierCompassPlate() {
         <button
           type="button"
           onClick={() => handleSelect("N")}
-          className={`absolute -top-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center justify-center transition-all ${
+          className={`absolute -top-7 sm:-top-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center justify-center p-2 -m-2 sm:p-0 sm:m-0 transition-all ${
             selected === "N"
               ? "scale-110 text-vermilion"
               : "text-bone/65 hover:text-bone"
@@ -208,7 +212,7 @@ export function LausierCompassPlate() {
         <button
           type="button"
           onClick={() => handleSelect("E")}
-          className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-9 z-20 flex flex-col items-center justify-center transition-all ${
+          className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-7 sm:translate-x-9 z-20 flex flex-col items-center justify-center p-2 -m-2 sm:p-0 sm:m-0 transition-all ${
             selected === "E"
               ? "scale-110 text-vermilion"
               : "text-bone/65 hover:text-bone"
@@ -228,7 +232,7 @@ export function LausierCompassPlate() {
         <button
           type="button"
           onClick={() => handleSelect("S")}
-          className={`absolute -bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center justify-center transition-all ${
+          className={`absolute -bottom-7 sm:-bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center justify-center p-2 -m-2 sm:p-0 sm:m-0 transition-all ${
             selected === "S"
               ? "scale-110 text-vermilion"
               : "text-bone/65 hover:text-bone"
@@ -248,7 +252,7 @@ export function LausierCompassPlate() {
         <button
           type="button"
           onClick={() => handleSelect("W")}
-          className={`absolute left-0 top-1/2 -translate-y-1/2 -translate-x-9 z-20 flex flex-col items-center justify-center transition-all ${
+          className={`absolute left-0 top-1/2 -translate-y-1/2 -translate-x-7 sm:-translate-x-9 z-20 flex flex-col items-center justify-center p-2 -m-2 sm:p-0 sm:m-0 transition-all ${
             selected === "W"
               ? "scale-110 text-vermilion"
               : "text-bone/65 hover:text-bone"
@@ -268,10 +272,10 @@ export function LausierCompassPlate() {
         {/* Compass Dial Container */}
         <div
           ref={dialRef}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
           onClick={() => handleSelect("center")}
-          className="relative h-48 w-48 cursor-crosshair sm:h-56 sm:w-56"
+          className="relative h-44 w-44 cursor-crosshair touch-none sm:h-56 sm:w-56"
           role="img"
           aria-label="Interactive compass of Lausier"
         >
