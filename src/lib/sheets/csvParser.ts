@@ -125,40 +125,49 @@ export function parseLexiconCsv(csvText: string): LexiconEntry[] {
   if (rows.length < 2) return [];
 
   const headers = rows[0].map((h) => h.trim().toLowerCase());
-  const colIndex = (name: string) => headers.indexOf(name);
-
-  const getCell = (row: string[], name: string): string => {
-    const idx = colIndex(name);
-    if (idx < 0 || idx >= row.length) return "";
-    return row[idx].trim();
+  const getCell = (row: string[], ...names: string[]): string => {
+    for (const name of names) {
+      const idx = headers.indexOf(name);
+      if (idx >= 0 && idx < row.length) {
+        const val = row[idx].trim();
+        if (val.length > 0) return val;
+      }
+    }
+    return "";
   };
 
   const entries: LexiconEntry[] = [];
 
   for (let r = 1; r < rows.length; r++) {
     const row = rows[r];
-    const headword = getCell(row, "headword");
-    const definitionEn = getCell(row, "definition_en");
+    const headword = getCell(row, "headword", "word", "vreyan");
+    const definitionEn = getCell(
+      row,
+      "definition_en",
+      "definition",
+      "meaning",
+      "english"
+    );
     if (!headword || !definitionEn) continue;
 
     const rawSlug = getCell(row, "slug");
     const slug = rawSlug ? slugifyVreyan(rawSlug) : slugifyVreyan(headword);
     const ipa = getCell(row, "ipa") || "[]";
-    const rawPos = getCell(row, "pos").toLowerCase();
+    const rawPos = getCell(row, "pos", "part_of_speech").toLowerCase();
     const pos = (VALID_POS.has(rawPos) ? rawPos : "n.") as PartOfSpeech;
     const register = getCell(row, "register") || undefined;
 
     const definitions = splitPipeDefinitions(definitionEn, register);
-    const definitionTh = getCell(row, "definition_th");
+    const definitionTh = getCell(row, "definition_th", "meaning_th", "thai");
     const definitions_th = definitionTh
       ? splitPipeDefinitions(definitionTh, register)
       : undefined;
 
-    const etymology = getCell(row, "etymology_en") || null;
+    const etymology = getCell(row, "etymology_en", "etymology") || null;
     const etymology_th = getCell(row, "etymology_th") || null;
 
-    const exVreyan = getCell(row, "example_vreyan");
-    const exGloss = getCell(row, "example_gloss");
+    const exVreyan = getCell(row, "example_vreyan", "example");
+    const exGloss = getCell(row, "example_gloss", "gloss");
     const exEn = getCell(row, "example_en");
     const exTh = getCell(row, "example_th") || null;
 

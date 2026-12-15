@@ -18,19 +18,36 @@ async function fetchLexiconFromGoogleSheet(
   csvUrl: string
 ): Promise<LexiconEntry[] | null> {
   try {
-    const res = await fetch(csvUrl, { next: { revalidate: 60 } });
+    const isDev = process.env.NODE_ENV === "development";
+    const res = await fetch(csvUrl, {
+      redirect: "follow",
+      ...(isDev ? { cache: "no-store" as const } : { next: { revalidate: 60 } }),
+    });
     if (!res.ok) {
       console.warn(
-        `Google Sheet lexicon fetch returned HTTP ${res.status}; falling back to local lexicon.json.`
+        `[Lexicon] Google Sheet returned HTTP ${res.status}; falling back to local lexicon.json.`
       );
       return null;
     }
     const csvText = await res.text();
+    if (csvText.trimStart().startsWith("<!DOCTYPE") || csvText.trimStart().startsWith("<html")) {
+      console.warn(
+        "[Lexicon] Google Sheet URL returned HTML instead of CSV (check Publish to Web -> CSV); falling back to local lexicon.json."
+      );
+      return null;
+    }
     const parsed = parseLexiconCsv(csvText);
-    return parsed.length > 0 ? parsed : null;
+    if (parsed.length === 0) {
+      console.warn(
+        "[Lexicon] Google Sheet CSV parsed 0 entries (check header row: headword, definition_en); falling back to local lexicon.json."
+      );
+      return null;
+    }
+    console.log(`[Lexicon] Synced ${parsed.length} entries live from Google Sheets.`);
+    return parsed;
   } catch (err) {
     console.warn(
-      "Google Sheet lexicon fetch failed; falling back to local lexicon.json.",
+      "[Lexicon] Google Sheet fetch failed; falling back to local lexicon.json.",
       err
     );
     return null;
