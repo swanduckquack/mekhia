@@ -118,6 +118,54 @@ async function synthesizeWithGoogle(
   return new Uint8Array(Buffer.from(json.audioContent, "base64"));
 }
 
+async function synthesizeWithElevenLabs(
+  ipa: string,
+  fallbackText: string
+): Promise<Uint8Array> {
+  const apiKey = process.env.ELEVENLABS_API_KEY!;
+  // Built-in premade voice "Sarah" (available on all free accounts); override via ELEVENLABS_VOICE_ID
+  const voiceId = process.env.ELEVENLABS_VOICE_ID || "EXAVITQu4vr4xnSDxMaL";
+  // eleven_flash_v2 supports <phoneme alphabet="ipa"> SSML and uses 0.5 credits/char
+  const modelId = process.env.ELEVENLABS_MODEL_ID || "eleven_flash_v2";
+
+  const text = `<phoneme alphabet="ipa" ph="${escapeXml(ipa)}">${escapeXml(
+    fallbackText
+  )}</phoneme>`;
+
+  const res = await fetch(
+    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(
+      voiceId
+    )}`,
+    {
+      method: "POST",
+      headers: {
+        "xi-api-key": apiKey,
+        "Content-Type": "application/json",
+        Accept: "audio/mpeg",
+      },
+      body: JSON.stringify({
+        text,
+        model_id: modelId,
+        voice_settings: {
+          stability: 0.65,
+          similarity_boost: 0.75,
+          speed: 0.9,
+        },
+      }),
+      signal: AbortSignal.timeout(12000),
+    }
+  );
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(
+      `ElevenLabs TTS HTTP ${res.status}: ${errText.slice(0, 200)}`
+    );
+  }
+
+  return new Uint8Array(await res.arrayBuffer());
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const rawIpa = searchParams.get("ipa") ?? "";
@@ -133,21 +181,26 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  const hasElevenLabs = Boolean(process.env.ELEVENLABS_API_KEY?.trim());
   const hasAzure = Boolean(process.env.AZURE_SPEECH_KEY?.trim());
   const hasGoogle = Boolean(process.env.GOOGLE_TTS_API_KEY?.trim());
 
-  if (!hasAzure && !hasGoogle) {
+  if (!hasElevenLabs && !hasAzure && !hasGoogle) {
     return NextResponse.json(
       {
         configured: false,
         error:
-          "TTS provider not configured. Set AZURE_SPEECH_KEY (+ AZURE_SPEECH_REGION) or GOOGLE_TTS_API_KEY.",
+          "TTS provider not configured. Set ELEVENLABS_API_KEY, AZURE_SPEECH_KEY, or GOOGLE_TTS_API_KEY.",
       },
       { status: 503 }
     );
   }
 
-  const provider = hasAzure ? "azure" : "google";
+  const provider = hasElevenLabs
+    ? "elevenlabs"
+    : hasAzure
+    ? "azure"
+    : "google";
   const cacheKey = `${provider}:${ipa}`;
   const cached = audioCache.get(cacheKey);
   if (cached) {
@@ -162,7 +215,9 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const audioBytes = hasAzure
+    const audioBytes = hasElevenLabs
+      ? await synthesizeWithElevenLabs(ipa, fallbackText)
+      : hasAzure
       ? await synthesizeWithAzure(ipa, fallbackText)
       : await synthesizeWithGoogle(ipa, fallbackText);
 

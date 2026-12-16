@@ -139,7 +139,7 @@ export function AudioPronunciationButton({
         }
         title={
           status === "unconfigured"
-            ? "Add AZURE_SPEECH_KEY or GOOGLE_TTS_API_KEY to .env.local / Vercel"
+            ? "Add ELEVENLABS_API_KEY, AZURE_SPEECH_KEY, or GOOGLE_TTS_API_KEY to .env.local / Vercel"
             : !canPlay
             ? copy.dictionary.audioSoon
             : `${copy.dictionary.listen}: ${headword}`
