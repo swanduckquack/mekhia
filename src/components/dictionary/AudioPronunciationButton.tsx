@@ -4,9 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Loader2, Volume2 } from "lucide-react";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { getUiCopy } from "@/lib/i18n/ui";
-
-// Client-side cache of synthesized blob URLs so replays are instant (0ms)
-const clientAudioCache = new Map<string, string>();
+import { synthesizeVreyanIpaBlobUrl } from "@/lib/audio/espeakPlayer";
 
 interface AudioPronunciationButtonProps {
   audioUrl: string | null;
@@ -33,9 +31,9 @@ export function AudioPronunciationButton({
   const copy = getUiCopy(locale);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [status, setStatus] = useState<
-    "idle" | "loading" | "playing" | "unconfigured" | "error"
-  >("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "playing" | "error">(
+    "idle"
+  );
 
   const canPlay = Boolean(audioUrl) || hasUsableIpa(ipa);
 
@@ -64,7 +62,7 @@ export function AudioPronunciationButton({
     e.stopPropagation();
     if (!canPlay || status === "loading") return;
 
-    // 1. Direct custom audio URL takes priority
+    // 1. Custom human recording URL from Google Sheets takes priority
     if (audioUrl) {
       playUrl(audioUrl);
       return;
@@ -72,32 +70,14 @@ export function AudioPronunciationButton({
 
     if (!ipa) return;
 
-    // 2. Check client-side blob cache
-    const cacheKey = `${ipa}|${headword}`;
-    const cachedUrl = clientAudioCache.get(cacheKey);
-    if (cachedUrl) {
-      playUrl(cachedUrl);
-      return;
-    }
-
-    // 3. Synthesize via /api/tts (SSML IPA)
+    // 2. Client-side literal-IPA synthesis via eSpeak (zero API keys, instant cache)
     setStatus("loading");
     try {
-      const url = `/api/tts?ipa=${encodeURIComponent(ipa)}&text=${encodeURIComponent(
-        headword
-      )}`;
-      const res = await fetch(url);
-      if (res.status === 503) {
-        setStatus("unconfigured");
-        return;
-      }
-      if (!res.ok) {
+      const blobUrl = await synthesizeVreyanIpaBlobUrl(ipa);
+      if (!blobUrl) {
         setStatus("error");
         return;
       }
-      const blob = await res.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      clientAudioCache.set(cacheKey, blobUrl);
       playUrl(blobUrl);
     } catch {
       setStatus("error");
@@ -120,10 +100,6 @@ export function AudioPronunciationButton({
       ? isTh
         ? "กำลังเล่น"
         : "Playing"
-      : status === "unconfigured"
-      ? isTh
-        ? "ต้องตั้งค่าคีย์ TTS"
-        : "Set TTS Key"
       : copy.dictionary.listen;
 
   return (
@@ -137,13 +113,7 @@ export function AudioPronunciationButton({
             ? `${copy.dictionary.audioSoon} (${headword})`
             : `${copy.dictionary.listen} ${headword}`
         }
-        title={
-          status === "unconfigured"
-            ? "Add ELEVENLABS_API_KEY, AZURE_SPEECH_KEY, or GOOGLE_TTS_API_KEY to .env.local / Vercel"
-            : !canPlay
-            ? copy.dictionary.audioSoon
-            : `${copy.dictionary.listen}: ${headword}`
-        }
+        title={!canPlay ? copy.dictionary.audioSoon : `${copy.dictionary.listen}: ${headword}`}
         className={`inline-flex items-center gap-1.5 border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${buttonStyle}`}
       >
         {status === "loading" ? (

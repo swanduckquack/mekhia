@@ -118,6 +118,38 @@ async function synthesizeWithGoogle(
   return new Uint8Array(Buffer.from(json.audioContent, "base64"));
 }
 
+/**
+ * ElevenLabs eleven_flash_v2 is English-trained and expects clean IPA
+ * without syllable dots, wrapped per-word (not across multi-word strings),
+ * with high stability so short 1-word clips don't hallucinate extra noise.
+ */
+function buildElevenLabsSsml(ipa: string, fallbackText: string): string {
+  const cleanedIpa = ipa
+    .replace(/\./g, "")
+    .replace(/χ/g, "x")
+    .replace(/ɾ/g, "r");
+
+  const ipaWords = cleanedIpa.split(/\s+/).filter(Boolean);
+  const textWords = fallbackText.split(/\s+/).filter(Boolean);
+
+  if (ipaWords.length === 1) {
+    return `<phoneme alphabet="ipa" ph="${escapeXml(ipaWords[0])}">${escapeXml(
+      fallbackText
+    )}</phoneme>.`;
+  }
+
+  return (
+    ipaWords
+      .map((ph, idx) => {
+        const word = textWords[idx] ?? ph;
+        return `<phoneme alphabet="ipa" ph="${escapeXml(ph)}">${escapeXml(
+          word
+        )}</phoneme>`;
+      })
+      .join(" ") + "."
+  );
+}
+
 async function synthesizeWithElevenLabs(
   ipa: string,
   fallbackText: string
@@ -128,9 +160,7 @@ async function synthesizeWithElevenLabs(
   // eleven_flash_v2 supports <phoneme alphabet="ipa"> SSML and uses 0.5 credits/char
   const modelId = process.env.ELEVENLABS_MODEL_ID || "eleven_flash_v2";
 
-  const text = `<phoneme alphabet="ipa" ph="${escapeXml(ipa)}">${escapeXml(
-    fallbackText
-  )}</phoneme>`;
+  const text = buildElevenLabsSsml(ipa, fallbackText);
 
   const res = await fetch(
     `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(
@@ -147,9 +177,10 @@ async function synthesizeWithElevenLabs(
         text,
         model_id: modelId,
         voice_settings: {
-          stability: 0.65,
-          similarity_boost: 0.75,
-          speed: 0.9,
+          stability: 0.9,
+          similarity_boost: 0.8,
+          style: 0,
+          speed: 0.88,
         },
       }),
       signal: AbortSignal.timeout(12000),
@@ -197,7 +228,7 @@ export async function GET(req: NextRequest) {
   }
 
   const provider = hasElevenLabs
-    ? "elevenlabs"
+    ? "elevenlabs-v2"
     : hasAzure
     ? "azure"
     : "google";
