@@ -264,7 +264,9 @@ export function LexiconDrawer({
                       id="drawer-headword"
                       className="font-editorial text-4xl font-bold tracking-tight text-ink"
                     >
-                      {entry.headword}
+                      {locale === "th" && entry.headword_th
+                        ? entry.headword_th
+                        : entry.headword}
                     </h2>
                     <span className="border border-vermilion bg-vermilion px-2.5 py-0.5 font-mono text-[11px] font-semibold text-bone">
                       {entry.pos}
@@ -408,7 +410,11 @@ export function LexiconDrawer({
                                 }`}
                               >
                                 <span className="font-medium">
-                                  {linked ? linked.headword : targetSlug}
+                                  {linked
+                                    ? locale === "th" && linked.headword_th
+                                      ? linked.headword_th
+                                      : linked.headword
+                                    : targetSlug}
                                 </span>
                                 {linked && (
                                   <span className="font-mono text-[10px] opacity-65">
@@ -443,7 +449,11 @@ export function LexiconDrawer({
                                 onClick={() => onSelectSlug(targetSlug)}
                                 className="inline-flex items-center gap-1.5 border border-ink/20 bg-paper/60 px-3 py-1.5 text-xs text-ink-soft transition-colors hover:border-forest hover:bg-forest hover:text-bone"
                               >
-                                <span className="font-medium">{linked.headword}</span>
+                                <span className="font-medium">
+                                  {locale === "th" && linked.headword_th
+                                    ? linked.headword_th
+                                    : linked.headword}
+                                </span>
                                 <span className="font-mono text-[10px] opacity-65">
                                   {linked.pos}
                                 </span>

@@ -34,6 +34,7 @@ export interface LexiconEntry {
   id: string;
   slug: string;
   headword: string;
+  headword_th?: string | null;
   ipa: string;
   pos: PartOfSpeech;
   definitions: LexiconDefinition[];

@@ -142,13 +142,27 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
       const th = lexiconTh[entry.slug];
       const hwLower = entry.headword.toLowerCase();
       const hwCompact = normalizeForSearch(entry.headword);
+      const hwThLower = entry.headword_th?.toLowerCase() ?? "";
+      const hwThCompact = entry.headword_th ? normalizeForSearch(entry.headword_th) : "";
 
       let score = 0;
-      if (hwLower === lowerQuery || hwCompact === compactQuery) {
+      if (
+        hwLower === lowerQuery ||
+        hwCompact === compactQuery ||
+        (hwThLower && (hwThLower === lowerQuery || hwThCompact === compactQuery))
+      ) {
         score = 100;
-      } else if (hwLower.startsWith(lowerQuery) || hwCompact.startsWith(compactQuery)) {
+      } else if (
+        hwLower.startsWith(lowerQuery) ||
+        hwCompact.startsWith(compactQuery) ||
+        (hwThLower && (hwThLower.startsWith(lowerQuery) || hwThCompact.startsWith(compactQuery)))
+      ) {
         score = 80;
-      } else if (hwLower.includes(lowerQuery) || hwCompact.includes(compactQuery)) {
+      } else if (
+        hwLower.includes(lowerQuery) ||
+        hwCompact.includes(compactQuery) ||
+        (hwThLower && (hwThLower.includes(lowerQuery) || hwThCompact.includes(compactQuery)))
+      ) {
         score = 60;
       } else if (entry.definitions.some((d) => d.text.toLowerCase().includes(lowerQuery))) {
         score = 45;
@@ -415,7 +429,9 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                       {/* Headword */}
                       <div className="flex items-center justify-between gap-2 md:col-span-2 md:block">
                         <span className="font-editorial text-xl font-bold text-ink group-hover:text-vermilion transition-colors">
-                          {entry.headword}
+                          {locale === "th" && entry.headword_th
+                            ? entry.headword_th
+                            : entry.headword}
                         </span>
                         <span className="shrink-0 border border-ink/25 bg-paper px-2 py-0.5 font-mono text-[10px] font-semibold text-ink md:hidden">
                           {entry.pos}

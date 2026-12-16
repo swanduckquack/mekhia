@@ -141,6 +141,7 @@ export function parseLexiconCsv(csvText: string): LexiconEntry[] {
   for (let r = 1; r < rows.length; r++) {
     const row = rows[r];
     const headword = getCell(row, "headword", "word", "vreyan");
+    const headword_th = getCell(row, "headword_th", "word_th", "vreyan_th") || null;
     const definitionEn = getCell(
       row,
       "definition_en",
@@ -195,6 +196,7 @@ export function parseLexiconCsv(csvText: string): LexiconEntry[] {
       id: `sheet-${slug}`,
       slug,
       headword,
+      ...(headword_th ? { headword_th } : {}),
       ipa,
       pos,
       definitions,
