@@ -218,12 +218,12 @@ function vreyanIpaToMultilingualText(ipa: string): string {
         while (i < syl.length) {
           const two = syl.slice(i, i + 2);
           if (two === "eɪ") {
-            out += "ei";
+            out += "ey"; // "ey" -> /eɪ/ (avoids German "ei" = /aɪ/ "eye")
             i += 2;
             continue;
           }
           if (two === "oʊ") {
-            out += "ou";
+            out += "oh"; // "oh" -> /oʊ/ "boat" (avoids English "out" = /aʊt/ "about")
             i += 2;
             continue;
           }
@@ -411,7 +411,7 @@ export async function GET(req: NextRequest) {
     : process.env.GOOGLE_TTS_VOICE || "en-US-Wavenet-F";
 
   const provider = hasElevenLabs
-    ? `elevenlabs-multi-v4-${voiceGender}`
+    ? `elevenlabs-multi-v5-${voiceGender}`
     : hasAzure
     ? "azure"
     : "google";
