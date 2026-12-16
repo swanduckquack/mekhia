@@ -30,6 +30,66 @@ interface LexiconDrawerProps {
   onSelectSlug: (slug: string) => void;
 }
 
+const ORIGIN_LABELS: Record<
+  string,
+  { en: string; th: string; tipEn?: string; tipTh?: string }
+> = {
+  "old merr": {
+    en: "Old Merr · Archaic",
+    th: "เสียงเมอร์โบราณ",
+    tipEn: "Preserves archaic Old Merr phonology (x, rr, or kh)",
+    tipTh: "คงหน่วยเสียงโบราณจากภาษาเมอร์ (x, rr หรือ kh)",
+  },
+  archaic: {
+    en: "Archaic Phonology",
+    th: "หน่วยเสียงโบราณ",
+    tipEn: "Preserves archaic Old Merr / Kudul phonology",
+    tipTh: "คงหน่วยเสียงโบราณจากภาษาเมอร์หรือคูดุล",
+  },
+  merr: {
+    en: "Merr · Archaic",
+    th: "เสียงเมอร์",
+  },
+  kudul: {
+    en: "Kudul · Archaic",
+    th: "เสียงคูดุลโบราณ",
+    tipEn: "Preserves ancient Kudul phonology",
+    tipTh: "คงหน่วยเสียงโบราณจากภาษาคูดุล",
+  },
+  "proto-kudul": {
+    en: "Kudul · Archaic",
+    th: "เสียงคูดุลโบราณ",
+  },
+  "kudul / old merr": {
+    en: "Kudul · Old Merr",
+    th: "คูดุล · เมอร์โบราณ",
+  },
+  deshan: {
+    en: "Deshan Loan",
+    th: "คำยืมเดชาน",
+  },
+  chestein: {
+    en: "Chestein Loan",
+    th: "คำยืมเชสไตน์",
+  },
+  afrana: {
+    en: "Afrana Loan",
+    th: "คำยืมอาฟรานา",
+  },
+};
+
+function getOriginDisplay(origin: string, locale: "en" | "th") {
+  const key = origin.trim().toLowerCase();
+  const mapped = ORIGIN_LABELS[key];
+  if (mapped) {
+    return {
+      label: locale === "th" ? mapped.th : mapped.en,
+      tooltip: locale === "th" ? mapped.tipTh : mapped.tipEn,
+    };
+  }
+  return { label: origin, tooltip: undefined };
+}
+
 export function LexiconDrawer({
   entry,
   entryMap,
@@ -199,7 +259,7 @@ export function LexiconDrawer({
                       <MekhiaScript text={entry.headword} ipa={entry.ipa} size="lg" />
                     </div>
 
-                  <div className="mt-4 flex flex-wrap items-baseline gap-3">
+                  <div className="mt-4 flex flex-wrap items-baseline gap-2.5">
                     <h2
                       id="drawer-headword"
                       className="font-editorial text-4xl font-bold tracking-tight text-ink"
@@ -209,6 +269,17 @@ export function LexiconDrawer({
                     <span className="border border-vermilion bg-vermilion px-2.5 py-0.5 font-mono text-[11px] font-semibold text-bone">
                       {entry.pos}
                     </span>
+                    {entry.origin && (() => {
+                      const originInfo = getOriginDisplay(entry.origin, locale);
+                      return (
+                        <span
+                          title={originInfo.tooltip}
+                          className="border border-brass/50 bg-bone px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-brass"
+                        >
+                          {originInfo.label}
+                        </span>
+                      );
+                    })()}
                   </div>
 
                     {/* 2. IPA + Audio Stub */}

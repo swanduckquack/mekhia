@@ -40,6 +40,7 @@ export interface LexiconEntry {
   definitions_th?: LexiconDefinition[];
   literal?: string | null;
   literal_th?: string | null;
+  origin?: string | null;
   etymology: string | null;
   etymology_th?: string | null;
   example: LexiconExample | null;

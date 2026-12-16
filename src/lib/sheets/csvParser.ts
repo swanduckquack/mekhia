@@ -166,6 +166,7 @@ export function parseLexiconCsv(csvText: string): LexiconEntry[] {
     const literal =
       getCell(row, "literal_en", "literal", "lit_en", "lit") || null;
     const literal_th = getCell(row, "literal_th", "lit_th") || null;
+    const origin = getCell(row, "origin", "lineage", "source_lang") || null;
 
     const etymology = getCell(row, "etymology_en", "etymology") || null;
     const etymology_th = getCell(row, "etymology_th") || null;
@@ -200,6 +201,7 @@ export function parseLexiconCsv(csvText: string): LexiconEntry[] {
       ...(definitions_th ? { definitions_th } : {}),
       ...(literal ? { literal } : {}),
       ...(literal_th ? { literal_th } : {}),
+      ...(origin ? { origin } : {}),
       etymology,
       ...(etymology_th ? { etymology_th } : {}),
       example,

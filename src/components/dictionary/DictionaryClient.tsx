@@ -168,6 +168,7 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
         ) {
           score = 30;
         } else if (
+          (entry.origin?.toLowerCase().includes(lowerQuery) ?? false) ||
           (entry.etymology?.toLowerCase().includes(lowerQuery) ?? false) ||
           (entry.etymology_th?.toLowerCase().includes(lowerQuery) ?? false) ||
           (th?.etymology.toLowerCase().includes(lowerQuery) ?? false)
