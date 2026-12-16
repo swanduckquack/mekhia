@@ -9,7 +9,7 @@ import {
   ArrowUpRight,
   BookOpen,
   ChevronDown,
-  GraduationCap,
+  // GraduationCap,
   ScrollText,
 } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
@@ -18,7 +18,7 @@ import {
   RibbonBookmark,
   WaxSealMark,
 } from "@/components/common/VintageCraft";
-import { StudyDesk } from "@/components/grammar/StudyDesk";
+// import { StudyDesk } from "@/components/grammar/StudyDesk";
 import { TypologySection } from "@/components/grammar/TypologySection";
 import { PhonologySection } from "@/components/grammar/PhonologySection";
 import { OrthographySection } from "@/components/grammar/OrthographySection";
@@ -26,13 +26,13 @@ import { PronounsAndNpSection } from "@/components/grammar/PronounsAndNpSection"
 import { VerbsAndClauseSection } from "@/components/grammar/VerbsAndClauseSection";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { getUiCopy } from "@/lib/i18n/ui";
-import type { LexiconEntry } from "@/types/database";
+// import type { LexiconEntry } from "@/types/database";
 import type { GrammarReferenceData } from "@/types/grammar";
 
 interface GrammarManualClientProps {
   dataEn: GrammarReferenceData;
   dataTh: GrammarReferenceData;
-  entries: LexiconEntry[];
+  // entries?: LexiconEntry[];
 }
 
 const ROMAN_NUMERALS = ["I", "II", "III", "IV", "V"];
@@ -41,7 +41,6 @@ const THAI_NUMERALS = ["๑", "๒", "๓", "๔", "๕"];
 export function GrammarManualClient({
   dataEn,
   dataTh,
-  entries,
 }: GrammarManualClientProps) {
   const { locale } = useLocale();
   const isTh = locale === "th";
@@ -50,7 +49,7 @@ export function GrammarManualClient({
   const prefersReducedMotion = useReducedMotion();
 
   const sections = copy.grammar.sections;
-  const [workspace, setWorkspace] = useState<"reference" | "study">("reference");
+  // const [workspace, setWorkspace] = useState<"reference" | "study">("reference");
   const [viewMode, setViewMode] = useState<"folio" | "all">("folio");
   const [activeId, setActiveId] = useState<string>(sections[0].id);
   const [turnDirection, setTurnDirection] = useState<1 | -1>(1);
@@ -121,7 +120,7 @@ export function GrammarManualClient({
 
   // Subtle keyboard arrow turning in Folio mode (ignores inputs/textareas)
   useEffect(() => {
-    if (workspace !== "reference" || viewMode !== "folio") return;
+    if (viewMode !== "folio") return;
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -183,7 +182,7 @@ export function GrammarManualClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start md:self-end">
-            {/* Primary Workspace Switch: Reference vs Study Desk */}
+            {/* Study Desk temporarily disabled — uncomment to re-enable
             <div className="inline-flex border border-ink/30 bg-paper">
               <button
                 type="button"
@@ -210,36 +209,35 @@ export function GrammarManualClient({
                 <span>{isTh ? "โต๊ะฝึกฝน" : "Study Desk"}</span>
               </button>
             </div>
+            */}
 
-            {/* Folio Pages vs View All Toggle (only in Reference workspace) */}
-            {workspace === "reference" && (
-              <div className="inline-flex border border-ink/25 bg-paper">
-                <button
-                  type="button"
-                  onClick={() => setViewMode("folio")}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-                    viewMode === "folio"
-                      ? "bg-forest text-bone"
-                      : "text-ink-muted hover:text-ink"
-                  }`}
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  <span>{isTh ? "ทีละบท" : "Folio"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("all")}
-                  className={`inline-flex items-center gap-1.5 border-l border-ink/20 px-3 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-                    viewMode === "all"
-                      ? "bg-forest text-bone"
-                      : "text-ink-muted hover:text-ink"
-                  }`}
-                >
-                  <ScrollText className="h-3.5 w-3.5" />
-                  <span>{isTh ? "ทั้งหมด" : "View All"}</span>
-                </button>
-              </div>
-            )}
+            {/* Folio Pages vs View All Toggle */}
+            <div className="inline-flex border border-ink/25 bg-paper">
+              <button
+                type="button"
+                onClick={() => setViewMode("folio")}
+                className={`inline-flex items-center gap-1.5 px-3 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                  viewMode === "folio"
+                    ? "bg-forest text-bone"
+                    : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>{isTh ? "ทีละบท" : "Folio"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("all")}
+                className={`inline-flex items-center gap-1.5 border-l border-ink/20 px-3 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                  viewMode === "all"
+                    ? "bg-forest text-bone"
+                    : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                <ScrollText className="h-3.5 w-3.5" />
+                <span>{isTh ? "ทั้งหมด" : "View All"}</span>
+              </button>
+            </div>
 
             <Link
               href="/dictionary"
@@ -252,10 +250,9 @@ export function GrammarManualClient({
         </div>
       </header>
 
-      {workspace === "study" ? (
-        <StudyDesk entries={entries} />
-      ) : (
-      <>
+      {/* Study Desk temporarily disabled:
+      {workspace === "study" ? <StudyDesk entries={entries} /> : (...)}
+      */}
       {/* Mobile Collapsible Index Bar (flush under h-14 navbar) */}
       <div className="sticky top-14 z-30 -mx-4 mt-4 border-y border-ink/25 bg-bone/95 backdrop-blur-xs px-4 py-2 sm:mx-0 sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0 lg:hidden">
         <button
@@ -499,8 +496,6 @@ export function GrammarManualClient({
           )}
         </div>
       </div>
-      </>
-      )}
     </div>
   );
 }

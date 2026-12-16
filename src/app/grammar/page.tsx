@@ -1,25 +1,22 @@
 import grammarEnData from "@/data/grammar.json";
 import grammarThData from "@/data/grammar-th.json";
 import { GrammarManualClient } from "@/components/grammar/GrammarManualClient";
-import { getAllLexiconEntries } from "@/lib/repositories/lexiconRepo";
+// import { getAllLexiconEntries } from "@/lib/repositories/lexiconRepo";
 import type { GrammarReferenceData } from "@/types/grammar";
 
 export const metadata = {
-  title: "Grammar & Study Desk | The Lausier Compendium",
+  title: "Grammar & Mekhia Reference | The Lausier Compendium",
   description:
-    "Interactive descriptive grammar of Modern Vreyan, Mekhia abugida reference, flashcards, script drills, and sentence practice.",
+    "Interactive descriptive grammar of Modern Vreyan: Kudul genealogy, IPA phonology, Mekhia abugida rules, sociolinguistic pronouns, noun phrases, and verbal morphology.",
 };
 
-export const revalidate = 60;
-
-export default async function GrammarPage() {
-  const entries = await getAllLexiconEntries();
+export default function GrammarPage() {
+  // const entries = await getAllLexiconEntries();
 
   return (
     <GrammarManualClient
       dataEn={grammarEnData as GrammarReferenceData}
       dataTh={grammarThData as GrammarReferenceData}
-      entries={entries}
     />
   );
 }

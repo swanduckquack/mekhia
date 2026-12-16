@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
+import { AudioPronunciationButton } from "@/components/dictionary/AudioPronunciationButton";
 import {
   BrassCornerBrackets,
   WaxSealMark,
@@ -713,6 +714,14 @@ export function StudyDesk({ entries }: StudyDeskProps) {
                       <p className="font-ipa text-xs text-brass-soft mt-0.5">
                         {currentCard.ipa} · {currentCard.pos}
                       </p>
+                      <div className="mt-3">
+                        <AudioPronunciationButton
+                          audioUrl={currentCard.audio_url}
+                          headword={currentCard.headword}
+                          ipa={currentCard.ipa}
+                          variant="dark"
+                        />
+                      </div>
 
                       <div className="mt-4 w-full border-t border-bone/15 pt-4">
                         <p className="text-base sm:text-lg font-medium text-bone">

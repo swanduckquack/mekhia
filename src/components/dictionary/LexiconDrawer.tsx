@@ -292,6 +292,7 @@ export function LexiconDrawer({
                       <AudioPronunciationButton
                         audioUrl={entry.audio_url}
                         headword={entry.headword}
+                        ipa={entry.ipa}
                       />
                     </div>
 
