@@ -1,8 +1,87 @@
+import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 
-// In-memory server cache so repeated requests never re-bill the TTS API
+// In-memory server cache (Layer 1) — backed by permanent Supabase Storage (Layer 2)
 const MAX_CACHE_ENTRIES = 500;
 const audioCache = new Map<string, Uint8Array>();
+
+function getSupabaseStorageConfig() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const bucket = process.env.SUPABASE_TTS_BUCKET?.trim() || "tts-cache";
+  if (!url || !serviceKey) return null;
+  return { url, serviceKey, bucket };
+}
+
+function buildStorageObjectPath(
+  provider: string,
+  voiceGender: string,
+  voiceId: string,
+  ipa: string
+): string {
+  const digest = createHash("sha256")
+    .update(`${provider}|${voiceGender}|${voiceId}|${ipa}`)
+    .digest("hex")
+    .slice(0, 20);
+  return `${voiceGender}/${digest}.mp3`;
+}
+
+async function readFromSupabaseCache(
+  objectPath: string
+): Promise<Uint8Array | null> {
+  const cfg = getSupabaseStorageConfig();
+  if (!cfg) return null;
+  try {
+    const res = await fetch(
+      `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${objectPath}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${cfg.serviceKey}`,
+          apikey: cfg.serviceKey,
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(4000),
+      }
+    );
+    if (!res.ok) return null;
+    return new Uint8Array(await res.arrayBuffer());
+  } catch {
+    return null;
+  }
+}
+
+async function writeToSupabaseCache(
+  objectPath: string,
+  audioBytes: Uint8Array
+): Promise<void> {
+  const cfg = getSupabaseStorageConfig();
+  if (!cfg) return;
+  try {
+    const res = await fetch(
+      `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${objectPath}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${cfg.serviceKey}`,
+          apikey: cfg.serviceKey,
+          "Content-Type": "audio/mpeg",
+          "x-upsert": "true",
+        },
+        body: Buffer.from(audioBytes),
+        signal: AbortSignal.timeout(6000),
+      }
+    );
+    if (!res.ok) {
+      const err = await res.text().catch(() => "");
+      console.warn(
+        `[/api/tts] Supabase cache upload failed (${res.status}): ${err.slice(0, 160)}`
+      );
+    }
+  } catch (err) {
+    console.warn("[/api/tts] Supabase cache upload error:", err);
+  }
+}
 
 function escapeXml(value: string): string {
   return value
@@ -319,24 +398,59 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  const activeVoiceId = hasElevenLabs
+    ? voiceGender === "female"
+      ? process.env.ELEVENLABS_VOICE_ID_FEMALE?.trim() ||
+        process.env.ELEVENLABS_VOICE_ID?.trim() ||
+        "pFZP5JQG7iQjIQuC4Bku"
+      : process.env.ELEVENLABS_VOICE_ID_MALE?.trim() ||
+        process.env.ELEVENLABS_VOICE_ID?.trim() ||
+        "JBFqnCBsd6RMkjVDRZzb"
+    : hasAzure
+    ? process.env.AZURE_SPEECH_VOICE || "de-DE-SeraphinaMultilingualNeural"
+    : process.env.GOOGLE_TTS_VOICE || "en-US-Wavenet-F";
+
   const provider = hasElevenLabs
     ? `elevenlabs-multi-v4-${voiceGender}`
     : hasAzure
     ? "azure"
     : "google";
-  const cacheKey = `${provider}:${ipa}`;
-  const cached = audioCache.get(cacheKey);
-  if (cached) {
-    return new NextResponse(Buffer.from(cached), {
+  const cacheKey = `${provider}:${activeVoiceId}:${ipa}`;
+
+  // Layer 1: In-memory cache (0ms)
+  const memCached = audioCache.get(cacheKey);
+  if (memCached) {
+    return new NextResponse(Buffer.from(memCached), {
       status: 200,
       headers: {
         "Content-Type": "audio/mpeg",
         "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
-        "X-TTS-Cache": "HIT",
+        "X-TTS-Cache": "MEMORY-HIT",
       },
     });
   }
 
+  // Layer 2: Permanent Supabase Storage cache (0 TTS credits forever)
+  const storagePath = buildStorageObjectPath(
+    provider,
+    voiceGender,
+    activeVoiceId,
+    ipa
+  );
+  const storageCached = await readFromSupabaseCache(storagePath);
+  if (storageCached) {
+    setCachedAudio(cacheKey, storageCached);
+    return new NextResponse(Buffer.from(storageCached), {
+      status: 200,
+      headers: {
+        "Content-Type": "audio/mpeg",
+        "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
+        "X-TTS-Cache": "SUPABASE-HIT",
+      },
+    });
+  }
+
+  // Layer 3: Synthesize once, then persist permanently to Supabase Storage + memory
   try {
     const audioBytes = hasElevenLabs
       ? await synthesizeWithElevenLabs(ipa, fallbackText, voiceGender)
@@ -345,6 +459,7 @@ export async function GET(req: NextRequest) {
       : await synthesizeWithGoogle(ipa, fallbackText);
 
     setCachedAudio(cacheKey, audioBytes);
+    await writeToSupabaseCache(storagePath, audioBytes);
 
     return new NextResponse(Buffer.from(audioBytes), {
       status: 200,
