@@ -284,3 +284,4 @@ export const UI_COPY = {
 export function getUiCopy(locale: Locale) {
   return UI_COPY[locale];
 }
+
