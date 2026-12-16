@@ -615,12 +615,12 @@ export function StudyDesk({ entries }: StudyDeskProps) {
                       : { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
                   }
                   style={{ transformStyle: "preserve-3d" }}
-                  className="relative min-h-[300px] sm:min-h-[340px] w-full"
+                  className="relative grid w-full"
                 >
                   {/* FRONT FACE */}
                   <div
                     style={{ backfaceVisibility: "hidden" }}
-                    className="absolute inset-0 flex flex-col justify-between border border-ink/30 bg-bone p-6 sm:p-8 shadow-sm"
+                    className="col-start-1 row-start-1 relative flex min-h-[300px] sm:min-h-[340px] flex-col justify-between border border-ink/30 bg-bone p-6 sm:p-8 shadow-sm"
                   >
                     <BrassCornerBrackets size="sm" />
                     <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
@@ -691,7 +691,7 @@ export function StudyDesk({ entries }: StudyDeskProps) {
                       backfaceVisibility: "hidden",
                       transform: "rotateY(180deg)",
                     }}
-                    className="absolute inset-0 flex flex-col justify-between border border-ink/35 bg-forest-deep p-6 sm:p-8 text-bone shadow-sm"
+                    className="col-start-1 row-start-1 relative flex min-h-[300px] sm:min-h-[340px] flex-col justify-between border border-ink/35 bg-forest-deep p-6 sm:p-8 text-bone shadow-sm"
                   >
                     <BrassCornerBrackets size="sm" />
                     <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-bone/65">
@@ -806,13 +806,13 @@ export function StudyDesk({ entries }: StudyDeskProps) {
           </div>
 
           {/* Mekhia Specimen Prompt Plate */}
-          <div className="relative border border-ink/30 bg-forest-deep p-8 text-center text-bone">
+          <div className="relative border border-ink/30 bg-forest-deep px-6 py-9 sm:px-8 sm:py-10 text-center text-bone">
             <BrassCornerBrackets size="sm" />
-            <div className="flex justify-center py-4 text-bone">
+            <div className="flex justify-center overflow-x-auto no-scrollbar py-4 text-bone">
               <MekhiaScript
                 text={mekhiaQuestion.vreyan}
                 ipa={mekhiaQuestion.ipa}
-                size="hero"
+                size={mekhiaPoolMode === "words" ? "lg" : "hero"}
               />
             </div>
             {mekhiaSelected !== null && mekhiaQuestion.meaning && (

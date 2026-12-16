@@ -147,7 +147,7 @@ export const MekhiaScript = React.memo(function MekhiaScript({
       title={ipa ? `Mekhia: ${text} ${ipa}` : `Mekhia: ${text}`}
     >
       {chunks.map((chunk, chunkIdx) => {
-        const padX = 8;
+        const padX = 14;
 
         const computedCells = chunk.cells.map((cell) => {
           const isTopAOnY =
