@@ -119,35 +119,107 @@ async function synthesizeWithGoogle(
 }
 
 /**
- * ElevenLabs eleven_flash_v2 is English-trained and expects clean IPA
- * without syllable dots, wrapped per-word (not across multi-word strings),
- * with high stability so short 1-word clips don't hallucinate extra noise.
+ * Converts Vreyan IPA into clean Latin/Spanish-style phonetic respelling
+ * for ElevenLabs eleven_multilingual_v2 (which has pure Latin vowels,
+ * trilled rr vs tapped r, and Castilian jota /χ/).
  */
-function buildElevenLabsSsml(ipa: string, fallbackText: string): string {
-  const cleanedIpa = ipa
-    .replace(/\./g, "")
-    .replace(/χ/g, "x")
-    .replace(/ɾ/g, "r");
+function vreyanIpaToMultilingualText(ipa: string): string {
+  const words = ipa
+    .replace(/ː/g, ":")
+    .split(/\s+/)
+    .filter(Boolean);
 
-  const ipaWords = cleanedIpa.split(/\s+/).filter(Boolean);
-  const textWords = fallbackText.split(/\s+/).filter(Boolean);
-
-  if (ipaWords.length === 1) {
-    return `<phoneme alphabet="ipa" ph="${escapeXml(ipaWords[0])}">${escapeXml(
-      fallbackText
-    )}</phoneme>.`;
-  }
-
-  return (
-    ipaWords
-      .map((ph, idx) => {
-        const word = textWords[idx] ?? ph;
-        return `<phoneme alphabet="ipa" ph="${escapeXml(ph)}">${escapeXml(
-          word
-        )}</phoneme>`;
+  const spelledWords = words.map((word) => {
+    const syllables = word.split(".").filter(Boolean);
+    return syllables
+      .map((syl) => {
+        let out = "";
+        let i = 0;
+        while (i < syl.length) {
+          const two = syl.slice(i, i + 2);
+          if (two === "eɪ") {
+            out += "ei";
+            i += 2;
+            continue;
+          }
+          if (two === "oʊ") {
+            out += "ou";
+            i += 2;
+            continue;
+          }
+          const ch = syl[i];
+          switch (ch) {
+            case "ɑ":
+            case "a":
+              out += "a";
+              break;
+            case "ɛ":
+            case "e":
+              out += "e";
+              break;
+            case "ɔ":
+            case "o":
+              out += "o";
+              break;
+            case "i":
+            case "ɪ":
+              out += "i";
+              break;
+            case "u":
+            case "ʊ":
+              out += "u";
+              break;
+            case "ə":
+              out += "a";
+              break;
+            case ":":
+              // Subtle vowel lengthening by doubling the last vowel
+              if (out.length > 0 && /[aeiou]$/.test(out)) {
+                out += out[out.length - 1];
+              }
+              break;
+            case "χ":
+            case "x":
+              out += "j"; // Castilian jota /χ/
+              break;
+            case "r":
+              out += "rr"; // Trilled /r/
+              break;
+            case "ɾ":
+              out += "r"; // Single tap /ɾ/
+              break;
+            case "ð":
+              out += "dh";
+              break;
+            case "θ":
+              out += "th";
+              break;
+            case "ʃ":
+              out += "sh";
+              break;
+            case "ʒ":
+              out += "zh";
+              break;
+            case "ŋ":
+              out += "ng";
+              break;
+            case "j":
+            case "y":
+              out += "y";
+              break;
+            default:
+              if (/[a-z]/i.test(ch)) out += ch;
+              break;
+          }
+          i += 1;
+        }
+        return out;
       })
-      .join(" ") + "."
-  );
+      .filter(Boolean)
+      .join("-");
+  });
+
+  return spelledWords.filter(Boolean).join(" ") + ".";
 }
 
 async function synthesizeWithElevenLabs(
@@ -157,10 +229,10 @@ async function synthesizeWithElevenLabs(
   const apiKey = process.env.ELEVENLABS_API_KEY!;
   // Built-in premade voice "Sarah" (available on all free accounts); override via ELEVENLABS_VOICE_ID
   const voiceId = process.env.ELEVENLABS_VOICE_ID || "EXAVITQu4vr4xnSDxMaL";
-  // eleven_flash_v2 supports <phoneme alphabet="ipa"> SSML and uses 0.5 credits/char
-  const modelId = process.env.ELEVENLABS_MODEL_ID || "eleven_flash_v2";
+  // eleven_multilingual_v2 produces rich, natural human speech on Latin/Spanish phonetic respelling
+  const modelId = process.env.ELEVENLABS_MODEL_ID || "eleven_multilingual_v2";
 
-  const text = buildElevenLabsSsml(ipa, fallbackText);
+  const text = vreyanIpaToMultilingualText(ipa) || `${fallbackText}.`;
 
   const res = await fetch(
     `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(
@@ -177,9 +249,9 @@ async function synthesizeWithElevenLabs(
         text,
         model_id: modelId,
         voice_settings: {
-          stability: 0.9,
-          similarity_boost: 0.8,
-          style: 0,
+          stability: 0.75,
+          similarity_boost: 0.78,
+          style: 0.15,
           speed: 0.88,
         },
       }),
@@ -228,7 +300,7 @@ export async function GET(req: NextRequest) {
   }
 
   const provider = hasElevenLabs
-    ? "elevenlabs-v2"
+    ? "elevenlabs-multi-v2"
     : hasAzure
     ? "azure"
     : "google";

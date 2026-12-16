@@ -6,6 +6,9 @@ import { useLocale } from "@/lib/i18n/LocaleContext";
 import { getUiCopy } from "@/lib/i18n/ui";
 import { synthesizeVreyanIpaBlobUrl } from "@/lib/audio/espeakPlayer";
 
+// Client-side cache of synthesized blob URLs so replays are instant (0ms)
+const clientAudioCache = new Map<string, string>();
+
 interface AudioPronunciationButtonProps {
   audioUrl: string | null;
   headword: string;
@@ -70,15 +73,37 @@ export function AudioPronunciationButton({
 
     if (!ipa) return;
 
-    // 2. Client-side literal-IPA synthesis via eSpeak (zero API keys, instant cache)
+    const cacheKey = `multi-v3|${ipa}|${headword}`;
+    const cached = clientAudioCache.get(cacheKey);
+    if (cached) {
+      playUrl(cached);
+      return;
+    }
+
+    // 2. Try neural /api/tts (ElevenLabs multilingual v2 / Azure / Google)
     setStatus("loading");
     try {
-      const blobUrl = await synthesizeVreyanIpaBlobUrl(ipa);
-      if (!blobUrl) {
-        setStatus("error");
+      const res = await fetch(
+        `/api/tts?ipa=${encodeURIComponent(ipa)}&text=${encodeURIComponent(
+          headword
+        )}&v=3`
+      );
+      if (res.ok) {
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        clientAudioCache.set(cacheKey, blobUrl);
+        playUrl(blobUrl);
         return;
       }
-      playUrl(blobUrl);
+
+      // 3. Fallback to client-side eSpeak if no cloud TTS key is configured
+      const fallbackUrl = await synthesizeVreyanIpaBlobUrl(ipa);
+      if (fallbackUrl) {
+        clientAudioCache.set(cacheKey, fallbackUrl);
+        playUrl(fallbackUrl);
+        return;
+      }
+      setStatus("error");
     } catch {
       setStatus("error");
     }
