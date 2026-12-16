@@ -163,6 +163,10 @@ export function parseLexiconCsv(csvText: string): LexiconEntry[] {
       ? splitPipeDefinitions(definitionTh, register)
       : undefined;
 
+    const literal =
+      getCell(row, "literal_en", "literal", "lit_en", "lit") || null;
+    const literal_th = getCell(row, "literal_th", "lit_th") || null;
+
     const etymology = getCell(row, "etymology_en", "etymology") || null;
     const etymology_th = getCell(row, "etymology_th") || null;
 
@@ -194,6 +198,8 @@ export function parseLexiconCsv(csvText: string): LexiconEntry[] {
       pos,
       definitions,
       ...(definitions_th ? { definitions_th } : {}),
+      ...(literal ? { literal } : {}),
+      ...(literal_th ? { literal_th } : {}),
       etymology,
       ...(etymology_th ? { etymology_th } : {}),
       example,

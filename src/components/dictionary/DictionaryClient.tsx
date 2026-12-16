@@ -12,6 +12,7 @@ import type { LexiconDefinition, LexiconEntry, PartOfSpeech } from "@/types/data
 
 interface ThaiLexiconOverride {
   definitions: LexiconDefinition[];
+  literal?: string;
   etymology: string;
   exampleEn: string;
 }
@@ -155,6 +156,12 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
         const thDefs = entry.definitions_th ?? th?.definitions;
         if (thDefs?.some((d) => d.text.toLowerCase().includes(lowerQuery))) {
           score = 40;
+        } else if (
+          (entry.literal?.toLowerCase().includes(lowerQuery) ?? false) ||
+          (entry.literal_th?.toLowerCase().includes(lowerQuery) ?? false) ||
+          (th?.literal?.toLowerCase().includes(lowerQuery) ?? false)
+        ) {
+          score = 35;
         } else if (
           entry.ipa.toLowerCase().includes(lowerQuery) ||
           normalizeForSearch(entry.ipa).includes(compactQuery)
@@ -370,11 +377,12 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
           <div className="border border-ink/25 bg-bone">
             {/* Desktop Header */}
             <div className="hidden grid-cols-12 gap-4 border-b border-ink/25 bg-forest px-6 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-bone md:grid">
-              <div className="col-span-3">{copy.dictionary.colHeadword}</div>
+              <div className="col-span-2">{copy.dictionary.colHeadword}</div>
               <div className="col-span-2">{copy.dictionary.colScript}</div>
               <div className="col-span-2">{copy.dictionary.colIpa}</div>
               <div className="col-span-1">{copy.dictionary.colPos}</div>
-              <div className="col-span-4">{copy.dictionary.colDef}</div>
+              <div className="col-span-3">{copy.dictionary.colDef}</div>
+              <div className="col-span-2">{copy.dictionary.colLiteral}</div>
             </div>
 
             {/* Rows */}
@@ -384,11 +392,13 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                 const th = lexiconTh[entry.slug];
                 const defsEn = entry.definitions;
                 const defsTh = entry.definitions_th ?? th?.definitions ?? [];
-                const textEn = defsEn.map((d) => d.text).join("; ");
-                const textTh = defsTh.map((d) => d.text).join("; ");
-                const primaryText = locale === "th" && textTh ? textTh : textEn;
-                const secondaryText =
-                  locale === "th" ? (textTh ? textEn : "") : textTh;
+                const activeDefs =
+                  locale === "th" && defsTh.length > 0 ? defsTh : defsEn;
+                const meaningText = activeDefs.map((d) => d.text).join("; ");
+                const literalText =
+                  locale === "th"
+                    ? entry.literal_th ?? th?.literal ?? entry.literal ?? null
+                    : entry.literal ?? null;
 
                 return (
                   <li key={entry.slug}>
@@ -402,7 +412,7 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                       }`}
                     >
                       {/* Headword */}
-                      <div className="flex items-center justify-between gap-2 md:col-span-3 md:block">
+                      <div className="flex items-center justify-between gap-2 md:col-span-2 md:block">
                         <span className="font-editorial text-xl font-bold text-ink group-hover:text-vermilion transition-colors">
                           {entry.headword}
                         </span>
@@ -438,18 +448,36 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                         </span>
                       </div>
 
-                      {/* Bilingual Definition (always shows EN + TH when available) */}
-                      <div className="flex items-center justify-between gap-3 md:col-span-4">
+                      {/* Selected-Language Definition */}
+                      <div className="flex items-center justify-between gap-3 md:col-span-3 md:block">
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <p className="line-clamp-2 md:line-clamp-none md:truncate text-sm text-ink-soft">
-                            {primaryText || "—"}
+                            {meaningText || "—"}
                           </p>
-                          {secondaryText && (
-                            <p className="line-clamp-2 md:line-clamp-none md:truncate text-xs text-ink-muted">
-                              {secondaryText}
+                          {literalText && (
+                            <p className="text-xs italic text-brass md:hidden">
+                              <span className="font-mono not-italic text-[10px] uppercase tracking-[0.08em] text-ink-muted mr-1">
+                                {copy.dictionary.literalPrefix}
+                              </span>
+                              &ldquo;{literalText}&rdquo;
                             </p>
                           )}
                         </div>
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-vermilion md:hidden" />
+                      </div>
+
+                      {/* Desktop Literal ("lit.") Column */}
+                      <div className="hidden md:col-span-2 md:flex items-center justify-between gap-2">
+                        {literalText ? (
+                          <span className="truncate text-xs italic text-brass">
+                            <span className="font-mono not-italic text-[10px] text-ink-muted mr-1">
+                              {copy.dictionary.literalPrefix}
+                            </span>
+                            &ldquo;{literalText}&rdquo;
+                          </span>
+                        ) : (
+                          <span className="font-mono text-xs text-ink-muted/40">—</span>
+                        )}
                         <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-vermilion" />
                       </div>
                     </button>

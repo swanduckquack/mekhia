@@ -38,6 +38,8 @@ export interface LexiconEntry {
   pos: PartOfSpeech;
   definitions: LexiconDefinition[];
   definitions_th?: LexiconDefinition[];
+  literal?: string | null;
+  literal_th?: string | null;
   etymology: string | null;
   etymology_th?: string | null;
   example: LexiconExample | null;

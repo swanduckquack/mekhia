@@ -837,10 +837,12 @@
     "definitions": [
       {
         "num": 1,
-        "text": "Thank you; lit. 'I give [my] heart.'",
+        "text": "Thank you",
         "register": "Formal"
       }
     ],
+    "literal": "I give [my] heart",
+    "literal_th": "มอบหัวใจให้",
     "etymology": "Compound of A Zu ('heart') + Bikh ('to give'). Standard courteous gratitude in court and scholarly circles of Meres.",
     "example": {
       "vreyan": "Khrra Mi, A Zu Bikh.",
@@ -863,10 +865,12 @@
     "definitions": [
       {
         "num": 1,
-        "text": "You're welcome; lit. 'with heart.'",
+        "text": "You're welcome",
         "register": "Formal"
       }
     ],
+    "literal": "with heart",
+    "literal_th": "ด้วยหัวใจ",
     "etymology": "Compound of A Zu ('heart') + El ('with'). Traditional formal reply to A Zu Bikh.",
     "example": {
       "vreyan": "A Zu El, O In Sylas.",
