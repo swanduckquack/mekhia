@@ -6,6 +6,9 @@ import { useLocale } from "@/lib/i18n/LocaleContext";
 import { getUiCopy } from "@/lib/i18n/ui";
 import { synthesizeVreyanIpaBlobUrl } from "@/lib/audio/espeakPlayer";
 
+type VoiceGender = "male" | "female";
+
+const VOICE_STORAGE_KEY = "lausier-tts-voice";
 // Client-side cache of synthesized blob URLs so replays are instant (0ms)
 const clientAudioCache = new Map<string, string>();
 
@@ -34,11 +37,34 @@ export function AudioPronunciationButton({
   const copy = getUiCopy(locale);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [voice, setVoice] = useState<VoiceGender>("male");
   const [status, setStatus] = useState<"idle" | "loading" | "playing" | "error">(
     "idle"
   );
 
   const canPlay = Boolean(audioUrl) || hasUsableIpa(ipa);
+
+  // Restore saved voice preference
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(VOICE_STORAGE_KEY);
+      if (saved === "male" || saved === "female") {
+        setVoice(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleSelectVoice = (next: VoiceGender, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setVoice(next);
+    try {
+      window.localStorage.setItem(VOICE_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   // Stop playback if word changes
   useEffect(() => {
@@ -73,7 +99,7 @@ export function AudioPronunciationButton({
 
     if (!ipa) return;
 
-    const cacheKey = `multi-v3|${ipa}|${headword}`;
+    const cacheKey = `multi-v4|${voice}|${ipa}|${headword}`;
     const cached = clientAudioCache.get(cacheKey);
     if (cached) {
       playUrl(cached);
@@ -86,7 +112,7 @@ export function AudioPronunciationButton({
       const res = await fetch(
         `/api/tts?ipa=${encodeURIComponent(ipa)}&text=${encodeURIComponent(
           headword
-        )}&v=3`
+        )}&voice=${voice}&v=4`
       );
       if (res.ok) {
         const blob = await res.blob();
@@ -128,7 +154,7 @@ export function AudioPronunciationButton({
       : copy.dictionary.listen;
 
   return (
-    <div className="group relative inline-flex">
+    <div className="inline-flex items-stretch">
       <button
         type="button"
         onClick={handleClick}
@@ -138,7 +164,11 @@ export function AudioPronunciationButton({
             ? `${copy.dictionary.audioSoon} (${headword})`
             : `${copy.dictionary.listen} ${headword}`
         }
-        title={!canPlay ? copy.dictionary.audioSoon : `${copy.dictionary.listen}: ${headword}`}
+        title={
+          !canPlay
+            ? copy.dictionary.audioSoon
+            : `${copy.dictionary.listen}: ${headword}`
+        }
         className={`inline-flex items-center gap-1.5 border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${buttonStyle}`}
       >
         {status === "loading" ? (
@@ -148,6 +178,54 @@ export function AudioPronunciationButton({
         )}
         <span>{statusText}</span>
       </button>
+
+      {/* Compact Male / Female Voice Selector */}
+      {canPlay && !audioUrl && (
+        <div
+          role="group"
+          aria-label={isTh ? "เลือกเสียงผู้บรรยาย" : "Voice gender"}
+          className={`inline-flex border-y border-r font-mono text-[10px] font-semibold uppercase ${
+            isDark
+              ? "border-bone/30 divide-x divide-bone/20"
+              : "border-ink divide-x divide-ink/20"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={(e) => handleSelectVoice("male", e)}
+            aria-pressed={voice === "male"}
+            title={isTh ? "เสียงชาย" : "Male voice"}
+            className={`px-2 py-1 transition-colors cursor-pointer ${
+              voice === "male"
+                ? isDark
+                  ? "bg-bone text-ink"
+                  : "bg-forest text-bone"
+                : isDark
+                ? "text-bone/65 hover:text-bone"
+                : "bg-paper/60 text-ink-muted hover:text-ink"
+            }`}
+          >
+            {isTh ? "ช" : "M"}
+          </button>
+          <button
+            type="button"
+            onClick={(e) => handleSelectVoice("female", e)}
+            aria-pressed={voice === "female"}
+            title={isTh ? "เสียงหญิง" : "Female voice"}
+            className={`px-2 py-1 transition-colors cursor-pointer ${
+              voice === "female"
+                ? isDark
+                  ? "bg-bone text-ink"
+                  : "bg-forest text-bone"
+                : isDark
+                ? "text-bone/65 hover:text-bone"
+                : "bg-paper/60 text-ink-muted hover:text-ink"
+            }`}
+          >
+            {isTh ? "ญ" : "F"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

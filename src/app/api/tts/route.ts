@@ -130,8 +130,9 @@ function vreyanIpaToMultilingualText(ipa: string): string {
     .filter(Boolean);
 
   const spelledWords = words.map((word) => {
-    const syllables = word.split(".").filter(Boolean);
-    return syllables
+    const syllables = word
+      .split(".")
+      .filter(Boolean)
       .map((syl) => {
         let out = "";
         let i = 0;
@@ -180,7 +181,7 @@ function vreyanIpaToMultilingualText(ipa: string): string {
               break;
             case "χ":
             case "x":
-              out += "j"; // Castilian jota /χ/
+              out += "ch"; // German/Scottish ach-Laut /χ/ (never read as 'y')
               break;
             case "r":
               out += "rr"; // Trilled /r/
@@ -215,21 +216,38 @@ function vreyanIpaToMultilingualText(ipa: string): string {
         }
         return out;
       })
-      .filter(Boolean)
-      .join("-");
+      .filter(Boolean);
+
+    // Join syllables seamlessly EXCEPT when two vowels meet across a boundary
+    // (e.g. χɑ.i -> "cha i", not "chai"!).
+    return syllables.reduce((acc, syl) => {
+      if (!acc) return syl;
+      const vowelHiatus = /[aeiou]$/i.test(acc) && /^[aeiou]/i.test(syl);
+      return vowelHiatus ? `${acc} ${syl}` : `${acc}${syl}`;
+    }, "");
   });
 
   return spelledWords.filter(Boolean).join(" ") + ".";
 }
 
+type VoiceGender = "male" | "female";
+
 async function synthesizeWithElevenLabs(
   ipa: string,
-  fallbackText: string
+  fallbackText: string,
+  voiceGender: VoiceGender
 ): Promise<Uint8Array> {
   const apiKey = process.env.ELEVENLABS_API_KEY!;
-  // Built-in premade voice "Sarah" (available on all free accounts); override via ELEVENLABS_VOICE_ID
-  const voiceId = process.env.ELEVENLABS_VOICE_ID || "EXAVITQu4vr4xnSDxMaL";
-  // eleven_multilingual_v2 produces rich, natural human speech on Latin/Spanish phonetic respelling
+  // Supports separate Male & Female Voice IDs; falls back to ELEVENLABS_VOICE_ID or built-in George / Lily
+  const voiceId =
+    voiceGender === "female"
+      ? process.env.ELEVENLABS_VOICE_ID_FEMALE?.trim() ||
+        process.env.ELEVENLABS_VOICE_ID?.trim() ||
+        "pFZP5JQG7iQjIQuC4Bku"
+      : process.env.ELEVENLABS_VOICE_ID_MALE?.trim() ||
+        process.env.ELEVENLABS_VOICE_ID?.trim() ||
+        "JBFqnCBsd6RMkjVDRZzb";
+  // eleven_multilingual_v2 produces rich, natural human speech on Latin/German phonetic respelling
   const modelId = process.env.ELEVENLABS_MODEL_ID || "eleven_multilingual_v2";
 
   const text = vreyanIpaToMultilingualText(ipa) || `${fallbackText}.`;
@@ -273,6 +291,8 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const rawIpa = searchParams.get("ipa") ?? "";
   const rawText = searchParams.get("text") ?? "";
+  const voiceGender: VoiceGender =
+    searchParams.get("voice") === "female" ? "female" : "male";
 
   const ipa = normalizeIpaForSsml(rawIpa);
   const fallbackText = rawText.trim().slice(0, 80) || ipa;
@@ -300,7 +320,7 @@ export async function GET(req: NextRequest) {
   }
 
   const provider = hasElevenLabs
-    ? "elevenlabs-multi-v2"
+    ? `elevenlabs-multi-v4-${voiceGender}`
     : hasAzure
     ? "azure"
     : "google";
@@ -319,7 +339,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const audioBytes = hasElevenLabs
-      ? await synthesizeWithElevenLabs(ipa, fallbackText)
+      ? await synthesizeWithElevenLabs(ipa, fallbackText, voiceGender)
       : hasAzure
       ? await synthesizeWithAzure(ipa, fallbackText)
       : await synthesizeWithGoogle(ipa, fallbackText);
