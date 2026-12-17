@@ -149,6 +149,18 @@ export function AudioPronunciationButton({
 
   const handleReroll = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (!canPlay || status === "loading") return;
+    const voiceLabel = isTh
+      ? voice === "female"
+        ? "เสียงหญิง"
+        : "เสียงชาย"
+      : voice === "female"
+      ? "FEMALE"
+      : "MALE";
+    const msg = isTh
+      ? `สุ่มสร้าง${voiceLabel}ใหม่สำหรับ "${headword}" ใช่ไหม?\n(ระบบจะบันทึกทับ${voiceLabel}เดิมเท่านั้น)`
+      : `Reroll the ${voiceLabel} voice for "${headword}"?\n(Only the saved ${voiceLabel.toLowerCase()} audio will be overwritten.)`;
+    if (!window.confirm(msg)) return;
     void fetchAndPlay(true);
   };
 
