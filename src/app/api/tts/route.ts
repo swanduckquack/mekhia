@@ -252,12 +252,17 @@ function vreyanIpaToMultilingualText(ipa: string): string {
             case "ə":
               out += "a";
               break;
-            case ":":
-              // Subtle vowel lengthening by doubling the last vowel
-              if (out.length > 0 && /[aeiou]$/.test(out)) {
-                out += out[out.length - 1];
+            case ":": {
+              // Vreyan long vowel = stressed syllable. Mark it with a Spanish-style
+              // acute accent (tiú, rá) so the voice stresses the right syllable,
+              // instead of doubling the vowel ("tiuu") which it ignores.
+              const ACUTE: Record<string, string> = { a: "á", e: "é", i: "í", o: "ó", u: "ú" };
+              const idx = out.search(/[aeiou][^aeiou]*$/);
+              if (idx >= 0) {
+                out = out.slice(0, idx) + ACUTE[out[idx]] + out.slice(idx + 1);
               }
               break;
+            }
             case "χ":
             case "x":
               out += "ch"; // German/Scottish ach-Laut /χ/ (never read as 'y')
@@ -301,7 +306,7 @@ function vreyanIpaToMultilingualText(ipa: string): string {
     // (e.g. χɑ.i -> "cha i", not "chai"!).
     return syllables.reduce((acc, syl) => {
       if (!acc) return syl;
-      const vowelHiatus = /[aeiou]$/i.test(acc) && /^[aeiou]/i.test(syl);
+      const vowelHiatus = /[aeiouáéíóú]$/i.test(acc) && /^[aeiouáéíóú]/i.test(syl);
       return vowelHiatus ? `${acc} ${syl}` : `${acc}${syl}`;
     }, "");
   });
@@ -411,7 +416,7 @@ export async function GET(req: NextRequest) {
     : process.env.GOOGLE_TTS_VOICE || "en-US-Wavenet-F";
 
   const provider = hasElevenLabs
-    ? `elevenlabs-multi-v5-${voiceGender}`
+    ? `elevenlabs-multi-v6-${voiceGender}`
     : hasAzure
     ? "azure"
     : "google";
