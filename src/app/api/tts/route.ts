@@ -223,7 +223,7 @@ function vreyanIpaToMultilingualText(ipa: string): string {
             continue;
           }
           if (two === "oʊ") {
-            out += "oh"; // "oh" -> /oʊ/ "boat" (avoids English "out" = /aʊt/ "about")
+            out += "aw"; // "aw" -> open rounded vowel as requested for Vreyan oʊ
             i += 2;
             continue;
           }
@@ -265,7 +265,7 @@ function vreyanIpaToMultilingualText(ipa: string): string {
             }
             case "χ":
             case "x":
-              out += "ch"; // German/Scottish ach-Laut /χ/ (never read as 'y')
+              out += "kh"; // Guttural /χ/ (avoids "ch" being read as French "sh" or English "ch")
               break;
             case "r":
               out += "rr"; // Trilled /r/
@@ -432,7 +432,7 @@ export async function GET(req: NextRequest) {
     : process.env.GOOGLE_TTS_VOICE || "en-US-Wavenet-F";
 
   const provider = hasElevenLabs
-    ? `elevenlabs-multi-v6-${voiceGender}`
+    ? `elevenlabs-multi-v7-${voiceGender}`
     : hasAzure
     ? "azure"
     : "google";
