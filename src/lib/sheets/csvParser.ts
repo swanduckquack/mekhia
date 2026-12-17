@@ -191,6 +191,7 @@ export function parseLexiconCsv(csvText: string): LexiconEntry[] {
       : [];
 
     const audio_url = getCell(row, "audio_url") || null;
+    const tts_text = getCell(row, "tts_text", "pronounce", "say") || null;
 
     entries.push({
       id: `sheet-${slug}`,
@@ -210,6 +211,7 @@ export function parseLexiconCsv(csvText: string): LexiconEntry[] {
       ...(exTh ? { example_th: exTh } : {}),
       see_also,
       audio_url,
+      ...(tts_text ? { tts_text } : {}),
     });
   }
 

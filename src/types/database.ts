@@ -49,6 +49,8 @@ export interface LexiconEntry {
   see_also: string[];
   auto_related?: string[];
   audio_url: string | null;
+  /** Optional manual TTS respelling (sheet column "tts_text"), sent verbatim to the voice */
+  tts_text?: string | null;
 }
 
 export interface Character {

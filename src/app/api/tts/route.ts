@@ -316,10 +316,17 @@ function vreyanIpaToMultilingualText(ipa: string): string {
 
 type VoiceGender = "male" | "female";
 
+function envNumber(name: string, fallback: number): number {
+  const raw = process.env[name]?.trim();
+  const n = raw ? Number(raw) : NaN;
+  return Number.isFinite(n) ? n : fallback;
+}
+
 async function synthesizeWithElevenLabs(
   ipa: string,
   fallbackText: string,
-  voiceGender: VoiceGender
+  voiceGender: VoiceGender,
+  sayText: string
 ): Promise<Uint8Array> {
   const apiKey = process.env.ELEVENLABS_API_KEY!;
   // Supports separate Male & Female Voice IDs; falls back to ELEVENLABS_VOICE_ID or built-in George / Lily
@@ -334,7 +341,11 @@ async function synthesizeWithElevenLabs(
   // eleven_multilingual_v2 produces rich, natural human speech on Latin/German phonetic respelling
   const modelId = process.env.ELEVENLABS_MODEL_ID || "eleven_multilingual_v2";
 
-  const text = vreyanIpaToMultilingualText(ipa) || `${fallbackText}.`;
+  // Manual respelling from the sheet (tts_text) always wins over the auto IPA respelling
+  const text = sayText
+    ? /[.!?]$/.test(sayText) ? sayText : `${sayText}.`
+    : vreyanIpaToMultilingualText(ipa) || `${fallbackText}.`;
+  const g = voiceGender === "female" ? "FEMALE" : "MALE";
 
   const res = await fetch(
     `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(
@@ -350,11 +361,12 @@ async function synthesizeWithElevenLabs(
       body: JSON.stringify({
         text,
         model_id: modelId,
+        // All tunable via env, per gender (e.g. ELEVENLABS_STABILITY_MALE) or shared
         voice_settings: {
-          stability: 0.75,
-          similarity_boost: 0.78,
-          style: 0.15,
-          speed: 0.88,
+          stability: envNumber(`ELEVENLABS_STABILITY_${g}`, envNumber("ELEVENLABS_STABILITY", 0.75)),
+          similarity_boost: envNumber(`ELEVENLABS_SIMILARITY_${g}`, envNumber("ELEVENLABS_SIMILARITY", 0.78)),
+          style: envNumber(`ELEVENLABS_STYLE_${g}`, envNumber("ELEVENLABS_STYLE", 0.15)),
+          speed: envNumber(`ELEVENLABS_SPEED_${g}`, envNumber("ELEVENLABS_SPEED", 0.88)),
         },
       }),
       signal: AbortSignal.timeout(12000),
@@ -375,6 +387,7 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const rawIpa = searchParams.get("ipa") ?? "";
   const rawText = searchParams.get("text") ?? "";
+  const sayText = (searchParams.get("say") ?? "").trim().slice(0, 120);
   const voiceGender: VoiceGender =
     searchParams.get("voice") === "female" ? "female" : "male";
 
@@ -420,7 +433,14 @@ export async function GET(req: NextRequest) {
     : hasAzure
     ? "azure"
     : "google";
-  const cacheKey = `${provider}:${activeVoiceId}:${ipa}`;
+  const settingsSig = hasElevenLabs
+    ? ["STABILITY", "SIMILARITY", "STYLE", "SPEED"]
+        .map((k) => process.env[`ELEVENLABS_${k}_${voiceGender.toUpperCase()}`] ?? process.env[`ELEVENLABS_${k}`] ?? "")
+        .join(",") + `|${process.env.ELEVENLABS_MODEL_ID ?? ""}`
+    : "";
+  // Cache identity covers voice, settings and any manual respelling, so tweaks regenerate audio
+  const cacheIpa = `${ipa}|say=${sayText}|s=${settingsSig}`;
+  const cacheKey = `${provider}:${activeVoiceId}:${cacheIpa}`;
 
   // Layer 1: In-memory cache (0ms)
   const memCached = audioCache.get(cacheKey);
@@ -440,7 +460,7 @@ export async function GET(req: NextRequest) {
     provider,
     voiceGender,
     activeVoiceId,
-    ipa
+    cacheIpa
   );
   const storageCached = await readFromSupabaseCache(storagePath);
   if (storageCached) {
@@ -458,7 +478,7 @@ export async function GET(req: NextRequest) {
   // Layer 3: Synthesize once, then persist permanently to Supabase Storage + memory
   try {
     const audioBytes = hasElevenLabs
-      ? await synthesizeWithElevenLabs(ipa, fallbackText, voiceGender)
+      ? await synthesizeWithElevenLabs(ipa, fallbackText, voiceGender, sayText)
       : hasAzure
       ? await synthesizeWithAzure(ipa, fallbackText)
       : await synthesizeWithGoogle(ipa, fallbackText);

@@ -720,6 +720,7 @@ export function StudyDesk({ entries }: StudyDeskProps) {
                           audioUrl={currentCard.audio_url}
                           headword={currentCard.headword}
                           ipa={currentCard.ipa}
+                          ttsText={currentCard.tts_text}
                           variant="dark"
                         />
                       </div>

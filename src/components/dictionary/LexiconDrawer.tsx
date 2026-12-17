@@ -294,6 +294,7 @@ export function LexiconDrawer({
                         audioUrl={entry.audio_url}
                         headword={entry.headword}
                         ipa={entry.ipa}
+                        ttsText={entry.tts_text}
                       />
                     </div>
 

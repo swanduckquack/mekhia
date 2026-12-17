@@ -16,6 +16,8 @@ interface AudioPronunciationButtonProps {
   audioUrl: string | null;
   headword: string;
   ipa?: string;
+  /** Manual voice respelling (sheet column tts_text) */
+  ttsText?: string | null;
   /** Compact variant for dark flashcard plates */
   variant?: "light" | "dark";
 }
@@ -30,6 +32,7 @@ export function AudioPronunciationButton({
   audioUrl,
   headword,
   ipa,
+  ttsText,
   variant = "light",
 }: AudioPronunciationButtonProps) {
   const { locale } = useLocale();
@@ -99,7 +102,7 @@ export function AudioPronunciationButton({
 
     if (!ipa) return;
 
-    const cacheKey = `multi-v6|${voice}|${ipa}|${headword}`;
+    const cacheKey = `multi-v6|${voice}|${ipa}|${headword}|${ttsText ?? ""}`;
     const cached = clientAudioCache.get(cacheKey);
     if (cached) {
       playUrl(cached);
@@ -112,7 +115,9 @@ export function AudioPronunciationButton({
       const res = await fetch(
         `/api/tts?ipa=${encodeURIComponent(ipa)}&text=${encodeURIComponent(
           headword
-        )}&voice=${voice}&v=6`
+        )}&voice=${voice}&v=6${
+          ttsText ? `&say=${encodeURIComponent(ttsText)}` : ""
+        }`
       );
       if (res.ok) {
         const blob = await res.blob();
