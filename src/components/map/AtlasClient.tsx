@@ -607,7 +607,7 @@ export function AtlasClient({ locations, lexiconLinks }: AtlasClientProps) {
           <div className="flex flex-col gap-3.5 lg:gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#9E2B25] mb-1 sm:mb-1.5">
-                {isTh ? "04 • แผนที่ภูมิศาสตร์" : "04 • CARTOGRAPHIC SURVEY"}
+                {isTh ? "02 • แผนที่ภูมิศาสตร์" : "02 • CARTOGRAPHIC SURVEY"}
               </p>
               <div className="flex flex-wrap items-baseline gap-x-4 sm:gap-x-5 gap-y-1">
                 <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#261B14]">

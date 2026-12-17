@@ -19,6 +19,7 @@ import {
   WaxSealMark,
 } from "@/components/common/VintageCraft";
 import { useLocale } from "@/lib/i18n/LocaleContext";
+import { formatPos } from "@/lib/i18n/ui";
 import lexiconThData from "@/data/lexicon-th.json";
 import {
   GRAMMAR_DRILLS,
@@ -630,7 +631,7 @@ export function StudyDesk({ entries }: StudyDeskProps) {
                         {deckQueue.length}
                       </span>
                       <span className="border border-ink/20 bg-paper px-2 py-0.5 text-ink">
-                        {currentCard.pos}
+                        {formatPos(currentCard.pos, locale)}
                       </span>
                     </div>
 
@@ -712,7 +713,7 @@ export function StudyDesk({ entries }: StudyDeskProps) {
                         {getEntryHeadword(currentCard, locale)}
                       </p>
                       <p className="font-ipa text-xs text-brass-soft mt-0.5">
-                        {currentCard.ipa} · {currentCard.pos}
+                        {currentCard.ipa} · {formatPos(currentCard.pos, locale)}
                       </p>
                       <div className="mt-3">
                         <AudioPronunciationButton

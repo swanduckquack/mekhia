@@ -14,11 +14,11 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
-    { num: "01", href: "/dictionary", label: copy.nav.dictionary },
-    { num: "02", href: "/grammar", label: copy.nav.grammar },
+    { num: "01", href: "/history", label: copy.nav.history },
+    { num: "02", href: "/map", label: copy.nav.map },
     { num: "03", href: "/characters", label: copy.nav.characters },
-    { num: "04", href: "/map", label: copy.nav.map },
-    { num: "05", href: "/history", label: copy.nav.history },
+    { num: "04", href: "/dictionary", label: copy.nav.dictionary },
+    { num: "05", href: "/grammar", label: copy.nav.grammar },
   ];
 
   return (

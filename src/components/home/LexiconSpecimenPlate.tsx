@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, RefreshCw } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
 import { useLocale } from "@/lib/i18n/LocaleContext";
+import { formatPos } from "@/lib/i18n/ui";
 import lexiconThData from "@/data/lexicon-th.json";
 import type { LexiconDefinition, LexiconEntry } from "@/types/database";
 
@@ -89,7 +90,7 @@ export function LexiconSpecimenPlate({ entries }: LexiconSpecimenPlateProps) {
           NO. {String(specimenIdx + 1).padStart(3, "0")} / {entries.length}
         </span>
         <span className="bg-vermilion px-2 py-0.5 text-bone">
-          {specimen.pos}
+          {formatPos(specimen.pos, locale)}
         </span>
       </div>
 

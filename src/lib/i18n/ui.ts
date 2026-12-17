@@ -40,11 +40,11 @@ export const UI_COPY = {
       portals: [
         {
           num: "01",
-          href: "/characters",
-          title: "Characters",
-          vreyan: "Zan Zen",
-          subtitle: "Houses & Envoys",
-          description: "Key figures of Meres, Haranford, and Lausier.",
+          href: "/history",
+          title: "Chronicle",
+          vreyan: "I Rra Fu",
+          subtitle: "Timeline",
+          description: "From 2,000 BP to 634 AP.",
           live: false,
         },
         {
@@ -58,11 +58,11 @@ export const UI_COPY = {
         },
         {
           num: "03",
-          href: "/history",
-          title: "Chronicle",
-          vreyan: "I Rra Fu",
-          subtitle: "Timeline",
-          description: "From 2,000 BP to 634 AP.",
+          href: "/characters",
+          title: "Characters",
+          vreyan: "Zan Zen",
+          subtitle: "Houses & Envoys",
+          description: "Key figures of Meres, Haranford, and Lausier.",
           live: false,
         },
         {
@@ -77,12 +77,14 @@ export const UI_COPY = {
       ],
     },
     dictionary: {
-      kicker: "01 • MERES LEXICON",
+      kicker: "04 • MERES LEXICON",
       title: "Vreyan Dictionary",
       subtitle: "",
       indexedLabel: "ENTRIES",
       searchPlaceholder: "Search word, meaning (EN/TH), or IPA...",
       posLabel: "POS",
+      originLabel: "Origin",
+      registerLabel: "Register",
       reset: "Reset",
       emptyTitle: "No matching entries.",
       emptySub: "Try another term or clear filters.",
@@ -118,7 +120,7 @@ export const UI_COPY = {
       } as Record<string, string>,
     },
     grammar: {
-      kicker: "02 • GRAMMAR & SCRIPT",
+      kicker: "05 • GRAMMAR & SCRIPT",
       title: "Vreyan Grammar",
       subtitle: "",
       openLexicon: "Lexicon",
@@ -179,11 +181,11 @@ export const UI_COPY = {
       portals: [
         {
           num: "01",
-          href: "/characters",
-          title: "ตัวละคร",
-          vreyan: "Zan Zen",
-          subtitle: "ตระกูลและบุคคล",
-          description: "บุคคลสำคัญแห่งเมเรสและโลซิเอร์",
+          href: "/history",
+          title: "พงศาวดาร",
+          vreyan: "I Rra Fu",
+          subtitle: "ลำดับเวลา",
+          description: "ตั้งแต่ 2,000 BP ถึง 634 AP",
           live: false,
         },
         {
@@ -197,11 +199,11 @@ export const UI_COPY = {
         },
         {
           num: "03",
-          href: "/history",
-          title: "พงศาวดาร",
-          vreyan: "I Rra Fu",
-          subtitle: "ลำดับเวลา",
-          description: "ตั้งแต่ 2,000 BP ถึง 634 AP",
+          href: "/characters",
+          title: "ตัวละคร",
+          vreyan: "Zan Zen",
+          subtitle: "ตระกูลและบุคคล",
+          description: "บุคคลสำคัญแห่งเมเรสและโลซิเอร์",
           live: false,
         },
         {
@@ -216,12 +218,14 @@ export const UI_COPY = {
       ],
     },
     dictionary: {
-      kicker: "01 • พจนานุกรมเมเรส",
+      kicker: "04 • พจนานุกรมเมเรส",
       title: "พจนานุกรมวิเรยา",
       subtitle: "",
       indexedLabel: "คำศัพท์",
       searchPlaceholder: "ค้นหาคำศัพท์ ความหมาย (ไทย/อังกฤษ) หรือ IPA...",
       posLabel: "ชนิด",
+      originLabel: "รากศัพท์",
+      registerLabel: "ระดับภาษา",
       reset: "ล้าง",
       emptyTitle: "ไม่พบคำศัพท์",
       emptySub: "ลองเปลี่ยนคำค้นหาหรือล้างตัวกรอง",
@@ -257,7 +261,7 @@ export const UI_COPY = {
       } as Record<string, string>,
     },
     grammar: {
-      kicker: "02 • ไวยากรณ์และอักษร",
+      kicker: "05 • ไวยากรณ์และอักษร",
       title: "ไวยากรณ์วิเรยา",
       subtitle: "",
       openLexicon: "พจนานุกรม",
@@ -283,5 +287,45 @@ export const UI_COPY = {
 
 export function getUiCopy(locale: Locale) {
   return UI_COPY[locale];
+}
+
+const TH_POS_MAP: Record<string, string> = {
+  "n.": "น.",
+  "prop.n.": "น.วิสามัญ",
+  "v.": "ก.",
+  "adv.": "ว.",
+  "adj.": "ว.",
+  "conj.": "สัน.",
+  "postp.": "บ.",
+  "num.": "จำนวน",
+  "interj.": "อ.",
+  "clf.": "ล.นาม",
+  "pref.": "อุปสรรค",
+  "suff.": "ปัจจัย",
+  "hon.": "ยกย่อง",
+  "pron.": "ส.",
+  "dem.pron.": "ส.ชี้เฉพาะ",
+  "interrog.pron.": "ส.คำถาม",
+  "interrog.adv.": "ว.คำถาม",
+  "part.": "คำลงท้าย",
+};
+
+export function formatPos(pos: string, locale: Locale): string {
+  if (locale !== "th") return pos;
+  return TH_POS_MAP[pos.trim().toLowerCase()] ?? pos;
+}
+
+const TH_REGISTER_MAP: Record<string, string> = {
+  casual: "ไม่ทางการ",
+  royal: "ราชาศัพท์",
+  formal: "ทางการ",
+  common: "ทั่วไป",
+  archaic: "โบราณ",
+  liturgical: "พิธีกรรม",
+};
+
+export function formatRegister(register: string, locale: Locale): string {
+  if (locale !== "th") return register;
+  return TH_REGISTER_MAP[register.trim().toLowerCase()] ?? register;
 }
 

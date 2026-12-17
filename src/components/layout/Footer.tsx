@@ -26,20 +26,20 @@ export function Footer() {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.16em] text-bone/75">
-            <Link href="/dictionary" className="hover:text-vermilion transition-colors">
-              01 / {copy.nav.dictionary}
+            <Link href="/history" className="hover:text-vermilion transition-colors">
+              01 / {copy.nav.history}
             </Link>
-            <Link href="/grammar" className="hover:text-vermilion transition-colors">
-              02 / {copy.nav.grammar}
+            <Link href="/map" className="hover:text-vermilion transition-colors">
+              02 / {copy.nav.map}
             </Link>
             <Link href="/characters" className="hover:text-vermilion transition-colors">
               03 / {copy.nav.characters}
             </Link>
-            <Link href="/map" className="hover:text-vermilion transition-colors">
-              04 / {copy.nav.map}
+            <Link href="/dictionary" className="hover:text-vermilion transition-colors">
+              04 / {copy.nav.dictionary}
             </Link>
-            <Link href="/history" className="hover:text-vermilion transition-colors">
-              05 / {copy.nav.history}
+            <Link href="/grammar" className="hover:text-vermilion transition-colors">
+              05 / {copy.nav.grammar}
             </Link>
           </div>
         </div>

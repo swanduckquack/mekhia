@@ -6,7 +6,7 @@ import { ArrowUpRight, Search, X } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
 import { LexiconDrawer } from "@/components/dictionary/LexiconDrawer";
 import { useLocale } from "@/lib/i18n/LocaleContext";
-import { getUiCopy } from "@/lib/i18n/ui";
+import { formatPos, getUiCopy } from "@/lib/i18n/ui";
 import lexiconThData from "@/data/lexicon-th.json";
 import type { LexiconDefinition, LexiconEntry, PartOfSpeech } from "@/types/database";
 
@@ -434,7 +434,7 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                             : entry.headword}
                         </span>
                         <span className="shrink-0 border border-ink/25 bg-paper px-2 py-0.5 font-mono text-[10px] font-semibold text-ink md:hidden">
-                          {entry.pos}
+                          {formatPos(entry.pos, locale)}
                         </span>
                       </div>
 
@@ -461,7 +461,7 @@ export function DictionaryClient({ entries }: DictionaryClientProps) {
                       {/* Desktop POS */}
                       <div className="hidden md:col-span-1 md:block">
                         <span className="inline-block border border-ink/25 bg-paper px-2 py-0.5 font-mono text-[10px] font-semibold text-ink">
-                          {entry.pos}
+                          {formatPos(entry.pos, locale)}
                         </span>
                       </div>
 

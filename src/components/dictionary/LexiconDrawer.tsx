@@ -10,7 +10,7 @@ import {
   WaxSealMark,
 } from "@/components/common/VintageCraft";
 import { useLocale } from "@/lib/i18n/LocaleContext";
-import { getUiCopy } from "@/lib/i18n/ui";
+import { formatPos, formatRegister, getUiCopy } from "@/lib/i18n/ui";
 import lexiconThData from "@/data/lexicon-th.json";
 import type { LexiconDefinition, LexiconEntry } from "@/types/database";
 
@@ -35,8 +35,8 @@ const ORIGIN_LABELS: Record<
   { en: string; th: string; tipEn?: string; tipTh?: string }
 > = {
   "old merr": {
-    en: "Old Merr · Archaic",
-    th: "เสียงเมอร์โบราณ",
+    en: "Old Merr",
+    th: "เมอร์โบราณ",
     tipEn: "Preserves archaic Old Merr phonology (x, rr, or kh)",
     tipTh: "คงหน่วยเสียงโบราณจากภาษาเมอร์ (x, rr หรือ kh)",
   },
@@ -269,7 +269,7 @@ export function LexiconDrawer({
                         : entry.headword}
                     </h2>
                     <span className="border border-vermilion bg-vermilion px-2.5 py-0.5 font-mono text-[11px] font-semibold text-bone">
-                      {entry.pos}
+                      {formatPos(entry.pos, locale)}
                     </span>
                     {entry.origin && (() => {
                       const originInfo = getOriginDisplay(entry.origin, locale);
@@ -278,6 +278,7 @@ export function LexiconDrawer({
                           title={originInfo.tooltip}
                           className="border border-brass/50 bg-bone px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-brass"
                         >
+                          <span className="mr-1 opacity-70">{copy.dictionary.originLabel}:</span>
                           {originInfo.label}
                         </span>
                       );
@@ -328,7 +329,8 @@ export function LexiconDrawer({
                         <div className="flex-1 space-y-1">
                           {def.register && (
                             <span className="inline-block border border-ink/25 bg-paper px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft">
-                              {def.register}
+                              <span className="mr-1 opacity-70">{copy.dictionary.registerLabel}:</span>
+                              {formatRegister(def.register, locale)}
                             </span>
                           )}
                           <p className="text-sm leading-relaxed text-ink sm:text-[15px]">
@@ -419,7 +421,7 @@ export function LexiconDrawer({
                                 </span>
                                 {linked && (
                                   <span className="font-mono text-[10px] opacity-65">
-                                    {linked.pos}
+                                    {formatPos(linked.pos, locale)}
                                   </span>
                                 )}
                                 {linked && (
@@ -456,7 +458,7 @@ export function LexiconDrawer({
                                     : linked.headword}
                                 </span>
                                 <span className="font-mono text-[10px] opacity-65">
-                                  {linked.pos}
+                                  {formatPos(linked.pos, locale)}
                                 </span>
                                 <ArrowUpRight className="h-3 w-3 text-vermilion" />
                               </button>
