@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Loader2, Volume2 } from "lucide-react";
+import { Loader2, RotateCw, Volume2 } from "lucide-react";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { getUiCopy } from "@/lib/i18n/ui";
 import { synthesizeVreyanIpaBlobUrl } from "@/lib/audio/espeakPlayer";
@@ -90,8 +90,7 @@ export function AudioPronunciationButton({
     audio.play().catch(() => setStatus("error"));
   };
 
-  const handleClick = async (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const fetchAndPlay = async (forceRefresh: boolean) => {
     if (!canPlay || status === "loading") return;
 
     // 1. Custom human recording URL from Google Sheets takes priority
@@ -103,10 +102,12 @@ export function AudioPronunciationButton({
     if (!ipa) return;
 
     const cacheKey = `multi-v6|${voice}|${ipa}|${headword}|${ttsText ?? ""}`;
-    const cached = clientAudioCache.get(cacheKey);
-    if (cached) {
-      playUrl(cached);
-      return;
+    if (!forceRefresh) {
+      const cached = clientAudioCache.get(cacheKey);
+      if (cached) {
+        playUrl(cached);
+        return;
+      }
     }
 
     // 2. Try neural /api/tts (ElevenLabs multilingual v2 / Azure / Google)
@@ -117,7 +118,8 @@ export function AudioPronunciationButton({
           headword
         )}&voice=${voice}&v=6${
           ttsText ? `&say=${encodeURIComponent(ttsText)}` : ""
-        }`
+        }${forceRefresh ? `&refresh=1&t=${Date.now()}` : ""}`,
+        forceRefresh ? { cache: "no-store" } : undefined
       );
       if (res.ok) {
         const blob = await res.blob();
@@ -138,6 +140,16 @@ export function AudioPronunciationButton({
     } catch {
       setStatus("error");
     }
+  };
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    void fetchAndPlay(false);
+  };
+
+  const handleReroll = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    void fetchAndPlay(true);
   };
 
   const isDark = variant === "dark";
@@ -228,6 +240,26 @@ export function AudioPronunciationButton({
             }`}
           >
             {isTh ? "ญ" : "F"}
+          </button>
+          <button
+            type="button"
+            onClick={handleReroll}
+            disabled={status === "loading"}
+            aria-label={isTh ? "สุ่มสร้างเสียงใหม่" : "Reroll voice take"}
+            title={
+              isTh
+                ? "สุ่มสร้างเสียงใหม่และบันทึกทับ"
+                : "Reroll voice take (saves new version)"
+            }
+            className={`px-2 py-1 transition-colors cursor-pointer disabled:opacity-40 ${
+              isDark
+                ? "text-bone/65 hover:bg-bone/15 hover:text-bone"
+                : "bg-paper/60 text-ink-muted hover:bg-paper hover:text-vermilion"
+            }`}
+          >
+            <RotateCw
+              className={`h-3 w-3 ${status === "loading" ? "animate-spin" : ""}`}
+            />
           </button>
         </div>
       )}

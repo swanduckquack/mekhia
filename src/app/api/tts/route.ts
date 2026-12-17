@@ -326,7 +326,8 @@ async function synthesizeWithElevenLabs(
   ipa: string,
   fallbackText: string,
   voiceGender: VoiceGender,
-  sayText: string
+  sayText: string,
+  seed?: number
 ): Promise<Uint8Array> {
   const apiKey = process.env.ELEVENLABS_API_KEY!;
   // Supports separate Male & Female Voice IDs; falls back to ELEVENLABS_VOICE_ID or built-in George / Lily
@@ -361,6 +362,7 @@ async function synthesizeWithElevenLabs(
       body: JSON.stringify({
         text,
         model_id: modelId,
+        ...(seed !== undefined ? { seed } : {}),
         // All tunable via env, per gender (e.g. ELEVENLABS_STABILITY_MALE) or shared
         voice_settings: {
           stability: envNumber(`ELEVENLABS_STABILITY_${g}`, envNumber("ELEVENLABS_STABILITY", 0.75)),
@@ -388,6 +390,7 @@ export async function GET(req: NextRequest) {
   const rawIpa = searchParams.get("ipa") ?? "";
   const rawText = searchParams.get("text") ?? "";
   const sayText = (searchParams.get("say") ?? "").trim().slice(0, 120);
+  const forceRefresh = searchParams.get("refresh") === "1";
   const voiceGender: VoiceGender =
     searchParams.get("voice") === "female" ? "female" : "male";
 
@@ -443,16 +446,18 @@ export async function GET(req: NextRequest) {
   const cacheKey = `${provider}:${activeVoiceId}:${cacheIpa}`;
 
   // Layer 1: In-memory cache (0ms)
-  const memCached = audioCache.get(cacheKey);
-  if (memCached) {
-    return new NextResponse(Buffer.from(memCached), {
-      status: 200,
-      headers: {
-        "Content-Type": "audio/mpeg",
-        "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
-        "X-TTS-Cache": "MEMORY-HIT",
-      },
-    });
+  if (!forceRefresh) {
+    const memCached = audioCache.get(cacheKey);
+    if (memCached) {
+      return new NextResponse(Buffer.from(memCached), {
+        status: 200,
+        headers: {
+          "Content-Type": "audio/mpeg",
+          "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
+          "X-TTS-Cache": "MEMORY-HIT",
+        },
+      });
+    }
   }
 
   // Layer 2: Permanent Supabase Storage cache (0 TTS credits forever)
@@ -462,23 +467,28 @@ export async function GET(req: NextRequest) {
     activeVoiceId,
     cacheIpa
   );
-  const storageCached = await readFromSupabaseCache(storagePath);
-  if (storageCached) {
-    setCachedAudio(cacheKey, storageCached);
-    return new NextResponse(Buffer.from(storageCached), {
-      status: 200,
-      headers: {
-        "Content-Type": "audio/mpeg",
-        "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
-        "X-TTS-Cache": "SUPABASE-HIT",
-      },
-    });
+  if (!forceRefresh) {
+    const storageCached = await readFromSupabaseCache(storagePath);
+    if (storageCached) {
+      setCachedAudio(cacheKey, storageCached);
+      return new NextResponse(Buffer.from(storageCached), {
+        status: 200,
+        headers: {
+          "Content-Type": "audio/mpeg",
+          "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
+          "X-TTS-Cache": "SUPABASE-HIT",
+        },
+      });
+    }
   }
 
-  // Layer 3: Synthesize once, then persist permanently to Supabase Storage + memory
+  // Layer 3: Synthesize once (or reroll with a fresh random seed), then persist to Supabase + memory
   try {
+    const freshSeed = forceRefresh
+      ? Math.floor(Math.random() * 2_000_000_000)
+      : undefined;
     const audioBytes = hasElevenLabs
-      ? await synthesizeWithElevenLabs(ipa, fallbackText, voiceGender, sayText)
+      ? await synthesizeWithElevenLabs(ipa, fallbackText, voiceGender, sayText, freshSeed)
       : hasAzure
       ? await synthesizeWithAzure(ipa, fallbackText)
       : await synthesizeWithGoogle(ipa, fallbackText);
@@ -490,8 +500,10 @@ export async function GET(req: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "audio/mpeg",
-        "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
-        "X-TTS-Cache": "MISS",
+        "Cache-Control": forceRefresh
+          ? "no-store"
+          : "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
+        "X-TTS-Cache": forceRefresh ? "REFRESH" : "MISS",
       },
     });
   } catch (err) {
