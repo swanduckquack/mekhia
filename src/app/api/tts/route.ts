@@ -223,7 +223,7 @@ function vreyanIpaToMultilingualText(ipa: string): string {
             continue;
           }
           if (two === "oʊ") {
-            out += "aw"; // "aw" -> open rounded vowel as requested for Vreyan oʊ
+            out += "oh"; // Hard "oh" (/oʊ/, as in "boat")
             i += 2;
             continue;
           }
@@ -432,7 +432,7 @@ export async function GET(req: NextRequest) {
     : process.env.GOOGLE_TTS_VOICE || "en-US-Wavenet-F";
 
   const provider = hasElevenLabs
-    ? `elevenlabs-multi-v7-${voiceGender}`
+    ? `elevenlabs-multi-v8-${voiceGender}`
     : hasAzure
     ? "azure"
     : "google";
