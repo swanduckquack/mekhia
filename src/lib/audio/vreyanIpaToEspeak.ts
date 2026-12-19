@@ -95,6 +95,7 @@ export function vreyanIpaToEspeak(rawIpa: string): string {
           out += "S";
           break;
         case "ʒ":
+        case "y":
           out += "Z";
           break;
         case "ŋ":
@@ -107,7 +108,6 @@ export function vreyanIpaToEspeak(rawIpa: string): string {
           out += "R";
           break;
         case "j":
-        case "y":
           out += "j";
           break;
         case "w":

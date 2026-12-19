@@ -274,8 +274,6 @@ function vreyanIpaToMultilingualText(ipa: string): string {
               out += "r"; // Single tap /ɾ/
               break;
             case "ð":
-              out += "dh";
-              break;
             case "θ":
               out += "th";
               break;
@@ -283,13 +281,13 @@ function vreyanIpaToMultilingualText(ipa: string): string {
               out += "sh";
               break;
             case "ʒ":
+            case "y":
               out += "zh";
               break;
             case "ŋ":
               out += "ng";
               break;
             case "j":
-            case "y":
               out += "y";
               break;
             default:
@@ -432,7 +430,7 @@ export async function GET(req: NextRequest) {
     : process.env.GOOGLE_TTS_VOICE || "en-US-Wavenet-F";
 
   const provider = hasElevenLabs
-    ? `elevenlabs-multi-v8-${voiceGender}`
+    ? `elevenlabs-multi-v9-${voiceGender}`
     : hasAzure
     ? "azure"
     : "google";
