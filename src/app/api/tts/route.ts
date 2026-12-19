@@ -282,7 +282,7 @@ function vreyanIpaToMultilingualText(ipa: string): string {
               break;
             case "ʒ":
             case "y":
-              out += "zh";
+              out += "j"; // Soft French-style /ʒ/ (avoids "zh" sounding like a hard "z")
               break;
             case "ŋ":
               out += "ng";
@@ -430,7 +430,7 @@ export async function GET(req: NextRequest) {
     : process.env.GOOGLE_TTS_VOICE || "en-US-Wavenet-F";
 
   const provider = hasElevenLabs
-    ? `elevenlabs-multi-v9-${voiceGender}`
+    ? `elevenlabs-multi-v10-${voiceGender}`
     : hasAzure
     ? "azure"
     : "google";

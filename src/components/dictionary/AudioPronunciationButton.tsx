@@ -101,7 +101,7 @@ export function AudioPronunciationButton({
 
     if (!ipa) return;
 
-    const cacheKey = `multi-v9|${voice}|${ipa}|${headword}|${ttsText ?? ""}`;
+    const cacheKey = `multi-v10|${voice}|${ipa}|${headword}|${ttsText ?? ""}`;
     if (!forceRefresh) {
       const cached = clientAudioCache.get(cacheKey);
       if (cached) {
@@ -116,7 +116,7 @@ export function AudioPronunciationButton({
       const res = await fetch(
         `/api/tts?ipa=${encodeURIComponent(ipa)}&text=${encodeURIComponent(
           headword
-        )}&voice=${voice}&v=9${
+        )}&voice=${voice}&v=10${
           ttsText ? `&say=${encodeURIComponent(ttsText)}` : ""
         }${forceRefresh ? `&refresh=1&t=${Date.now()}` : ""}`,
         forceRefresh ? { cache: "no-store" } : undefined
