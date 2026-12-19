@@ -281,9 +281,12 @@ function vreyanIpaToMultilingualText(ipa: string): string {
               out += "sh";
               break;
             case "ʒ":
-            case "y":
-              out += "j"; // Soft French-style /ʒ/ (avoids "zh" sounding like a hard "z")
+            case "y": {
+              // French soft /ʒ/: "g" before e/i vowels, "ge" before a/o/u or end-of-syllable
+              const next = syl[i + 1] ?? "";
+              out += /^[ɛeiɪ]/.test(next) ? "g" : "ge";
               break;
+            }
             case "ŋ":
               out += "ng";
               break;
@@ -430,7 +433,7 @@ export async function GET(req: NextRequest) {
     : process.env.GOOGLE_TTS_VOICE || "en-US-Wavenet-F";
 
   const provider = hasElevenLabs
-    ? `elevenlabs-multi-v10-${voiceGender}`
+    ? `elevenlabs-multi-v11-${voiceGender}`
     : hasAzure
     ? "azure"
     : "google";
