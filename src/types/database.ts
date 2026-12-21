@@ -16,7 +16,8 @@ export type PartOfSpeech =
   | "dem.pron."
   | "interrog.pron."
   | "interrog.adv."
-  | "pron.";
+  | "pron."
+  | "root";
 
 export interface LexiconDefinition {
   num: number;

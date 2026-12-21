@@ -24,6 +24,7 @@ const VALID_POS = new Set<string>([
   "interrog.pron.",
   "interrog.adv.",
   "pron.",
+  "root",
 ]);
 
 /**
@@ -155,7 +156,8 @@ export function parseLexiconCsv(csvText: string): LexiconEntry[] {
     const slug = rawSlug ? slugifyVreyan(rawSlug) : slugifyVreyan(headword);
     const ipa = getCell(row, "ipa") || "[]";
     const rawPos = getCell(row, "pos", "part_of_speech").toLowerCase();
-    const pos = (VALID_POS.has(rawPos) ? rawPos : "n.") as PartOfSpeech;
+    const normalizedPos = rawPos === "root." ? "root" : rawPos;
+    const pos = (VALID_POS.has(normalizedPos) ? normalizedPos : "n.") as PartOfSpeech;
     const register = getCell(row, "register") || undefined;
 
     const definitions = splitPipeDefinitions(definitionEn, register);

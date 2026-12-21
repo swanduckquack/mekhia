@@ -18,14 +18,43 @@ interface HomeSplashProps {
   entryCount: number;
 }
 
-const TICKER_ITEMS = [
-  { word: "A ZU", ipa: "[ɑ.zu:]", en: "HEART", th: "หัวใจ" },
-  { word: "I RRA", ipa: "[i:.rɑ]", en: "LIGHT", th: "แสงสว่าง" },
-  { word: "LAW SERR", ipa: "[lɔ.sɛ:r]", en: "LAUSIER", th: "ทวีปโลซิเอร์" },
-  { word: "TAY VAS TRRA", ipa: "[teɪ.vɑs.trɑ]", en: "ORDER OF VERITEA", th: "ภาคีเวริเทีย" },
-  { word: "KHRRA MI", ipa: "[χrɑ:.mi]", en: "YOUR GRACE", th: "ท่านดยุก" },
-  { word: "A ZU BIKH", ipa: "[ɑ.zu.bi:χ]", en: "THANK YOU", th: "ขอบคุณ (ทางการ)" },
-  { word: "RRE", ipa: "[rɛ]", en: "1ST ROYAL", th: "ข้าพเจ้า (ราชาศัพท์)" },
+const DISPATCH_ITEMS = [
+  {
+    tagEn: "HARANFORD",
+    tagTh: "ฮารันฟอร์ด",
+    en: "CROW STEALS ROYAL SIGNET RING FROM HARANFORD MARKET — REWARD OFFERED",
+    th: "อีกาฉกแหวนตราประจำราชสำนักกลางตลาดฮารันฟอร์ด — ตั้งรางวัลนำจับ",
+  },
+  {
+    tagEn: "ALNARIAN PORT",
+    tagTh: "ท่าเรืออัลนาเรียน",
+    en: "SPICE & SILK FLEET FROM AFRANA ARRIVES AHEAD OF AUTUMN TIDES",
+    th: "กองเรือเครื่องเทศและผ้าไหมจากอาฟรานาเทียบท่าก่อนน้ำขึ้นฤดูใบไม้ร่วง",
+  },
+  {
+    tagEn: "VERITEA",
+    tagTh: "เวริเทีย",
+    en: "ORDER OF VERITEA CONVENES SOLSTICE CONCLAVE FOR YEAR 634 AP",
+    th: "ภาคีเวริเทียเปิดประชุมสภาเหมายันประจำปี 634 AP",
+  },
+  {
+    tagEn: "HALLINHEAD",
+    tagTh: "ฮัลลินเฮด",
+    en: "LOCAL BAKER REPORTS THIRD MISSING SWEETLOAF TO THE SAME CROW",
+    th: "ร้านขนมปังฮัลลินเฮดแจ้งความขนมปังหวานหายเป็นก้อนที่สาม ฝีมืออีกาตัวเดิม",
+  },
+  {
+    tagEn: "BRELZON PASS",
+    tagTh: "ช่องเขาเบรลซอน",
+    en: "NORTHERN CARAVAN ROADS REOPEN AFTER EARLY HIGHLAND FROST",
+    th: "เส้นทางกองคาราวานทิศเหนือเปิดสัญจรอีกครั้งหลังน้ำค้างแข็งต้นฤดู",
+  },
+  {
+    tagEn: "SCRIPTORIUM",
+    tagTh: "หอจารึก",
+    en: "ROYAL SCRIBES RELEASE REVISED VREYAN LEXICON EDITION",
+    th: "อาลักษณ์หลวงเผยแพร่พจนานุกรมภาษาวิเรยาฉบับปรับปรุงใหม่",
+  },
 ];
 
 export function HomeSplash({ entryCount }: HomeSplashProps) {
@@ -109,28 +138,20 @@ export function HomeSplash({ entryCount }: HomeSplashProps) {
                 {copy.home.subtitle}
               </motion.p>
 
-              {/* Sharp Architectural CTAs */}
+              {/* Sharp Architectural CTA */}
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="mt-6 sm:mt-9 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
+                className="mt-6 sm:mt-9 flex flex-wrap items-center gap-3"
               >
-                <Link
-                  href="/dictionary"
-                  className="group inline-flex min-h-[46px] items-center justify-center sm:justify-start gap-2 sm:gap-3 bg-forest px-4 sm:px-6 py-3 sm:py-3.5 font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-bone transition-colors hover:bg-vermilion"
-                >
-                  <span>{copy.home.ctaLexicon}</span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-
                 <button
                   type="button"
                   onClick={scrollToPortals}
-                  className="group inline-flex min-h-[46px] items-center justify-center sm:justify-start gap-2 sm:gap-3 border border-ink bg-bone px-4 sm:px-6 py-3 sm:py-3.5 font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-ink transition-colors hover:bg-paper"
+                  className="group inline-flex min-h-[46px] items-center justify-center gap-2.5 bg-forest px-6 py-3 sm:py-3.5 font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-bone transition-colors hover:bg-vermilion cursor-pointer"
                 >
                   <span>{copy.home.ctaPortals}</span>
-                  <ArrowDownRight className="h-4 w-4 shrink-0 text-vermilion transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                  <ArrowDownRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
                 </button>
               </motion.div>
             </div>
@@ -167,41 +188,43 @@ export function HomeSplash({ entryCount }: HomeSplashProps) {
             </div>
           </div>
 
-          {/* Right Column: Interactive Compass Rose of Lausier */}
-          <div className="flex flex-col justify-between bg-paper/70 p-4 sm:p-10 lg:col-span-5">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted">
-              <span>{locale === "th" ? "เข็มทิศแห่งโลซิเอร์" : "COMPASS OF LAUSIER"}</span>
-              <span>34&deg;S / MERES</span>
-            </div>
-
+          {/* Right Column: Interactive Astrolabe Compass of Lausier */}
+          <div className="flex flex-col justify-center bg-paper/70 p-4 sm:p-8 lg:col-span-5">
             <LausierCompassPlate />
           </div>
         </div>
       </section>
 
-      {/* High-Contrast Kinetic Lexicon Ticker */}
+      {/* Breaking News / Lausier Gazette Dispatch Ticker */}
       <div
-        className="overflow-hidden border-b border-ink bg-ink py-3 text-bone"
-        aria-label="Vreyan lexicon ticker"
+        className="relative flex items-stretch overflow-hidden border-b border-ink bg-ink text-bone"
+        aria-label="Lausier breaking dispatches"
       >
-        <div className="animate-vreyan-marquee items-center gap-8 font-mono text-xs uppercase tracking-[0.2em]">
-          {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
-            <span
-              key={`${item.word}-${idx}`}
-              className="inline-flex items-center gap-3 whitespace-nowrap"
-            >
-              <span className="h-1.5 w-1.5 rotate-45 bg-vermilion" />
-              <strong className="text-bone">{item.word}</strong>
-              <span className="font-ipa text-bone/55">{item.ipa}</span>
-              <span className="text-brass-soft">
-                {locale === "th" ? item.th : item.en}
+        <div className="z-10 flex shrink-0 items-center gap-2 border-r border-bone/20 bg-vermilion px-3.5 sm:px-5 py-3 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-bone">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-bone" aria-hidden="true" />
+          <span>{locale === "th" ? "ข่าวด่วน" : "BREAKING"}</span>
+        </div>
+        <div className="flex-1 overflow-hidden py-3">
+          <div className="animate-vreyan-marquee items-center gap-10 font-mono text-xs uppercase tracking-[0.16em]">
+            {[...DISPATCH_ITEMS, ...DISPATCH_ITEMS].map((item, idx) => (
+              <span
+                key={`${item.tagEn}-${idx}`}
+                className="inline-flex items-center gap-3 whitespace-nowrap"
+              >
+                <span className="border border-brass-soft/50 px-1.5 py-0.5 text-[10px] text-brass-soft">
+                  {locale === "th" ? item.tagTh : item.tagEn}
+                </span>
+                <span className="text-bone/95">
+                  {locale === "th" ? item.th : item.en}
+                </span>
+                <span className="h-1.5 w-1.5 rotate-45 bg-vermilion" aria-hidden="true" />
               </span>
-            </span>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* 4-Column Architectural Archive Index Grid */}
+      {/* 5-Column Architectural Archive Index Grid */}
       <section
         id="lausier-portals"
         className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 sm:py-16 lg:py-24"
@@ -217,7 +240,7 @@ export function HomeSplash({ entryCount }: HomeSplashProps) {
           </div>
         </div>
 
-        <div className="mt-0 grid grid-cols-1 divide-y divide-ink/15 border-x border-b border-ink/15 md:grid-cols-2 md:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <div className="mt-0 grid grid-cols-1 divide-y divide-ink/15 border-x border-b border-ink/15 md:grid-cols-2 md:divide-y-0 lg:grid-cols-5 lg:divide-x">
           {copy.home.portals.map((portal) => (
             <Link
               key={portal.href}

@@ -1,10 +1,18 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { MekhiaScript } from "@/components/mekhia/MekhiaScript";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 
 type CardinalId = "center" | "N" | "E" | "S" | "W";
+
+interface CardinalRealmLink {
+  labelEn: string;
+  labelTh: string;
+  href: string;
+}
 
 interface CardinalPoint {
   id: CardinalId;
@@ -13,8 +21,7 @@ interface CardinalPoint {
   ipa: string;
   labelEn: string;
   labelTh: string;
-  realmEn: string;
-  realmTh: string;
+  realms: CardinalRealmLink[];
 }
 
 const CARDINALS: Record<CardinalId, CardinalPoint> = {
@@ -25,8 +32,11 @@ const CARDINALS: Record<CardinalId, CardinalPoint> = {
     ipa: "[lɔ.sɛ:r]",
     labelEn: "Lausier",
     labelTh: "ทวีปโลซิเอร์",
-    realmEn: "Kingdom of Meres • 34°S",
-    realmTh: "ราชอาณาจักรเมเรส • 34°S",
+    realms: [
+      { labelEn: "Vofraynia", labelTh: "โวเฟรย์เนีย", href: "/map" },
+      { labelEn: "Afrana", labelTh: "อาฟรานา", href: "/map" },
+      { labelEn: "Chestien", labelTh: "เชสไตน์", href: "/map" },
+    ],
   },
   N: {
     id: "N",
@@ -35,8 +45,10 @@ const CARDINALS: Record<CardinalId, CardinalPoint> = {
     ipa: "[deɪ:l.noʊ]",
     labelEn: "North",
     labelTh: "ทิศเหนือ",
-    realmEn: "Brelzon Range & Lebbrel",
-    realmTh: "เทือกเขาเบรลซอนและเลบเบรล",
+    realms: [
+      { labelEn: "Brelzon Range", labelTh: "เทือกเขาเบรลซอน", href: "/map" },
+      { labelEn: "Lebbrel", labelTh: "เลบเบรล", href: "/map" },
+    ],
   },
   E: {
     id: "E",
@@ -45,8 +57,10 @@ const CARDINALS: Record<CardinalId, CardinalPoint> = {
     ipa: "[bɾin]",
     labelEn: "East",
     labelTh: "ทิศตะวันออก",
-    realmEn: "Afrana & Chestien",
-    realmTh: "อาฟรานาและเชสไตน์",
+    realms: [
+      { labelEn: "Afrana", labelTh: "อาฟรานา", href: "/map" },
+      { labelEn: "Chestien", labelTh: "เชสไตน์", href: "/map" },
+    ],
   },
   S: {
     id: "S",
@@ -55,8 +69,10 @@ const CARDINALS: Record<CardinalId, CardinalPoint> = {
     ipa: "[ɾɑ.i:z]",
     labelEn: "South",
     labelTh: "ทิศใต้",
-    realmEn: "Alnarian Sea",
-    realmTh: "ทะเลอัลนาเรียน",
+    realms: [
+      { labelEn: "Alnarian Sea", labelTh: "ทะเลอัลนาเรียน", href: "/map" },
+      { labelEn: "Hallinhead", labelTh: "ฮัลลินเฮด", href: "/map" },
+    ],
   },
   W: {
     id: "W",
@@ -65,8 +81,11 @@ const CARDINALS: Record<CardinalId, CardinalPoint> = {
     ipa: "[diɑ:]",
     labelEn: "West",
     labelTh: "ทิศตะวันตก",
-    realmEn: "Vofraynia & Deshan",
-    realmTh: "โวเฟรย์เนียและเดชาน",
+    realms: [
+      { labelEn: "Vofraynia", labelTh: "โวเฟรย์เนีย", href: "/map" },
+      { labelEn: "Haranford", labelTh: "ฮารันฟอร์ด", href: "/map" },
+      { labelEn: "Deshan", labelTh: "เดชาน", href: "/map" },
+    ],
   },
 };
 
@@ -173,20 +192,46 @@ export function LausierCompassPlate() {
   };
 
   return (
-    <div className="relative my-4 sm:my-6 flex min-h-[340px] flex-1 flex-col items-center justify-between overflow-hidden border border-ink/30 bg-forest-deep p-5 text-bone sm:min-h-[450px] sm:p-8">
+    <div className="relative flex min-h-[380px] flex-1 flex-col items-center justify-center overflow-hidden border border-ink/30 bg-forest-deep p-6 text-bone sm:min-h-[480px] sm:p-10">
+      {/* Subtle Celestial Starfield Dots */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 400 400"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
+        fill="none"
+      >
+        <circle cx="42" cy="54" r="1.2" fill="#EFE8D8" />
+        <circle cx="96" cy="34" r="0.8" fill="#C49A5C" />
+        <circle cx="344" cy="68" r="1.4" fill="#EFE8D8" />
+        <circle cx="312" cy="38" r="0.9" fill="#C49A5C" />
+        <circle cx="58" cy="342" r="1.1" fill="#EFE8D8" />
+        <circle cx="360" cy="322" r="1.3" fill="#EFE8D8" />
+        <circle cx="328" cy="364" r="0.8" fill="#C49A5C" />
+        <circle cx="28" cy="196" r="0.9" fill="#C49A5C" />
+        <circle cx="372" cy="188" r="1" fill="#EFE8D8" />
+      </svg>
+
       {/* Corner Registration Marks */}
       <span className="pointer-events-none absolute left-3 top-3 h-4 w-4 border-l border-t border-bone/40" />
       <span className="pointer-events-none absolute right-3 top-3 h-4 w-4 border-r border-t border-bone/40" />
       <span className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b border-l border-bone/40" />
       <span className="pointer-events-none absolute bottom-3 right-3 h-4 w-4 border-b border-r border-bone/40" />
 
-      {/* Top Bearing Strip */}
-      <div className="flex w-full items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-bone/60">
-        <span>{String(displayBearing).padStart(3, "0")}&deg;</span>
-        <span className="bg-vermilion px-2 py-0.5 text-bone">MERES</span>
+      {/* Top Strip: Live Bearing + Atlas Quick Link */}
+      <div className="flex w-full items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em]">
+        <span className="text-brass-soft">
+          {String(displayBearing).padStart(3, "0")}&deg;
+        </span>
+        <Link
+          href="/map"
+          className="inline-flex items-center gap-1 border border-bone/25 bg-bone/5 px-2.5 py-0.5 text-bone/85 transition-colors hover:border-vermilion hover:bg-vermilion hover:text-bone"
+        >
+          <span>{isTh ? "แผนที่" : "ATLAS"}</span>
+          <ArrowUpRight className="h-3 w-3" />
+        </Link>
       </div>
 
-      {/* Interactive Compass Rose */}
+      {/* Interactive Astrolabe Compass Rose */}
       <div className="relative my-6 flex items-center justify-center">
         {/* Clickable Cardinal Buttons using distinct Mekhia abugida initial syllables (Day, Bi, Ra, Di) */}
         <button
@@ -385,20 +430,29 @@ export function LausierCompassPlate() {
         </div>
       </div>
 
-      {/* Active Direction / Realm Readout */}
+      {/* Clickable Cardinal Realm Navigator */}
       <div className="flex w-full flex-col items-center border-t border-bone/15 pt-4 text-center">
         <div className="text-bone">
           <MekhiaScript text={active.vreyan} ipa={active.ipa} size="md" />
         </div>
-        <p className="font-editorial mt-2 text-xl font-semibold text-bone">
+        <p className="font-editorial mt-1.5 text-lg font-semibold text-bone">
           {active.vreyan}{" "}
-          <span className="font-normal italic text-bone/75">
+          <span className="font-normal italic text-bone/70">
             — {isTh ? active.labelTh : active.labelEn}
           </span>
         </p>
-        <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-brass-soft">
-          {isTh ? active.realmTh : active.realmEn}
-        </p>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+          {active.realms.map((realm) => (
+            <Link
+              key={realm.labelEn}
+              href={realm.href}
+              className="group inline-flex items-center gap-1 border border-bone/25 bg-bone/5 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-brass-soft transition-colors hover:border-vermilion hover:bg-vermilion hover:text-bone"
+            >
+              <span>{isTh ? realm.labelTh : realm.labelEn}</span>
+              <ArrowUpRight className="h-3 w-3 opacity-75 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );

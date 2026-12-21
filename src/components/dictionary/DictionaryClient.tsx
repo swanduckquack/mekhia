@@ -30,6 +30,7 @@ interface PosFilterGroup {
 
 const POS_FILTERS: PosFilterGroup[] = [
   { id: "all", matches: null },
+  { id: "roots", matches: ["root"] },
   { id: "nouns", matches: ["n."] },
   { id: "verbs", matches: ["v."] },
   { id: "adjectives", matches: ["adj."] },

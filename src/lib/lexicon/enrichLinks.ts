@@ -75,10 +75,38 @@ export function enrichLexiconLinks(entries: LexiconEntry[]): LexiconEntry[] {
     }
   }
 
+  // 3. Dedicated root-word matching (supports short 1-2 char roots like "U-", "Ha-", "I-", "A-")
+  for (const rootEntry of entries) {
+    if (rootEntry.pos !== "root") continue;
+    const rootTokens = headwordTokens(rootEntry.headword);
+    if (rootTokens.length !== 1) continue;
+    const token = rootTokens[0];
+    const isPrefixRoot = rootEntry.headword.trim().endsWith("-");
+    const isSuffixRoot = rootEntry.headword.trim().startsWith("-");
+
+    for (const candidate of entries) {
+      if (candidate.slug === rootEntry.slug) continue;
+      const candTokens = headwordTokens(candidate.headword);
+      if (candTokens.length < 2) continue;
+
+      const matched = isPrefixRoot
+        ? candTokens[0] === token
+        : isSuffixRoot
+        ? candTokens[candTokens.length - 1] === token
+        : candTokens.includes(token);
+
+      if (matched) {
+        autoSets.get(rootEntry.slug)!.add(candidate.slug);
+        autoSets.get(candidate.slug)!.add(rootEntry.slug);
+      }
+    }
+  }
+
   // Assemble final enriched entries
   return entries.map((entry) => {
     const seeAlso = Array.from(seeAlsoSets.get(entry.slug)!);
     const seeAlsoLookup = new Set(seeAlso);
+    const limit = entry.pos === "root" ? 24 : MAX_AUTO_RELATED;
 
     const autoRelated = Array.from(autoSets.get(entry.slug)!)
       .filter((s) => !seeAlsoLookup.has(s))
@@ -87,7 +115,7 @@ export function enrichLexiconLinks(entries: LexiconEntry[]): LexiconEntry[] {
         const hb = bySlug.get(b)?.headword ?? b;
         return ha.localeCompare(hb);
       })
-      .slice(0, MAX_AUTO_RELATED);
+      .slice(0, limit);
 
     return {
       ...entry,
