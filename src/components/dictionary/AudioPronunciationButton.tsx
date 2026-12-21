@@ -6,9 +6,6 @@ import { useLocale } from "@/lib/i18n/LocaleContext";
 import { getUiCopy } from "@/lib/i18n/ui";
 import { synthesizeVreyanIpaBlobUrl } from "@/lib/audio/espeakPlayer";
 
-type VoiceGender = "male" | "female";
-
-const VOICE_STORAGE_KEY = "lausier-tts-voice";
 // Client-side cache of synthesized blob URLs so replays are instant (0ms)
 const clientAudioCache = new Map<string, string>();
 
@@ -40,34 +37,11 @@ export function AudioPronunciationButton({
   const copy = getUiCopy(locale);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [voice, setVoice] = useState<VoiceGender>("male");
   const [status, setStatus] = useState<"idle" | "loading" | "playing" | "error">(
     "idle"
   );
 
   const canPlay = Boolean(audioUrl) || hasUsableIpa(ipa);
-
-  // Restore saved voice preference
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(VOICE_STORAGE_KEY);
-      if (saved === "male" || saved === "female") {
-        setVoice(saved);
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
-  const handleSelectVoice = (next: VoiceGender, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setVoice(next);
-    try {
-      window.localStorage.setItem(VOICE_STORAGE_KEY, next);
-    } catch {
-      // ignore storage errors
-    }
-  };
 
   // Stop playback if word changes
   useEffect(() => {
@@ -101,7 +75,7 @@ export function AudioPronunciationButton({
 
     if (!ipa) return;
 
-    const cacheKey = `multi-v11|${voice}|${ipa}|${headword}|${ttsText ?? ""}`;
+    const cacheKey = `multi-v11|male|${ipa}|${headword}|${ttsText ?? ""}`;
     if (!forceRefresh) {
       const cached = clientAudioCache.get(cacheKey);
       if (cached) {
@@ -116,7 +90,7 @@ export function AudioPronunciationButton({
       const res = await fetch(
         `/api/tts?ipa=${encodeURIComponent(ipa)}&text=${encodeURIComponent(
           headword
-        )}&voice=${voice}&v=11${
+        )}&voice=male&v=11${
           ttsText ? `&say=${encodeURIComponent(ttsText)}` : ""
         }${forceRefresh ? `&refresh=1&t=${Date.now()}` : ""}`,
         forceRefresh ? { cache: "no-store" } : undefined
@@ -150,16 +124,9 @@ export function AudioPronunciationButton({
   const handleReroll = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!canPlay || status === "loading") return;
-    const voiceLabel = isTh
-      ? voice === "female"
-        ? "เสียงหญิง"
-        : "เสียงชาย"
-      : voice === "female"
-      ? "FEMALE"
-      : "MALE";
     const msg = isTh
-      ? `สุ่มสร้าง${voiceLabel}ใหม่สำหรับ "${headword}" ใช่ไหม?\n(ระบบจะบันทึกทับ${voiceLabel}เดิมเท่านั้น)`
-      : `Reroll the ${voiceLabel} voice for "${headword}"?\n(Only the saved ${voiceLabel.toLowerCase()} audio will be overwritten.)`;
+      ? `สุ่มสร้างเสียงใหม่สำหรับ "${headword}" ใช่ไหม?\n(ระบบจะบันทึกทับเสียงเดิม)`
+      : `Reroll the voice for "${headword}"?\n(The saved audio will be overwritten.)`;
     if (!window.confirm(msg)) return;
     void fetchAndPlay(true);
   };
@@ -208,72 +175,28 @@ export function AudioPronunciationButton({
         <span>{statusText}</span>
       </button>
 
-      {/* Compact Male / Female Voice Selector */}
+      {/* Reroll Voice Take Button */}
       {canPlay && !audioUrl && (
-        <div
-          role="group"
-          aria-label={isTh ? "เลือกเสียงผู้บรรยาย" : "Voice gender"}
-          className={`inline-flex border-y border-r font-mono text-[10px] font-semibold uppercase ${
+        <button
+          type="button"
+          onClick={handleReroll}
+          disabled={status === "loading"}
+          aria-label={isTh ? "สุ่มสร้างเสียงใหม่" : "Reroll voice take"}
+          title={
+            isTh
+              ? "สุ่มสร้างเสียงใหม่และบันทึกทับ"
+              : "Reroll voice take (saves new version)"
+          }
+          className={`inline-flex items-center justify-center border-y border-r px-2 py-1 transition-colors cursor-pointer disabled:opacity-40 ${
             isDark
-              ? "border-bone/30 divide-x divide-bone/20"
-              : "border-ink divide-x divide-ink/20"
+              ? "border-bone/30 text-bone/65 hover:bg-bone/15 hover:text-bone"
+              : "border-ink bg-paper/60 text-ink-muted hover:bg-paper hover:text-vermilion"
           }`}
         >
-          <button
-            type="button"
-            onClick={(e) => handleSelectVoice("male", e)}
-            aria-pressed={voice === "male"}
-            title={isTh ? "เสียงชาย" : "Male voice"}
-            className={`px-2 py-1 transition-colors cursor-pointer ${
-              voice === "male"
-                ? isDark
-                  ? "bg-bone text-ink"
-                  : "bg-forest text-bone"
-                : isDark
-                ? "text-bone/65 hover:text-bone"
-                : "bg-paper/60 text-ink-muted hover:text-ink"
-            }`}
-          >
-            {isTh ? "ช" : "M"}
-          </button>
-          <button
-            type="button"
-            onClick={(e) => handleSelectVoice("female", e)}
-            aria-pressed={voice === "female"}
-            title={isTh ? "เสียงหญิง" : "Female voice"}
-            className={`px-2 py-1 transition-colors cursor-pointer ${
-              voice === "female"
-                ? isDark
-                  ? "bg-bone text-ink"
-                  : "bg-forest text-bone"
-                : isDark
-                ? "text-bone/65 hover:text-bone"
-                : "bg-paper/60 text-ink-muted hover:text-ink"
-            }`}
-          >
-            {isTh ? "ญ" : "F"}
-          </button>
-          <button
-            type="button"
-            onClick={handleReroll}
-            disabled={status === "loading"}
-            aria-label={isTh ? "สุ่มสร้างเสียงใหม่" : "Reroll voice take"}
-            title={
-              isTh
-                ? "สุ่มสร้างเสียงใหม่และบันทึกทับ"
-                : "Reroll voice take (saves new version)"
-            }
-            className={`px-2 py-1 transition-colors cursor-pointer disabled:opacity-40 ${
-              isDark
-                ? "text-bone/65 hover:bg-bone/15 hover:text-bone"
-                : "bg-paper/60 text-ink-muted hover:bg-paper hover:text-vermilion"
-            }`}
-          >
-            <RotateCw
-              className={`h-3 w-3 ${status === "loading" ? "animate-spin" : ""}`}
-            />
-          </button>
-        </div>
+          <RotateCw
+            className={`h-3 w-3 ${status === "loading" ? "animate-spin" : ""}`}
+          />
+        </button>
       )}
     </div>
   );

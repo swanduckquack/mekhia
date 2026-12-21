@@ -315,7 +315,7 @@ function vreyanIpaToMultilingualText(ipa: string): string {
   return spelledWords.filter(Boolean).join(" ") + ".";
 }
 
-type VoiceGender = "male" | "female";
+type VoiceGender = "male";
 
 function envNumber(name: string, fallback: number): number {
   const raw = process.env[name]?.trim();
@@ -331,15 +331,10 @@ async function synthesizeWithElevenLabs(
   seed?: number
 ): Promise<Uint8Array> {
   const apiKey = process.env.ELEVENLABS_API_KEY!;
-  // Supports separate Male & Female Voice IDs; falls back to ELEVENLABS_VOICE_ID or built-in George / Lily
   const voiceId =
-    voiceGender === "female"
-      ? process.env.ELEVENLABS_VOICE_ID_FEMALE?.trim() ||
-        process.env.ELEVENLABS_VOICE_ID?.trim() ||
-        "pFZP5JQG7iQjIQuC4Bku"
-      : process.env.ELEVENLABS_VOICE_ID_MALE?.trim() ||
-        process.env.ELEVENLABS_VOICE_ID?.trim() ||
-        "JBFqnCBsd6RMkjVDRZzb";
+    process.env.ELEVENLABS_VOICE_ID_MALE?.trim() ||
+    process.env.ELEVENLABS_VOICE_ID?.trim() ||
+    "JBFqnCBsd6RMkjVDRZzb";
   // eleven_multilingual_v2 produces rich, natural human speech on Latin/German phonetic respelling
   const modelId = process.env.ELEVENLABS_MODEL_ID || "eleven_multilingual_v2";
 
@@ -347,7 +342,7 @@ async function synthesizeWithElevenLabs(
   const text = sayText
     ? /[.!?]$/.test(sayText) ? sayText : `${sayText}.`
     : vreyanIpaToMultilingualText(ipa) || `${fallbackText}.`;
-  const g = voiceGender === "female" ? "FEMALE" : "MALE";
+  const g = "MALE";
 
   const res = await fetch(
     `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(
@@ -392,8 +387,7 @@ export async function GET(req: NextRequest) {
   const rawText = searchParams.get("text") ?? "";
   const sayText = (searchParams.get("say") ?? "").trim().slice(0, 120);
   const forceRefresh = searchParams.get("refresh") === "1";
-  const voiceGender: VoiceGender =
-    searchParams.get("voice") === "female" ? "female" : "male";
+  const voiceGender: VoiceGender = "male";
 
   const ipa = normalizeIpaForSsml(rawIpa);
   const fallbackText = rawText.trim().slice(0, 80) || ipa;
@@ -421,13 +415,9 @@ export async function GET(req: NextRequest) {
   }
 
   const activeVoiceId = hasElevenLabs
-    ? voiceGender === "female"
-      ? process.env.ELEVENLABS_VOICE_ID_FEMALE?.trim() ||
-        process.env.ELEVENLABS_VOICE_ID?.trim() ||
-        "pFZP5JQG7iQjIQuC4Bku"
-      : process.env.ELEVENLABS_VOICE_ID_MALE?.trim() ||
-        process.env.ELEVENLABS_VOICE_ID?.trim() ||
-        "JBFqnCBsd6RMkjVDRZzb"
+    ? process.env.ELEVENLABS_VOICE_ID_MALE?.trim() ||
+      process.env.ELEVENLABS_VOICE_ID?.trim() ||
+      "JBFqnCBsd6RMkjVDRZzb"
     : hasAzure
     ? process.env.AZURE_SPEECH_VOICE || "de-DE-SeraphinaMultilingualNeural"
     : process.env.GOOGLE_TTS_VOICE || "en-US-Wavenet-F";
